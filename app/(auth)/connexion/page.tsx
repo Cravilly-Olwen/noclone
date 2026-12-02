@@ -1,8 +1,7 @@
 "use client";
 
-// Page de connexion, reprise de la partie connexion d'archive/index.html.
+// Page de connexion.
 // « use client », car la page utilise le navigateur et des états React.
-// Étape 2 de T06, la structure de la page. Les passkeys seront branchées à l'étape 5.
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
