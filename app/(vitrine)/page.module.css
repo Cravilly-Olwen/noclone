@@ -113,6 +113,18 @@
   color: var(--muted);
 }
 
+.final {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-top: 96px;
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
 @media (max-width: 768px) {
   .passkey {
     grid-template-columns: 1fr;
