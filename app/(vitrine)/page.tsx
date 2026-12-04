@@ -110,6 +110,44 @@ export default function Accueil() {
           </li>
         </ul>
       </section>
+
+      <section
+        className={`${styles.section} ${styles.passkey}`}
+        aria-labelledby="titre-passkey"
+      >
+        <div className={styles.passkeyTexte}>
+          <p className={styles.surtitre}>Connexion par passkey</p>
+          <h2 id="titre-passkey">Pas de mot de passe, rien à voler</h2>
+          <p className={styles.intro}>
+            Vous vous connectez avec votre empreinte, votre visage ou avec votre
+            appareil directement. Un pirate qui vous appelle ne peut rien vous
+            faire dicter.
+          </p>
+        </div>
+        <ol className={styles.etapes}>
+          <li>
+            <h3>Aucun secret partagé</h3>
+            <p>
+              Noclone ne garde qu&apos;une clé publique. Une fuite de notre base
+              ne livre aucun identifiant utilisable.
+            </p>
+          </li>
+          <li>
+            <h3>La clé reste sur votre appareil</h3>
+            <p>
+              La clé privée ne quitte jamais votre téléphone ou votre
+              ordinateur. Personne ne peut vous la demander.
+            </p>
+          </li>
+          <li>
+            <h3>Un faux site n&apos;obtient rien</h3>
+            <p>
+              La passkey est liée à l&apos;adresse de Noclone. Sur un site
+              d&apos;hameçonnage, elle ne se déclenche tout simplement pas.
+            </p>
+          </li>
+        </ol>
+      </section>
     </>
   );
 }

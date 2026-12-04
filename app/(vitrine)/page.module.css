@@ -75,7 +75,50 @@
   color: var(--cherry);
 }
 
+.passkey {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 48px;
+}
+
+.passkeyTexte {
+  display: grid;
+  gap: 16px;
+}
+
+.etapes {
+  list-style: none;
+  counter-reset: etape;
+  display: grid;
+  gap: 24px;
+}
+
+.etapes li {
+  counter-increment: etape;
+  display: grid;
+  gap: 4px;
+  padding-left: 48px;
+  position: relative;
+}
+
+.etapes li::before {
+  content: "0" counter(etape);
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  color: var(--emerald);
+}
+
+.etapes p {
+  color: var(--muted);
+}
+
 @media (max-width: 768px) {
+  .passkey {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
   .hero {
     grid-template-columns: 1fr;
     gap: 32px;
