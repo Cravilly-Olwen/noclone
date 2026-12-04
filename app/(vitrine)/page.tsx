@@ -286,7 +286,10 @@ export default function Accueil() {
         </ol>
       </section>
 
-      <section className={styles.section} aria-labelledby="titre-passkey">
+      <section
+        className={`${styles.section} ${styles.passkey}`}
+        aria-labelledby="titre-passkey"
+      >
         <div className={styles.chapitreTexte}>
           <h2 id="titre-passkey">Pas de mot de passe, rien à voler</h2>
           <p className={styles.intro}>

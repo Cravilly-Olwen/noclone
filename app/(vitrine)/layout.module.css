@@ -1,9 +1,7 @@
 .main {
   width: 100%;
-  padding-block: 0 32px;
 }
 
 .main > :not([data-bleed]) {
-  width: min(100% - 2 * var(--page-margin), var(--max-width));
-  margin-inline: auto;
+  padding-inline: max(var(--page-margin), (100% - var(--max-width)) / 2);
 }

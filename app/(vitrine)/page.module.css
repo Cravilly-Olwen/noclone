@@ -64,10 +64,16 @@
 .chapitre {
   display: grid;
   gap: 24px;
-  margin-top: 96px;
-  padding-top: 64px;
-  border-top: 1px solid var(--border);
-  scroll-margin-top: 24px;
+  padding-block: 96px;
+  background: var(--night);
+}
+
+.chapitre {
+  background: color-mix(in oklab, var(--accent) 5%, var(--night));
+}
+
+.passkey {
+  background: var(--band);
 }
 
 .section h2,
@@ -251,12 +257,9 @@
   display: grid;
   justify-items: center;
   gap: 16px;
-  margin-top: 96px;
-  padding: 64px 24px;
+  padding-block: 96px;
   text-align: center;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
 }
 
 @media (max-width: 60rem) {
@@ -273,9 +276,9 @@
     padding-block: 48px;
   }
   .section,
-  .chapitre {
-    margin-top: 64px;
-    padding-top: 48px;
+  .chapitre,
+  .final {
+    padding-block: 64px;
   }
   .chapitre,
   .billet {
