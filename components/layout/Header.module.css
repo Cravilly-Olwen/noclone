@@ -13,9 +13,9 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .brand:hover {
@@ -28,25 +28,32 @@
   align-items: center;
   gap: 8px 24px;
 }
-.nav a {
+.link {
   color: var(--muted);
+  transition: color 150ms ease;
 }
-.nav a:hover {
+.link:hover {
   color: var(--text);
   text-decoration: none;
 }
-
-.nav .cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: var(--radius);
-  font-weight: 600;
-  color: #fff;
-  background: #2a4fd6;
+.link:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
 }
-.nav .cta:hover {
-  color: #fff;
-  background: #3a63f0;
+.link:active {
+  color: var(--text);
+}
+
+@media (max-width: 40rem) {
+  .header {
+    row-gap: 8px;
+  }
+  .nav {
+    gap: 16px;
+    font-size: 0.875rem;
+  }
+  .cta {
+    display: none;
+  }
 }
