@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   },
   description:
     "Banque en ligne fictive conçue contre la fraude : délai de sécurité, coffre à retardement, code de détresse, passkeys et billet quantique. Projet étudiant 8WEB101, UQAC.",
-  icons: "/logo.svg",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
