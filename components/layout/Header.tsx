@@ -7,7 +7,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.brand}>
-        <Image src="/logo.svg" alt="" width={32} height={32} unoptimized />
+        <Image src="/logo.svg" alt="" width={24} height={24} unoptimized />
         Noclone
       </Link>
       <nav aria-label="Navigation principale" className={styles.nav}>

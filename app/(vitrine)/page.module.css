@@ -3,7 +3,7 @@
   isolation: isolate;
   display: grid;
   align-items: end;
-  min-height: calc(100dvh - 76px);
+  min-height: calc(100dvh - var(--header-height));
   overflow: clip;
 }
 
@@ -264,7 +264,7 @@
 
 @media (max-width: 60rem) {
   .hero {
-    min-height: calc(100dvh - 100px);
+    min-height: calc(100dvh - var(--header-height));
   }
   .heroFond {
     inset: 0 0 auto;

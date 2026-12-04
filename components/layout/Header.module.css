@@ -1,20 +1,24 @@
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  max-width: var(--max-width);
-  margin-inline: auto;
-  padding: 16px var(--page-margin);
+  min-height: var(--header-height);
+  padding-inline: max(var(--page-margin), (100% - var(--max-width)) / 2);
+  background: var(--night);
+  border-bottom: 1px solid var(--border);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--text);
 }
@@ -27,6 +31,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 24px;
+  font-size: 1rem;
+}
+
+.nav .cta {
+  min-height: 36px;
+  padding-inline: 16px;
+  font-size: 1rem;
 }
 .link {
   color: var(--muted);
@@ -46,9 +57,6 @@
 }
 
 @media (max-width: 40rem) {
-  .header {
-    row-gap: 8px;
-  }
   .nav {
     gap: 16px;
     font-size: 0.875rem;
