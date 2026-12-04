@@ -6,8 +6,8 @@ export const metadata: Metadata = {
     default: "Noclone, la banque fictive conçue contre la fraude",
     template: "%s · Noclone",
   },
-  description:
-    "Banque en ligne fictive conçue contre la fraude : délai de sécurité, coffre à retardement, code de détresse, passkeys et billet quantique. Projet étudiant 8WEB101, UQAC.",
+  description: "Banque en ligne fictive conçue contre la fraude : délai de sécurité, coffre à retardement, code de détresse, passkeys et billet quantique. Projet étudiant 8WEB101, UQAC.",
+  icons: "icon.svg"
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import button from "@/components/ui/Button.module.css";
 import styles from "./Header.module.css";
