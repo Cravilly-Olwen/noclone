@@ -1,0 +1,14 @@
+.footer {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: var(--max-width);
+  margin: auto auto 0;
+  padding: 32px var(--page-margin);
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.footer strong {
+  color: var(--text);
+}
