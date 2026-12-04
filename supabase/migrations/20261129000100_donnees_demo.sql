@@ -1,5 +1,5 @@
 -- T03, données de démonstration
--- À exécuter une fois dans Supabase > SQL Editor, après schema.sql.
+-- Migration appliquée après 20261129000000_schema.sql, qui crée la table clients.
 -- Crée les comptes bancaires et leurs opérations, puis remplit automatiquement
 -- chaque nouveau client avec un mois de données fictives.
 
