@@ -1,10 +1,11 @@
 "use client";
 
-// Page de connexion.
+// Page de connexion par passkey.
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { connecterAvecPasskey, messageErreur } from "@/lib/webauthn";
 import { creerClient } from "@/lib/supabase/client";
 
 // Prénom du client connecté, ou null sans session.
@@ -26,6 +27,7 @@ async function lirePrenom(): Promise<string | null> {
 
 export default function PageConnexion() {
   const [statut, setStatut] = useState("");
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [prenom, setPrenom] = useState<string | null>(null);
 
   // Au chargement, affiche la session si le client est déjà connecté.
@@ -33,10 +35,20 @@ export default function PageConnexion() {
     lirePrenom().then(setPrenom);
   }, []);
 
-  // Provisoire, en attendant les passkeys.
-  function connecter(evenement: FormEvent<HTMLFormElement>) {
+  async function connecter(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
-    setStatut("Bientôt disponible.");
+    setEnvoiEnCours(true);
+    setStatut("Choisissez votre passkey Noclone sur votre appareil.");
+
+    try {
+      await connecterAvecPasskey();
+      setStatut("Identité confirmée.");
+      setPrenom(await lirePrenom());
+    } catch (erreur) {
+      setStatut(messageErreur(erreur));
+    } finally {
+      setEnvoiEnCours(false);
+    }
   }
 
   async function deconnecter() {
@@ -59,7 +71,9 @@ export default function PageConnexion() {
       )}
 
       <form onSubmit={connecter}>
-        <button type="submit">Se connecter avec ma passkey</button>
+        <button type="submit" disabled={envoiEnCours}>
+          Se connecter avec ma passkey
+        </button>
         {/* Zone de messages, annoncée par les lecteurs d'écran */}
         <p role="status">{statut}</p>
       </form>

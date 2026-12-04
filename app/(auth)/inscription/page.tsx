@@ -1,18 +1,37 @@
 "use client";
 
-// Page d'inscription.
+// Page d'inscription par passkey.
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { inscrireAvecPasskey, messageErreur } from "@/lib/webauthn";
 
 export default function PageInscription() {
+  const router = useRouter();
   const [statut, setStatut] = useState("");
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
 
-  // Provisoire, en attendant les passkeys (étape 5).
-  function inscrire(evenement: FormEvent<HTMLFormElement>) {
+  async function inscrire(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
-    setStatut("Bientôt disponible.");
+    const formulaire = new FormData(evenement.currentTarget);
+    setEnvoiEnCours(true);
+    setStatut(
+      "Confirmez sur votre appareil avec votre empreinte, votre visage ou votre NIP.",
+    );
+
+    try {
+      await inscrireAvecPasskey({
+        prenom: String(formulaire.get("prenom")),
+        nom: String(formulaire.get("nom")),
+        courriel: String(formulaire.get("courriel")),
+      });
+      router.push("/connexion");
+    } catch (erreur) {
+      setStatut(messageErreur(erreur));
+      setEnvoiEnCours(false);
+    }
   }
 
   return (
@@ -53,7 +72,9 @@ export default function PageInscription() {
           required
         />
 
-        <button type="submit">Créer ma passkey</button>
+        <button type="submit" disabled={envoiEnCours}>
+          Créer ma passkey
+        </button>
         {/* Zone de messages, annoncée par les lecteurs d'écran */}
         <p role="status">{statut}</p>
       </form>
