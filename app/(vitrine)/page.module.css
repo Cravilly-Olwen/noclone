@@ -1,20 +1,28 @@
 .hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
-  gap: 48px;
-  min-height: calc(100dvh - 160px);
+  gap: 64px;
+  min-height: calc(100dvh - 140px);
 }
 
 .heroTexte {
   display: grid;
   gap: 24px;
+  min-width: 0;
 }
 
-.surtitre {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  color: var(--lavender);
+.hero h1 {
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.lead {
+  max-width: 36ch;
+  font-size: 1.25rem;
+  color: var(--muted);
 }
 
 .intro {
@@ -26,34 +34,50 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-.actions a:hover {
-  text-decoration: none;
+  margin-top: 8px;
 }
 
 .heroImage {
-  width: 100%;
-  height: auto;
-  max-height: 640px;
+  justify-self: center;
+  width: auto;
+  height: min(78dvh, 720px);
   object-fit: contain;
-  border-radius: 16px;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      var(--night) 12%,
+      var(--night) 88%,
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      var(--night) 10%,
+      var(--night) 90%,
+      transparent
+    );
+  mask-composite: intersect;
 }
 
-.section {
+.section,
+.chapitre {
   display: grid;
-  gap: 16px;
-  padding-top: 96px;
+  gap: 24px;
+  margin-top: 96px;
+  padding-top: 64px;
+  border-top: 1px solid var(--border);
   scroll-margin-top: 24px;
-  counter-increment: section;
+}
+
+.section h2,
+.chapitre h2 {
+  letter-spacing: -0.035em;
 }
 
 .cobalt {
   --accent: var(--cobalt);
   --card: var(--card-cobalt);
-}
-.orange {
-  --accent: var(--orange);
-  --card: var(--card-orange);
 }
 .emerald {
   --accent: var(--emerald);
@@ -63,110 +87,134 @@
   --accent: var(--cherry);
   --card: var(--card-cherry);
 }
-.lagoon {
-  --accent: var(--lagoon);
-  --card: var(--card-lagoon);
-}
 .lavender {
   --accent: var(--lavender);
   --card: var(--card-lavender);
 }
 
-.hero {
-  counter-reset: section;
+.nom::after,
+.chapitre h2::after {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 0.66em;
+  margin-left: 12px;
+  border-radius: 0.1em;
+  background: var(--card);
 }
 
-.section h2::before {
-  content: counter(section, decimal-leading-zero) "\00a0\00a0";
+.sommaire {
+  list-style: none;
+  counter-reset: sommaire;
+  border-top: 1px solid var(--border);
+}
+
+.sommaire li {
+  counter-increment: sommaire;
+  border-bottom: 1px solid var(--border);
+}
+
+.sommaire a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 5fr) minmax(0, 7fr);
+  align-items: baseline;
+  column-gap: 64px;
+  padding: 24px 8px;
+  color: var(--text);
+  transition: background-color 150ms ease;
+}
+
+.sommaire a::before {
+  content: counter(sommaire, decimal-leading-zero);
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.sommaire a:hover {
+  text-decoration: none;
+  background: var(--surface);
+}
+
+.sommaire a:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.sommaire a:active {
+  background: var(--border);
+}
+
+.nom {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.arnaque {
+  color: var(--muted);
+}
+
+.hero {
+  counter-reset: chapitre;
+}
+
+.chapitre {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  column-gap: 64px;
+  row-gap: 48px;
+  counter-increment: chapitre;
+}
+
+.chapitre h2::before {
+  content: counter(chapitre, decimal-leading-zero) "\00a0\00a0";
   font-family: var(--font-mono);
   font-size: 0.8em;
   font-weight: 400;
   color: var(--accent);
 }
 
-.protections {
-  list-style: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.protection {
+.chapitreTexte {
   display: grid;
   align-content: start;
-  gap: 12px;
-  padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-top: 3px solid;
-  border-radius: 16px;
-}
-
-.protection p:last-child {
-  color: var(--muted);
-}
-
-.arnaque {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--cherry);
-}
-
-.split {
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: 48px;
-}
-
-.splitTexte {
-  display: grid;
   gap: 16px;
 }
 
 .etapes {
+  grid-column: 1 / -1;
   list-style: none;
   counter-reset: etape;
   display: grid;
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 64px;
 }
 
 .etapes li {
   counter-increment: etape;
   display: grid;
-  gap: 4px;
-  padding-left: 48px;
-  position: relative;
+  align-content: start;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .etapes li::before {
-  content: "0" counter(etape);
-  position: absolute;
-  left: 0;
+  content: counter(etape, decimal-leading-zero);
   font-family: var(--font-mono);
-  color: var(--accent);
+  color: var(--muted);
+}
+
+.etapes h3 {
+  font-size: 1.125rem;
 }
 
 .etapes p {
   color: var(--muted);
 }
 
-.final {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  margin-top: 96px;
-  padding: 48px 24px;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-
 .apercu {
   display: grid;
   gap: 12px;
-  padding: 24px;
+  padding: 32px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -181,8 +229,14 @@
 }
 
 .montant {
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.apercuLigne .montant {
   font-size: 2rem;
-  font-weight: 700;
 }
 
 .rebours {
@@ -190,24 +244,63 @@
   color: var(--accent);
 }
 
-@media (max-width: 768px) {
-  .split {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
+.message {
+  color: var(--muted);
+}
 
+.apercu > span:last-child {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.billet {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 64px;
+}
+
+.final {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-top: 96px;
+  padding: 64px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+@media (max-width: 60rem) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
     min-height: 0;
   }
   .heroImage {
-    max-height: 420px;
+    height: min(60dvh, 480px);
   }
-  .section {
-    padding-top: 64px;
+  .section,
+  .chapitre {
+    margin-top: 64px;
+    padding-top: 48px;
   }
-  .protections {
-    grid-template-columns: 1fr;
+  .chapitre,
+  .billet {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+  .etapes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .sommaire a {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .arnaque {
+    grid-column: 2;
+  }
+  .apercu {
+    padding: 24px;
   }
 }

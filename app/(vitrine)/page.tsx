@@ -10,13 +10,9 @@ export default function Accueil() {
     <>
       <section className={styles.hero} aria-labelledby="titre-accueil">
         <div className={styles.heroTexte}>
-          <p className={styles.surtitre}>Banque fictive · projet étudiant</p>
           <h1 id="titre-accueil">Copiez-nous. Vous n&apos;y arriverez pas.</h1>
-          <p className={styles.intro}>
-            Noclone est une banque en ligne dont chaque protection répond à une
-            arnaque précise : délai de sécurité sur les virements, coffre à
-            retardement, code de détresse et connexion par passkey, sans mot de
-            passe à voler.
+          <p className={styles.lead}>
+            Une banque en ligne où chaque protection déjoue une arnaque précise.
           </p>
           <div className={styles.actions}>
             <Link
@@ -38,225 +34,258 @@ export default function Accueil() {
           alt="Les cartes Noclone alignées en diagonale sur fond noir, de la carte noire à la carte en verre givré."
           className={styles.heroImage}
           priority
-          sizes="(max-width: 768px) 100vw, 45vw"
+          sizes="(max-width: 960px) 100vw, 40vw"
         />
       </section>
 
+
       <section
         id="protections"
-        className={`${styles.section} ${styles.orange}`}
+        className={styles.section}
         aria-labelledby="titre-protections"
       >
         <h2 id="titre-protections">Une protection pour chaque arnaque</h2>
-        <p className={styles.intro}>
-          Aucune banque ne propose, à notre connaissance, l&apos;ensemble de ces
-          protections.
-        </p>
-        <ul className={styles.protections}>
-          <li
-            className={styles.protection}
-            style={{ borderTopColor: "var(--cobalt)" }}
-          >
-            <p className={styles.arnaque}>
-              L&apos;arnaque : un faux conseiller vous presse de virer votre
-              argent.
-            </p>
-            <h3>Délai de sécurité</h3>
-            <p>
-              Un virement vers un nouveau bénéficiaire part avec un délai. Tant
-              qu&apos;il court, vous pouvez l&apos;annuler.
-            </p>
+        <ol className={styles.sommaire}>
+          <li className={styles.cobalt}>
+            <a href="#delai">
+              <span className={styles.nom}>Délai de sécurité</span>
+              <span className={styles.arnaque}>
+                L&apos;arnaque : un faux conseiller vous presse de virer votre
+                argent.
+              </span>
+            </a>
           </li>
-          <li
-            className={styles.protection}
-            style={{ borderTopColor: "var(--emerald)" }}
-          >
-            <p className={styles.arnaque}>
-              L&apos;arnaque : un pirate prend le contrôle de votre compte.
-            </p>
-            <h3>Coffre à retardement</h3>
-            <p>
-              Votre épargne dort dans un coffre qui ne s&apos;ouvre
-              qu&apos;après un délai : le pirate n&apos;a pas le temps de la
-              vider.
-            </p>
+          <li className={styles.emerald}>
+            <a href="#coffre">
+              <span className={styles.nom}>Coffre à retardement</span>
+              <span className={styles.arnaque}>
+                L&apos;arnaque : un pirate prend le contrôle de votre compte.
+              </span>
+            </a>
           </li>
-          <li
-            className={styles.protection}
-            style={{ borderTopColor: "var(--cherry)" }}
-          >
-            <p className={styles.arnaque}>
-              L&apos;arnaque : quelqu&apos;un vous force à ouvrir
-              l&apos;application.
-            </p>
-            <h3>Code de détresse</h3>
-            <p>
-              Un code de détresse ouvre un faux compte presque vide, impossible
-              à distinguer du vrai.
-            </p>
+          <li className={styles.cherry}>
+            <a href="#detresse">
+              <span className={styles.nom}>Code de détresse</span>
+              <span className={styles.arnaque}>
+                L&apos;arnaque : quelqu&apos;un vous force à ouvrir
+                l&apos;application.
+              </span>
+            </a>
           </li>
-          <li
-            className={styles.protection}
-            style={{ borderTopColor: "var(--lavender)" }}
-          >
-            <p className={styles.arnaque}>
-              L&apos;arnaque : le compte Instagram d&apos;un ami est piraté et
-              vous réclame de l&apos;argent.
-            </p>
-            <h3>Le Check</h3>
-            <p>
-              Vérifiés une fois en personne, vos amis signent chaque demande
-              avec leur téléphone. Un compte piraté ne peut plus rien réclamer.
-            </p>
+          <li className={styles.lavender}>
+            <a href="#check">
+              <span className={styles.nom}>Le Check</span>
+              <span className={styles.arnaque}>
+                L&apos;arnaque : le compte Instagram d&apos;un ami est piraté
+                et vous réclame de l&apos;argent.
+              </span>
+            </a>
           </li>
-        </ul>
+        </ol>
       </section>
 
       <section
-        className={`${styles.section} ${styles.cobalt} ${styles.split}`}
+        id="delai"
+        className={`${styles.chapitre} ${styles.cobalt}`}
         aria-labelledby="titre-delai"
       >
-        <div className={styles.splitTexte}>
+        <div className={styles.chapitreTexte}>
           <h2 id="titre-delai">Le délai de sécurité</h2>
           <p className={styles.intro}>
             Le faux conseiller compte sur la panique : il faut virer
             l&apos;argent tout de suite. Chez Noclone, rien ne part tout de
             suite vers un inconnu.
           </p>
-          <ol className={styles.etapes}>
-            <li>
-              <h3>Vous ajoutez un bénéficiaire</h3>
-              <p>Le premier virement vers lui est mis en attente.</p>
-            </li>
-            <li>
-              <h3>Le compte à rebours démarre</h3>
-              <p>
-                Vous voyez le temps restant, et nous vous prévenons sur votre
-                téléphone.
-              </p>
-            </li>
-            <li>
-              <h3>Vous pouvez annuler</h3>
-              <p>
-                Une fois l&apos;appel terminé et le calme revenu, un seul clic
-                suffit à garder votre argent.
-              </p>
-            </li>
-          </ol>
         </div>
-
         <div className={styles.apercu} aria-hidden="true">
           <div className={styles.apercuLigne}>
-            <span>Virement à Jean ?</span>
+            <span>Virement à &ldquo; Conseiller Sécurité Officiel &rdquo;</span>
             <Badge tone="warning">En attente</Badge>
           </div>
-          <p className={styles.montant}>250,00 $</p>
+          <p className={styles.montant}>4 999,99 $</p>
           <p className={styles.rebours}>Part dans 23 h 41 min</p>
+          <p className={styles.message}>Largement le temps de raccrocher.</p>
           <span className={`${button.button} ${button.danger}`}>
             Annuler le virement
           </span>
         </div>
+        <ol className={styles.etapes}>
+          <li>
+            <h3>Vous ajoutez un bénéficiaire</h3>
+            <p>Le premier virement vers lui est mis en attente.</p>
+          </li>
+          <li>
+            <h3>Le compte à rebours démarre</h3>
+            <p>
+              Vous voyez le temps restant, et nous vous prévenons sur votre
+              téléphone.
+            </p>
+          </li>
+          <li>
+            <h3>Vous pouvez annuler</h3>
+            <p>
+              Une fois l&apos;appel terminé et le calme revenu, un seul clic
+              suffit à garder votre argent.
+            </p>
+          </li>
+        </ol>
       </section>
 
       <section
-        className={`${styles.section} ${styles.emerald} ${styles.split}`}
+        id="coffre"
+        className={`${styles.chapitre} ${styles.emerald}`}
         aria-labelledby="titre-coffre"
       >
-        <div className={styles.splitTexte}>
+        <div className={styles.chapitreTexte}>
           <h2 id="titre-coffre">Le coffre à retardement</h2>
           <p className={styles.intro}>
             Un pirate qui prend votre compte veut le vider avant que vous ne
             remarquiez quoi que ce soit. Votre épargne, elle, ne bouge pas si
             vite.
           </p>
-          <ol className={styles.etapes}>
-            <li>
-              <h3>Vous rangez votre épargne</h3>
-              <p>L&apos;argent du coffre est séparé de votre compte courant.</p>
-            </li>
-            <li>
-              <h3>Un retrait prend du temps</h3>
-              <p>
-                Le coffre ne s&apos;ouvre qu&apos;après un délai de plusieurs
-                jours, et vous êtes prévenu dès la demande.
-              </p>
-            </li>
-            <li>
-              <h3>Le pirate repart les mains vides</h3>
-              <p>
-                Vous avez largement le temps d&apos;annuler la demande et de
-                reprendre la main sur votre compte.
-              </p>
-            </li>
-          </ol>
         </div>
-
         <div className={styles.apercu} aria-hidden="true">
           <div className={styles.apercuLigne}>
-            <span>Coffre épargne</span>
+            <span>Coffre &ldquo; Voyage au Japon &rdquo;</span>
             <Badge tone="success">Verrouillé</Badge>
           </div>
           <p className={styles.montant}>12 400,00 $</p>
-          <p className={styles.rebours}>
-            Retrait demandé · s&apos;ouvre dans 3 j
+          <p className={styles.rebours}>S&apos;ouvre dans 3 j</p>
+          <p className={styles.message}>
+            Retrait demandé à 3 h 12 du matin depuis un appareil inconnu.
           </p>
           <span className={`${button.button} ${button.secondary}`}>
             Annuler la demande
           </span>
         </div>
+        <ol className={styles.etapes}>
+          <li>
+            <h3>Vous rangez votre épargne</h3>
+            <p>L&apos;argent du coffre est séparé de votre compte courant.</p>
+          </li>
+          <li>
+            <h3>Un retrait prend du temps</h3>
+            <p>
+              Le coffre ne s&apos;ouvre qu&apos;après un délai de plusieurs
+              jours, et vous êtes prévenu dès la demande.
+            </p>
+          </li>
+          <li>
+            <h3>Le pirate repart les mains vides</h3>
+            <p>
+              Vous avez largement le temps d&apos;annuler la demande et de
+              reprendre la main sur votre compte.
+            </p>
+          </li>
+        </ol>
       </section>
 
       <section
-        className={`${styles.section} ${styles.cherry} ${styles.split}`}
+        id="detresse"
+        className={`${styles.chapitre} ${styles.cherry}`}
         aria-labelledby="titre-detresse"
       >
-        <div className={styles.splitTexte}>
+        <div className={styles.chapitreTexte}>
           <h2 id="titre-detresse">Le code de détresse</h2>
           <p className={styles.intro}>
             Quelqu&apos;un vous force à ouvrir l&apos;application et à faire un
             virement. Vous obéissez, mais avec un autre code.
           </p>
-          <ol className={styles.etapes}>
-            <li>
-              <h3>Vous choisissez un second code</h3>
-              <p>Il ne sert qu&apos;en cas de menace.</p>
-            </li>
-            <li>
-              <h3>Vous le tapez sous la contrainte</h3>
-              <p>À la place de votre code habituel, sans geste suspect.</p>
-            </li>
-            <li>
-              <h3>Un faux compte s&apos;ouvre</h3>
-              <p>
-                Presque vide, il ressemble en tout point au vrai. Rien à
-                l&apos;écran ne trahit la différence.
-              </p>
-            </li>
-          </ol>
         </div>
-
         <div className={styles.apercu} aria-hidden="true">
           <div className={styles.apercuLigne}>
-            <span className={styles.rebours}>Code habituel</span>
+            <span>Code habituel</span>
             <span className={styles.montant}>8 420,00 $</span>
           </div>
           <div className={styles.apercuLigne}>
-            <span className={styles.rebours}>Code de détresse</span>
+            <span>Code de détresse</span>
             <span className={styles.montant}>37,12 $</span>
           </div>
+          <p className={styles.message}>
+            De quoi offrir un café au voleur. Un petit.
+          </p>
         </div>
+        <ol className={styles.etapes}>
+          <li>
+            <h3>Vous choisissez un second code</h3>
+            <p>Il ne sert qu&apos;en cas de menace.</p>
+          </li>
+          <li>
+            <h3>Vous le tapez sous la contrainte</h3>
+            <p>À la place de votre code habituel, sans geste suspect.</p>
+          </li>
+          <li>
+            <h3>Un faux compte s&apos;ouvre</h3>
+            <p>
+              Presque vide, il ressemble en tout point au vrai. Rien à
+              l&apos;écran ne trahit la différence.
+            </p>
+          </li>
+        </ol>
       </section>
 
       <section
-        className={`${styles.section} ${styles.lagoon} ${styles.split}`}
-        aria-labelledby="titre-passkey"
+        id="check"
+        className={`${styles.chapitre} ${styles.lavender}`}
+        aria-labelledby="titre-check"
       >
-        <div className={styles.splitTexte}>
-          <p className={styles.surtitre}>Connexion par passkey</p>
+        <div className={styles.chapitreTexte}>
+          <h2 id="titre-check">Le Check</h2>
+          <p className={styles.intro}>
+            Le compte Instagram d&apos;un ami est piraté, et &ldquo; il &rdquo; vous demande
+            de l&apos;argent en urgence. Avec le Check, ce message ne vaut plus
+            rien sans son téléphone.
+          </p>
+        </div>
+        <div className={styles.apercu} aria-hidden="true">
+          <div className={styles.apercuLigne}>
+            <span>Julie, 40,00 $</span>
+            <Badge tone="success">Signée par Julie</Badge>
+          </div>
+          <p className={styles.message}>
+            &ldquo; Ma part de la pizza à l&apos;ananas. Je maintiens que c&apos;était
+            bon. &rdquo;
+          </p>
+          <div className={styles.apercuLigne}>
+            <span>&ldquo; Julie &rdquo;, 600,00 $</span>
+            <Badge tone="danger">Non signée</Badge>
+          </div>
+          <p className={styles.message}>
+            &ldquo; Coincée à Bali, mon téléphone est tombé dans un volcan, envoie
+            vite stp &rdquo;
+          </p>
+        </div>
+        <ol className={styles.etapes}>
+          <li>
+            <h3>Vous vous checkez en personne</h3>
+            <p>
+              Une seule fois, téléphones côte à côte : vous savez que c&apos;est
+              vraiment lui.
+            </p>
+          </li>
+          <li>
+            <h3>Chaque demande est signée</h3>
+            <p>
+              Une demande d&apos;argent envoyée sur Instagram ou Snapchat porte
+              la signature du téléphone de son auteur.
+            </p>
+          </li>
+          <li>
+            <h3>Un compte piraté ne peut rien réclamer</h3>
+            <p>
+              Sans la bonne signature, Noclone vous prévient avant que vous ne
+              payiez.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section className={styles.section} aria-labelledby="titre-passkey">
+        <div className={styles.chapitreTexte}>
           <h2 id="titre-passkey">Pas de mot de passe, rien à voler</h2>
           <p className={styles.intro}>
             Vous vous connectez avec votre empreinte, votre visage ou avec votre
-            appareil directement. Un pirate qui vous appelle ne peut rien vous
+            appareil directement.<br/> Un pirate qui vous appelle ne peut rien vous
             faire dicter.
           </p>
         </div>
@@ -286,24 +315,25 @@ export default function Accueil() {
       </section>
 
       <section
-        className={`${styles.section} ${styles.lavender}`}
+        className={`${styles.section} ${styles.billet}`}
         aria-labelledby="titre-billet"
       >
-        <p className={styles.surtitre}>Démonstrateur</p>
         <h2 id="titre-billet">Le billet quantique</h2>
-        <p className={styles.intro}>
-          Notre nom vient du théorème de non-clonage : en physique quantique, on
-          ne peut pas copier parfaitement un état inconnu. Le démonstrateur
-          fabrique un billet à partir de vrais nombres quantiques et montre
-          comment un faussaire se fait repérer.
-        </p>
-        <div className={styles.actions}>
-          <Link
-            href="/billet-quantique"
-            className={`${button.button} ${button.secondary}`}
-          >
-            Essayer le démonstrateur
-          </Link>
+        <div className={styles.chapitreTexte}>
+          <p className={styles.intro}>
+            Notre nom vient du théorème de non-clonage : en physique quantique,
+            on ne peut pas copier parfaitement un état inconnu. Le démonstrateur
+            fabrique un billet à partir de vrais nombres quantiques et montre
+            comment un faussaire se fait repérer.
+          </p>
+          <div className={styles.actions}>
+            <Link
+              href="/billet-quantique"
+              className={`${button.button} ${button.secondary}`}
+            >
+              Essayer le démonstrateur
+            </Link>
+          </div>
         </div>
       </section>
 
