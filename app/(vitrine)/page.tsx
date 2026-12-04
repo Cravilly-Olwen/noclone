@@ -8,7 +8,21 @@ import styles from "./page.module.css";
 export default function Accueil() {
   return (
     <>
-      <section className={styles.hero} aria-labelledby="titre-accueil">
+      <section
+        className={styles.hero}
+        aria-labelledby="titre-accueil"
+        data-bleed
+      >
+        <div className={styles.heroFond}>
+          <Image
+            src={cartes}
+            alt="Les cartes Noclone alignées en diagonale sur fond noir, de la carte noire à la carte en verre givré."
+            fill
+            priority
+            sizes="(max-width: 960px) 100vw, 65vw"
+            className={styles.heroImage}
+          />
+        </div>
         <div className={styles.heroTexte}>
           <h1 id="titre-accueil">Copiez-nous. Vous n&apos;y arriverez pas.</h1>
           <p className={styles.lead}>
@@ -29,15 +43,7 @@ export default function Accueil() {
             </Link>
           </div>
         </div>
-        <Image
-          src={cartes}
-          alt="Les cartes Noclone alignées en diagonale sur fond noir, de la carte noire à la carte en verre givré."
-          className={styles.heroImage}
-          priority
-          sizes="(max-width: 960px) 100vw, 40vw"
-        />
       </section>
-
 
       <section
         id="protections"
@@ -76,8 +82,8 @@ export default function Accueil() {
             <a href="#check">
               <span className={styles.nom}>Le Check</span>
               <span className={styles.arnaque}>
-                L&apos;arnaque : le compte Instagram d&apos;un ami est piraté
-                et vous réclame de l&apos;argent.
+                L&apos;arnaque : le compte Instagram d&apos;un ami est piraté et
+                vous réclame de l&apos;argent.
               </span>
             </a>
           </li>
@@ -232,9 +238,9 @@ export default function Accueil() {
         <div className={styles.chapitreTexte}>
           <h2 id="titre-check">Le Check</h2>
           <p className={styles.intro}>
-            Le compte Instagram d&apos;un ami est piraté, et &ldquo; il &rdquo; vous demande
-            de l&apos;argent en urgence. Avec le Check, ce message ne vaut plus
-            rien sans son téléphone.
+            Le compte Instagram d&apos;un ami est piraté, et &ldquo; il &rdquo;
+            vous demande de l&apos;argent en urgence. Avec le Check, ce message
+            ne vaut plus rien sans son téléphone.
           </p>
         </div>
         <div className={styles.apercu} aria-hidden="true">
@@ -243,16 +249,16 @@ export default function Accueil() {
             <Badge tone="success">Signée par Julie</Badge>
           </div>
           <p className={styles.message}>
-            &ldquo; Ma part de la pizza à l&apos;ananas. Je maintiens que c&apos;était
-            bon. &rdquo;
+            &ldquo; Ma part de la pizza à l&apos;ananas. Je maintiens que
+            c&apos;était bon. &rdquo;
           </p>
           <div className={styles.apercuLigne}>
             <span>&ldquo; Julie &rdquo;, 600,00 $</span>
             <Badge tone="danger">Non signée</Badge>
           </div>
           <p className={styles.message}>
-            &ldquo; Coincée à Bali, mon téléphone est tombé dans un volcan, envoie
-            vite stp &rdquo;
+            &ldquo; Coincée à Bali, mon téléphone est tombé dans un volcan,
+            envoie vite stp &rdquo;
           </p>
         </div>
         <ol className={styles.etapes}>
@@ -285,8 +291,8 @@ export default function Accueil() {
           <h2 id="titre-passkey">Pas de mot de passe, rien à voler</h2>
           <p className={styles.intro}>
             Vous vous connectez avec votre empreinte, votre visage ou avec votre
-            appareil directement.<br/> Un pirate qui vous appelle ne peut rien vous
-            faire dicter.
+            appareil directement.
+            <br /> Un pirate qui vous appelle ne peut rien vous faire dicter.
           </p>
         </div>
         <ol className={styles.etapes}>

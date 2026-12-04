@@ -1,15 +1,38 @@
 .hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  align-items: center;
-  gap: 64px;
-  min-height: calc(100dvh - 140px);
+  align-items: end;
+  min-height: calc(100dvh - 76px);
+  overflow: clip;
+}
+
+.heroFond {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(68%, 1100px);
+  mask-image:
+    linear-gradient(to right, transparent, var(--night) 35%),
+    linear-gradient(to top, transparent, var(--night) 25%);
+  mask-composite: intersect;
+}
+
+.heroImage {
+  object-fit: cover;
+  object-position: 50% 35%;
 }
 
 .heroTexte {
   display: grid;
   gap: 24px;
-  min-width: 0;
+  width: min(100% - 2 * var(--page-margin), var(--max-width));
+  margin-inline: auto;
+  padding-block: 64px 96px;
+}
+
+.heroTexte > * {
+  max-width: 40rem;
 }
 
 .hero h1 {
@@ -35,29 +58,6 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 8px;
-}
-
-.heroImage {
-  justify-self: center;
-  width: auto;
-  height: min(78dvh, 720px);
-  object-fit: contain;
-  mask-image:
-    linear-gradient(
-      to right,
-      transparent,
-      var(--night) 12%,
-      var(--night) 88%,
-      transparent
-    ),
-    linear-gradient(
-      to bottom,
-      transparent,
-      var(--night) 10%,
-      var(--night) 90%,
-      transparent
-    );
-  mask-composite: intersect;
 }
 
 .section,
@@ -90,17 +90,6 @@
 .lavender {
   --accent: var(--lavender);
   --card: var(--card-lavender);
-}
-
-.nom::after,
-.chapitre h2::after {
-  content: "";
-  display: inline-block;
-  width: 1.05em;
-  height: 0.66em;
-  margin-left: 12px;
-  border-radius: 0.1em;
-  background: var(--card);
 }
 
 .sommaire {
@@ -272,12 +261,16 @@
 
 @media (max-width: 60rem) {
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    min-height: 0;
+    min-height: calc(100dvh - 100px);
   }
-  .heroImage {
-    height: min(60dvh, 480px);
+  .heroFond {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 62%;
+    mask-image: linear-gradient(to top, transparent, var(--night) 45%);
+  }
+  .heroTexte {
+    padding-block: 48px;
   }
   .section,
   .chapitre {
