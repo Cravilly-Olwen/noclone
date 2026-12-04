@@ -3,9 +3,7 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 48px;
-  min-height: calc(
-    100dvh - 160px
-  ); /* remplit le premier écran sous l'en-tête */
+  min-height: calc(100dvh - 160px);
 }
 
 .heroTexte {
@@ -38,7 +36,7 @@
   height: auto;
   max-height: 640px;
   object-fit: contain;
-  border-radius: 16px; /* le fond de la photo est un peu plus clair que la page : on assume le cadre */
+  border-radius: 16px;
 }
 
 @media (max-width: 768px) {
