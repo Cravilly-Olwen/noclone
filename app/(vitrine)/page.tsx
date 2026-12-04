@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
 import button from "@/components/ui/Button.module.css";
 import cartes from "@/public/img/cartes-noclone.jpg";
 import styles from "./page.module.css";
@@ -43,7 +44,7 @@ export default function Accueil() {
 
       <section
         id="protections"
-        className={styles.section}
+        className={`${styles.section} ${styles.orange}`}
         aria-labelledby="titre-protections"
       >
         <h2 id="titre-protections">Une protection pour chaque arnaque</h2>
@@ -112,10 +113,145 @@ export default function Accueil() {
       </section>
 
       <section
-        className={`${styles.section} ${styles.passkey}`}
+        className={`${styles.section} ${styles.cobalt} ${styles.split}`}
+        aria-labelledby="titre-delai"
+      >
+        <div className={styles.splitTexte}>
+          <h2 id="titre-delai">Le délai de sécurité</h2>
+          <p className={styles.intro}>
+            Le faux conseiller compte sur la panique : il faut virer
+            l&apos;argent tout de suite. Chez Noclone, rien ne part tout de
+            suite vers un inconnu.
+          </p>
+          <ol className={styles.etapes}>
+            <li>
+              <h3>Vous ajoutez un bénéficiaire</h3>
+              <p>Le premier virement vers lui est mis en attente.</p>
+            </li>
+            <li>
+              <h3>Le compte à rebours démarre</h3>
+              <p>
+                Vous voyez le temps restant, et nous vous prévenons sur votre
+                téléphone.
+              </p>
+            </li>
+            <li>
+              <h3>Vous pouvez annuler</h3>
+              <p>
+                Une fois l&apos;appel terminé et le calme revenu, un seul clic
+                suffit à garder votre argent.
+              </p>
+            </li>
+          </ol>
+        </div>
+
+        <div className={styles.apercu} aria-hidden="true">
+          <div className={styles.apercuLigne}>
+            <span>Virement à Jean ?</span>
+            <Badge tone="warning">En attente</Badge>
+          </div>
+          <p className={styles.montant}>250,00 $</p>
+          <p className={styles.rebours}>Part dans 23 h 41 min</p>
+          <span className={`${button.button} ${button.danger}`}>
+            Annuler le virement
+          </span>
+        </div>
+      </section>
+
+      <section
+        className={`${styles.section} ${styles.emerald} ${styles.split}`}
+        aria-labelledby="titre-coffre"
+      >
+        <div className={styles.splitTexte}>
+          <h2 id="titre-coffre">Le coffre à retardement</h2>
+          <p className={styles.intro}>
+            Un pirate qui prend votre compte veut le vider avant que vous ne
+            remarquiez quoi que ce soit. Votre épargne, elle, ne bouge pas si
+            vite.
+          </p>
+          <ol className={styles.etapes}>
+            <li>
+              <h3>Vous rangez votre épargne</h3>
+              <p>L&apos;argent du coffre est séparé de votre compte courant.</p>
+            </li>
+            <li>
+              <h3>Un retrait prend du temps</h3>
+              <p>
+                Le coffre ne s&apos;ouvre qu&apos;après un délai de plusieurs
+                jours, et vous êtes prévenu dès la demande.
+              </p>
+            </li>
+            <li>
+              <h3>Le pirate repart les mains vides</h3>
+              <p>
+                Vous avez largement le temps d&apos;annuler la demande et de
+                reprendre la main sur votre compte.
+              </p>
+            </li>
+          </ol>
+        </div>
+
+        <div className={styles.apercu} aria-hidden="true">
+          <div className={styles.apercuLigne}>
+            <span>Coffre épargne</span>
+            <Badge tone="success">Verrouillé</Badge>
+          </div>
+          <p className={styles.montant}>12 400,00 $</p>
+          <p className={styles.rebours}>
+            Retrait demandé · s&apos;ouvre dans 3 j
+          </p>
+          <span className={`${button.button} ${button.secondary}`}>
+            Annuler la demande
+          </span>
+        </div>
+      </section>
+
+      <section
+        className={`${styles.section} ${styles.cherry} ${styles.split}`}
+        aria-labelledby="titre-detresse"
+      >
+        <div className={styles.splitTexte}>
+          <h2 id="titre-detresse">Le code de détresse</h2>
+          <p className={styles.intro}>
+            Quelqu&apos;un vous force à ouvrir l&apos;application et à faire un
+            virement. Vous obéissez, mais avec un autre code.
+          </p>
+          <ol className={styles.etapes}>
+            <li>
+              <h3>Vous choisissez un second code</h3>
+              <p>Il ne sert qu&apos;en cas de menace.</p>
+            </li>
+            <li>
+              <h3>Vous le tapez sous la contrainte</h3>
+              <p>À la place de votre code habituel, sans geste suspect.</p>
+            </li>
+            <li>
+              <h3>Un faux compte s&apos;ouvre</h3>
+              <p>
+                Presque vide, il ressemble en tout point au vrai. Rien à
+                l&apos;écran ne trahit la différence.
+              </p>
+            </li>
+          </ol>
+        </div>
+
+        <div className={styles.apercu} aria-hidden="true">
+          <div className={styles.apercuLigne}>
+            <span className={styles.rebours}>Code habituel</span>
+            <span className={styles.montant}>8 420,00 $</span>
+          </div>
+          <div className={styles.apercuLigne}>
+            <span className={styles.rebours}>Code de détresse</span>
+            <span className={styles.montant}>37,12 $</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className={`${styles.section} ${styles.lagoon} ${styles.split}`}
         aria-labelledby="titre-passkey"
       >
-        <div className={styles.passkeyTexte}>
+        <div className={styles.splitTexte}>
           <p className={styles.surtitre}>Connexion par passkey</p>
           <h2 id="titre-passkey">Pas de mot de passe, rien à voler</h2>
           <p className={styles.intro}>
@@ -149,7 +285,10 @@ export default function Accueil() {
         </ol>
       </section>
 
-      <section className={styles.section} aria-labelledby="titre-billet">
+      <section
+        className={`${styles.section} ${styles.lavender}`}
+        aria-labelledby="titre-billet"
+      >
         <p className={styles.surtitre}>Démonstrateur</p>
         <h2 id="titre-billet">Le billet quantique</h2>
         <p className={styles.intro}>

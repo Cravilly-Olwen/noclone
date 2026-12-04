@@ -44,6 +44,44 @@
   gap: 16px;
   padding-top: 96px;
   scroll-margin-top: 24px;
+  counter-increment: section;
+}
+
+.cobalt {
+  --accent: var(--cobalt);
+  --card: var(--card-cobalt);
+}
+.orange {
+  --accent: var(--orange);
+  --card: var(--card-orange);
+}
+.emerald {
+  --accent: var(--emerald);
+  --card: var(--card-emerald);
+}
+.cherry {
+  --accent: var(--cherry);
+  --card: var(--card-cherry);
+}
+.lagoon {
+  --accent: var(--lagoon);
+  --card: var(--card-lagoon);
+}
+.lavender {
+  --accent: var(--lavender);
+  --card: var(--card-lavender);
+}
+
+.hero {
+  counter-reset: section;
+}
+
+.section h2::before {
+  content: counter(section, decimal-leading-zero) "\00a0\00a0";
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--accent);
 }
 
 .protections {
@@ -75,13 +113,13 @@
   color: var(--cherry);
 }
 
-.passkey {
+.split {
   grid-template-columns: 1fr 1fr;
   align-items: start;
   gap: 48px;
 }
 
-.passkeyTexte {
+.splitTexte {
   display: grid;
   gap: 16px;
 }
@@ -106,7 +144,7 @@
   position: absolute;
   left: 0;
   font-family: var(--font-mono);
-  color: var(--emerald);
+  color: var(--accent);
 }
 
 .etapes p {
@@ -125,8 +163,35 @@
   border-radius: 16px;
 }
 
+.apercu {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.apercuLigne {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.montant {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.rebours {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
 @media (max-width: 768px) {
-  .passkey {
+  .split {
     grid-template-columns: 1fr;
     gap: 32px;
   }
