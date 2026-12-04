@@ -39,6 +39,42 @@
   border-radius: 16px;
 }
 
+.section {
+  display: grid;
+  gap: 16px;
+  padding-top: 96px;
+  scroll-margin-top: 24px;
+}
+
+.protections {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.protection {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid;
+  border-radius: 16px;
+}
+
+.protection p:last-child {
+  color: var(--muted);
+}
+
+.arnaque {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--cherry);
+}
+
 @media (max-width: 768px) {
   .hero {
     grid-template-columns: 1fr;
@@ -47,5 +83,11 @@
   }
   .heroImage {
     max-height: 420px;
+  }
+  .section {
+    padding-top: 64px;
+  }
+  .protections {
+    grid-template-columns: 1fr;
   }
 }
