@@ -1,4 +1,27 @@
 // Fonction Edge « passkeys », le serveur de Noclone pour les passkeys.
+//
+// Pourquoi une fonction Edge ?
+// Les pages d'inscription et de connexion s'exécutent dans le navigateur du visiteur,
+// qui peut lire, modifier ou contourner leur JavaScript. Vérifier une passkey ou utiliser la clé
+// secrète de Supabase doit donc se faire ailleurs, dans un endroit que le visiteur ne contrôle pas.
+// Cette fonction s'exécute sur les serveurs de Supabase et joue ce rôle de serveur.
+//
+// Actions disponibles
+//   inscription-options    vérifie le formulaire et prépare la création de la passkey
+//   inscription-verifier   vérifie la passkey créée, crée le compte et ouvre la session
+//   connexion-options      prépare la connexion
+//   connexion-verifier     vérifie la signature de la passkey et ouvre la session
+//   confirmation-options   prépare la confirmation d'une opération sensible par un client connecté
+//   confirmation-verifier  vérifie la signature et enregistre la confirmation
+
+import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
+import {
+  generateRegistrationOptions,
+  verifyRegistrationResponse,
+  generateAuthenticationOptions,
+  verifyAuthenticationResponse,
+} from 'npm:@simplewebauthn/server@14.0.3';
+import { isoBase64URL } from 'npm:@simplewebauthn/server@14.0.3/helpers';
 
 // Sites autorisés à appeler la fonction.
 // Définis dans Supabase > Edge Functions > Secrets, séparés par des virgules.
@@ -6,8 +29,36 @@ const sitesAutorises = (Deno.env.get('SITES_AUTORISES') ?? '')
   .split(',')
   .map((site) => site.trim());
 
+// Durée de validité d'un défi, en secondes.
+const DUREE_DEFI = 180;
+
+// Durée de validité d'une confirmation, en secondes.
+// Le site doit réaliser l'opération confirmée dans ce délai.
+const DUREE_CONFIRMATION = 120;
+
+// Clé secrète du projet, fournie automatiquement par Supabase à la fonction.
+// Elle contourne le RLS, c'est pourquoi elle ne doit jamais apparaître dans le site.
+const cleSecrete = Deno.env.get('SUPABASE_SECRET_KEYS')
+  ? JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')).default
+  : Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+
+// Client Supabase côté serveur, avec tous les droits.
+const supabase = createClient(Deno.env.get('SUPABASE_URL'), cleSecrete, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+// Les actions que le site peut demander.
+const actions = {
+  'inscription-options': inscriptionOptions,
+  'inscription-verifier': inscriptionVerifier,
+  'connexion-options': connexionOptions,
+  'connexion-verifier': connexionVerifier,
+  'confirmation-options': confirmationOptions,
+  'confirmation-verifier': confirmationVerifier,
+};
+
 Deno.serve(async (requete) => {
-  // Adresse du site qui appelle la fonction.
+  // Adresse du site qui appelle la fonction, par exemple http://localhost:5500
   const site = requete.headers.get('Origin');
 
   // Un site absent de la liste est refusé immédiatement.
@@ -27,13 +78,404 @@ Deno.serve(async (requete) => {
     return new Response(null, { headers: entetes });
   }
 
+  // Envoie une réponse JSON au site.
+  function repondre(statut, donnees) {
+    return new Response(JSON.stringify(donnees), {
+      status: statut,
+      headers: { ...entetes, 'Content-Type': 'application/json' },
+    });
+  }
+
   // Lecture des données envoyées par le site.
   const corps = await requete.json().catch(() => ({}));
 
-  // Réponse de test, qui renvoie l'action reçue pour confirmer l'aller-retour.
-  const reponse = { message: 'Fonction passkeys opérationnelle', action: corps.action };
+  // Domaine du site, auquel les passkeys sont liées (par exemple localhost).
+  const domaine = new URL(site).hostname;
 
-  return new Response(JSON.stringify(reponse), {
-    headers: { ...entetes, 'Content-Type': 'application/json' },
-  });
+  const action = actions[corps.action];
+  if (!action) {
+    return repondre(400, { erreur: 'Action inconnue.' });
+  }
+
+  try {
+    return repondre(200, await action(corps, site, domaine, requete));
+  } catch (erreur) {
+    // Erreur prévue, avec un message destiné à l'utilisateur.
+    if (erreur instanceof ErreurUtilisateur) {
+      return repondre(400, { erreur: erreur.message });
+    }
+    // Erreur imprévue, détaillée seulement dans les journaux de Supabase.
+    console.error(erreur);
+    return repondre(500, { erreur: 'Erreur interne. Réessayez dans un instant.' });
+  }
 });
+
+// Erreur dont le message peut être montré à l'utilisateur.
+class ErreurUtilisateur extends Error {}
+
+// ---------------------------------------------------------------------------
+// Inscription
+// ---------------------------------------------------------------------------
+
+// Inscription, étape 1
+// Vérifie le formulaire, crée un défi aléatoire, l'enregistre, puis renvoie au navigateur
+// les options dont l'appareil a besoin pour créer la passkey.
+async function inscriptionOptions(corps, site, domaine) {
+  // Nettoyage des champs, puis vérification.
+  // Le navigateur vérifie déjà, mais ses contrôles peuvent être contournés.
+  const prenom = String(corps.prenom ?? '').trim();
+  const nom = String(corps.nom ?? '').trim();
+  const courriel = String(corps.courriel ?? '').trim().toLowerCase();
+
+  if (prenom.length < 1 || prenom.length > 50 || nom.length < 1 || nom.length > 50) {
+    throw new ErreurUtilisateur('Indiquez un prénom et un nom de 50 caractères au plus.');
+  }
+  if (courriel.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(courriel)) {
+    throw new ErreurUtilisateur('Indiquez une adresse courriel valide.');
+  }
+
+  // Un courriel déjà utilisé est refusé avant que l'appareil crée une passkey inutile.
+  const { data: existe, error } = await supabase.rpc('courriel_existe', { courriel });
+  if (error) throw error;
+  if (existe) {
+    throw new ErreurUtilisateur('Un compte existe déjà avec ce courriel. Connectez-vous avec votre passkey.');
+  }
+
+  // Options de création de la passkey, avec un défi aléatoire généré par SimpleWebAuthn.
+  const options = await generateRegistrationOptions({
+    rpName: 'Noclone',             // nom affiché par l'appareil
+    rpID: domaine,                 // domaine auquel la passkey sera liée
+    userName: courriel,            // identifiant affiché dans le gestionnaire de passkeys
+    userDisplayName: `${prenom} ${nom}`,
+    attestationType: 'none',       // inutile de connaître le modèle de l'appareil
+    timeout: DUREE_DEFI * 1000,
+    authenticatorSelection: {
+      residentKey: 'required',      // passkey enregistrée dans l'appareil, connexion sans courriel
+      userVerification: 'required', // empreinte, visage ou NIP obligatoire
+    },
+  });
+
+  // Le défi est enregistré pour être comparé à la réponse de l'appareil à l'étape suivante.
+  // On y garde aussi le formulaire, qui servira à créer le compte une fois la passkey vérifiée.
+  const defiId = await memoriserDefi('inscription', options.challenge, domaine, {
+    prenom,
+    nom,
+    courriel,
+    identifiant_webauthn: options.user.id,
+  });
+
+  // Le navigateur renverra defiId avec la réponse de l'appareil.
+  return { defiId, options };
+}
+
+// Inscription, étape 2
+// Vérifie la passkey créée par l'appareil, puis crée le compte, la fiche client et la passkey.
+async function inscriptionVerifier(corps, site, domaine) {
+  const defi = await consommerDefi(corps.defiId, 'inscription', domaine);
+  const { prenom, nom, courriel, identifiant_webauthn } = defi.donnees;
+
+  // Vérification par SimpleWebAuthn
+  // le défi, l'origine (anti-hameçonnage), le domaine et la vérification de l'utilisateur.
+  let verification;
+  try {
+    verification = await verifyRegistrationResponse({
+      response: corps.reponse,
+      expectedChallenge: defi.valeur,
+      expectedOrigin: site,
+      expectedRPID: domaine,
+      requireUserVerification: true,
+    });
+  } catch (erreur) {
+    console.warn('Inscription refusée', erreur);
+    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+  }
+  if (!verification.verified) {
+    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+  }
+  const passkey = verification.registrationInfo.credential;
+
+  // Création du compte dans Supabase Auth, sans mot de passe.
+  const { data: compte, error: erreurCompte } = await supabase.auth.admin.createUser({
+    email: courriel,
+    email_confirm: true,
+  });
+  if (erreurCompte) {
+    if (erreurCompte.code === 'email_exists') {
+      throw new ErreurUtilisateur('Un compte existe déjà avec ce courriel. Connectez-vous avec votre passkey.');
+    }
+    throw erreurCompte;
+  }
+  const clientId = compte.user.id;
+
+  // Fiche client, puis passkey. Si l'une échoue, le compte est supprimé pour ne rien laisser à moitié.
+  // La fiche client déclenche aussi la création des comptes de démonstration (T03).
+  try {
+    const { error: erreurClient } = await supabase
+      .from('clients')
+      .insert({ id: clientId, prenom, nom });
+    if (erreurClient) throw erreurClient;
+
+    const { error: erreurPasskey } = await supabase.from('passkeys').insert({
+      client_id: clientId,
+      identifiant_webauthn,
+      identifiant_passkey: passkey.id,
+      cle_publique: isoBase64URL.fromBuffer(passkey.publicKey),
+      compteur_signatures: passkey.counter,
+      transports: passkey.transports ?? [],
+    });
+    if (erreurPasskey) throw erreurPasskey;
+  } catch (erreur) {
+    await supabase.auth.admin.deleteUser(clientId);
+    throw erreur;
+  }
+
+  return { tokenHash: await jetonDeSession(courriel) };
+}
+
+// ---------------------------------------------------------------------------
+// Connexion
+// ---------------------------------------------------------------------------
+
+// Connexion, étape 1
+// Crée un défi aléatoire à faire signer par la passkey.
+async function connexionOptions(corps, site, domaine) {
+  const options = await generateAuthenticationOptions({
+    rpID: domaine,
+    userVerification: 'required', // empreinte, visage ou NIP obligatoire
+    timeout: DUREE_DEFI * 1000,
+    // Aucune liste de passkeys, le navigateur propose lui-même celles qu'il connaît pour ce site.
+    // Personne n'a donc à saisir de courriel, et on ne révèle pas qui possède un compte.
+  });
+
+  const defiId = await memoriserDefi('connexion', options.challenge, domaine);
+  return { defiId, options };
+}
+
+// Connexion, étape 2
+// Vérifie la signature produite par la passkey, puis ouvre la session.
+async function connexionVerifier(corps, site, domaine) {
+  const reponse = verifierFormatReponse(corps.reponse);
+  const defi = await consommerDefi(corps.defiId, 'connexion', domaine);
+
+  // Retrouver la passkey grâce à son identifiant.
+  const { data: passkey, error } = await supabase
+    .from('passkeys')
+    .select('id, client_id, identifiant_webauthn, identifiant_passkey, cle_publique, compteur_signatures, transports')
+    .eq('identifiant_passkey', reponse.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!passkey) {
+    throw new ErreurUtilisateur('Cette passkey n’est liée à aucun compte Noclone. Ouvrez un compte ou choisissez une autre passkey.');
+  }
+
+  await verifierSignature(reponse, defi, site, domaine, passkey);
+
+  // Courriel du compte, nécessaire pour ouvrir la session.
+  const { data: compte, error: erreurCompte } = await supabase.auth.admin.getUserById(passkey.client_id);
+  if (erreurCompte) throw erreurCompte;
+
+  return { tokenHash: await jetonDeSession(compte.user.email) };
+}
+
+// ---------------------------------------------------------------------------
+// Confirmation d'une opération sensible (T15)
+// ---------------------------------------------------------------------------
+
+// Confirmation, étape 1
+// Le client doit être connecté. Crée un défi que seules ses propres passkeys peuvent signer.
+async function confirmationOptions(corps, site, domaine, requete) {
+  const clientId = await clientConnecte(requete);
+
+  // Nom court de l'opération, par exemple ouvrir-coffre ou annuler-delai.
+  const operation = String(corps.operation ?? '');
+  if (!/^[a-z-]{1,50}$/.test(operation)) {
+    throw new ErreurUtilisateur('Opération inconnue.');
+  }
+
+  const { data: passkeys, error } = await supabase
+    .from('passkeys')
+    .select('identifiant_passkey, transports')
+    .eq('client_id', clientId);
+  if (error) throw error;
+  if (passkeys.length === 0) {
+    throw new ErreurUtilisateur('Aucune passkey n’est enregistrée sur ce compte.');
+  }
+
+  const options = await generateAuthenticationOptions({
+    rpID: domaine,
+    userVerification: 'required', // empreinte, visage ou NIP obligatoire
+    timeout: DUREE_DEFI * 1000,
+    // Seules les passkeys du client connecté sont acceptées.
+    allowCredentials: passkeys.map((passkey) => ({
+      id: passkey.identifiant_passkey,
+      transports: passkey.transports,
+    })),
+  });
+
+  // Le défi est lié au client et à l'opération, il ne peut pas servir à autre chose.
+  const defiId = await memoriserDefi('confirmation', options.challenge, domaine, {
+    client_id: clientId,
+    operation,
+  });
+  return { defiId, options };
+}
+
+// Confirmation, étape 2
+// Vérifie la signature, puis enregistre une confirmation à usage unique pour cette opération.
+// La fonction SQL qui réalise l'opération l'utilise avec utiliser_confirmation().
+async function confirmationVerifier(corps, site, domaine, requete) {
+  const clientId = await clientConnecte(requete);
+  const reponse = verifierFormatReponse(corps.reponse);
+  const defi = await consommerDefi(corps.defiId, 'confirmation', domaine);
+
+  // Le défi doit avoir été créé pour ce même client.
+  if (defi.donnees.client_id !== clientId) {
+    throw new ErreurUtilisateur('La demande a expiré. Recommencez.');
+  }
+
+  // La passkey doit appartenir au client connecté.
+  const { data: passkey, error } = await supabase
+    .from('passkeys')
+    .select('id, client_id, identifiant_webauthn, identifiant_passkey, cle_publique, compteur_signatures, transports')
+    .eq('identifiant_passkey', reponse.id)
+    .eq('client_id', clientId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!passkey) {
+    throw new ErreurUtilisateur('Cette passkey n’appartient pas à votre compte.');
+  }
+
+  await verifierSignature(reponse, defi, site, domaine, passkey);
+
+  // Les confirmations expirées et jamais utilisées sont supprimées au passage.
+  await supabase.from('confirmations').delete().lt('date_expiration', new Date().toISOString());
+
+  const { data: confirmation, error: erreurConfirmation } = await supabase
+    .from('confirmations')
+    .insert({
+      client_id: clientId,
+      operation: defi.donnees.operation,
+      date_expiration: new Date(Date.now() + DUREE_CONFIRMATION * 1000).toISOString(),
+    })
+    .select('id')
+    .single();
+  if (erreurConfirmation) throw erreurConfirmation;
+
+  return { confirmationId: confirmation.id };
+}
+
+// ---------------------------------------------------------------------------
+// Outils communs
+// ---------------------------------------------------------------------------
+
+// Identifiant du client connecté, retrouvé grâce au jeton de session que le site envoie
+// automatiquement. Supabase Auth vérifie que le jeton est authentique et n'a pas expiré.
+async function clientConnecte(requete) {
+  const jeton = (requete.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+  const { data, error } = await supabase.auth.getUser(jeton);
+  if (error || !data.user) {
+    throw new ErreurUtilisateur('Votre session a expiré. Reconnectez-vous.');
+  }
+  return data.user.id;
+}
+
+// Vérifie que la réponse de l'appareil a la forme attendue avant de l'utiliser.
+function verifierFormatReponse(reponse) {
+  if (typeof reponse?.id !== 'string' || typeof reponse?.response !== 'object') {
+    throw new ErreurUtilisateur('Réponse de l’appareil incomplète.');
+  }
+  return reponse;
+}
+
+// Vérifie la signature produite par une passkey, puis met à jour son compteur.
+// Sert à la connexion et aux confirmations.
+async function verifierSignature(reponse, defi, site, domaine, passkey) {
+  // L'appareil renvoie l'identifiant du compte associé à la passkey, il doit correspondre.
+  const userHandle = reponse.response.userHandle;
+  if (userHandle && userHandle !== passkey.identifiant_webauthn) {
+    throw new ErreurUtilisateur('Cette passkey ne correspond pas au compte attendu.');
+  }
+
+  // Vérification par SimpleWebAuthn
+  // le défi, l'origine, le domaine, la vérification de l'utilisateur,
+  // la signature avec la clé publique et le compteur (anti-clonage).
+  let verification;
+  try {
+    verification = await verifyAuthenticationResponse({
+      response: reponse,
+      expectedChallenge: defi.valeur,
+      expectedOrigin: site,
+      expectedRPID: domaine,
+      requireUserVerification: true,
+      credential: {
+        id: passkey.identifiant_passkey,
+        publicKey: isoBase64URL.toBuffer(passkey.cle_publique),
+        counter: passkey.compteur_signatures,
+        transports: passkey.transports,
+      },
+    });
+  } catch (erreur) {
+    console.warn('Signature refusée', erreur);
+    throw new ErreurUtilisateur('La signature de la passkey est invalide.');
+  }
+  if (!verification.verified) {
+    throw new ErreurUtilisateur('La signature de la passkey est invalide.');
+  }
+
+  // Mise à jour du compteur et de la date de dernière utilisation.
+  await supabase
+    .from('passkeys')
+    .update({
+      compteur_signatures: verification.authenticationInfo.newCounter,
+      date_derniere_utilisation: new Date().toISOString(),
+    })
+    .eq('id', passkey.id);
+}
+
+// Supabase Auth ne sait pas qu'on vient de vérifier une passkey. On lui demande donc,
+// avec la clé secrète, un jeton de connexion à usage unique (celui d'un lien magique,
+// mais aucun courriel n'est envoyé). Le navigateur l'échange contre une session avec verifyOtp().
+async function jetonDeSession(courriel) {
+  const { data, error } = await supabase.auth.admin.generateLink({ type: 'magiclink', email: courriel });
+  if (error) throw error;
+  return data.properties.hashed_token;
+}
+
+// Enregistre un défi dans la table defis et renvoie son identifiant.
+async function memoriserDefi(type, valeur, domaine, donnees = {}) {
+  const { data, error } = await supabase
+    .from('defis')
+    .insert({
+      type,
+      valeur,
+      domaine,
+      donnees,
+      date_expiration: new Date(Date.now() + DUREE_DEFI * 1000).toISOString(),
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return data.id;
+}
+
+// Récupère le défi et le supprime dans la même requête, il ne peut donc servir qu'une fois.
+async function consommerDefi(defiId, type, domaine) {
+  const formatUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (typeof defiId !== 'string' || !formatUuid.test(defiId)) {
+    throw new ErreurUtilisateur('La demande a expiré. Recommencez.');
+  }
+
+  const { data: defi, error } = await supabase
+    .from('defis')
+    .delete()
+    .eq('id', defiId)
+    .eq('type', type)
+    .eq('domaine', domaine)
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  if (!defi || new Date(defi.date_expiration) < new Date()) {
+    throw new ErreurUtilisateur('La demande a expiré. Recommencez.');
+  }
+  return defi;
+}
