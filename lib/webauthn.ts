@@ -53,6 +53,26 @@ export async function connecterAvecPasskey() {
   await ouvrirSession(tokenHash);
 }
 
+// Confirmation d'une opération sensible par le client connecté (T15).
+// operation est un nom court en minuscules, par exemple « ouvrir-coffre » ou « annuler-delai ».
+// Renvoie l'identifiant de la confirmation, à transmettre à la fonction SQL qui réalise l'opération.
+// Cette fonction SQL appelle utiliser_confirmation(), sans quoi la confirmation ne protège rien.
+export async function confirmerAvecPasskey(operation: string): Promise<string> {
+  const { defiId, options } = await appelerFonction<{
+    defiId: string;
+    options: PublicKeyCredentialRequestOptionsJSON;
+  }>("confirmation-options", { operation });
+
+  // L'appareil signe le défi avec la clé privée, après l'empreinte, le visage ou le NIP.
+  const reponse = await startAuthentication({ optionsJSON: options });
+
+  const { confirmationId } = await appelerFonction<{ confirmationId: string }>(
+    "confirmation-verifier",
+    { defiId, reponse },
+  );
+  return confirmationId;
+}
+
 // Traduit une erreur en message compréhensible pour l'utilisateur.
 export function messageErreur(erreur: unknown): string {
   if (!(erreur instanceof Error)) return "Une erreur inattendue est survenue.";
