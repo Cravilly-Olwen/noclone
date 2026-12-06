@@ -81,6 +81,9 @@ export default function PageConnexion() {
       <p>
         Pas encore client ? <Link href="/inscription">Ouvrir un compte</Link>
       </p>
+      <p>
+        Passkey perdue ? <Link href="/recuperation">Récupérer mon compte</Link>
+      </p>
     </main>
   );
 }
