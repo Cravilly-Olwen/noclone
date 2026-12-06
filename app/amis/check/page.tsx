@@ -100,6 +100,8 @@ export default function PageCheck() {
       { code_check: codeAmi, id_confirmation: confirmationId },
     );
     if (error) throw new Error(error.message);
+    // Le code ne sert plus, on le retire de l'adresse.
+    window.history.replaceState(null, "", "/amis/check");
     setCodeAmi(null);
     setResultat(
       `Check réussi. Vous et ${prenom} êtes maintenant amis checkés.`,
