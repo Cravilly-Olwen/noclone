@@ -292,6 +292,13 @@ async function confirmationOptions(corps, site, domaine, requete) {
     throw new ErreurUtilisateur('Opération inconnue.');
   }
 
+  // Détails facultatifs de l'opération, par exemple le montant et le motif d'une demande d'argent.
+  // Ils sont enregistrés avec la confirmation, et la fonction SQL vérifie qu'ils n'ont pas changé.
+  const details = corps.details ?? {};
+  if (typeof details !== 'object' || Array.isArray(details) || JSON.stringify(details).length > 1000) {
+    throw new ErreurUtilisateur('Détails de l’opération invalides.');
+  }
+
   const { data: passkeys, error } = await supabase
     .from('passkeys')
     .select('identifiant_passkey, transports')
@@ -301,8 +308,19 @@ async function confirmationOptions(corps, site, domaine, requete) {
     throw new ErreurUtilisateur('Aucune passkey n’est enregistrée sur ce compte.');
   }
 
+  // Le défi contient une partie aléatoire et l'empreinte SHA-256 de l'opération et de ses détails.
+  // La signature de la passkey couvre donc aussi le contenu, par exemple le montant demandé.
+  const empreinte = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(JSON.stringify({ operation, details })),
+  );
+  const defi = new Uint8Array(48);
+  defi.set(crypto.getRandomValues(new Uint8Array(16)));
+  defi.set(new Uint8Array(empreinte), 16);
+
   const options = await generateAuthenticationOptions({
     rpID: domaine,
+    challenge: defi,
     userVerification: 'required', // empreinte, visage ou NIP obligatoire
     timeout: DUREE_DEFI * 1000,
     // Seules les passkeys du client connecté sont acceptées.
@@ -316,6 +334,7 @@ async function confirmationOptions(corps, site, domaine, requete) {
   const defiId = await memoriserDefi('confirmation', options.challenge, domaine, {
     client_id: clientId,
     operation,
+    details,
   });
   return { defiId, options };
 }
@@ -355,6 +374,7 @@ async function confirmationVerifier(corps, site, domaine, requete) {
     .insert({
       client_id: clientId,
       operation: defi.donnees.operation,
+      details: defi.donnees.details ?? {},
       date_expiration: new Date(Date.now() + DUREE_CONFIRMATION * 1000).toISOString(),
     })
     .select('id')

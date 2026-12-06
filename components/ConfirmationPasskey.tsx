@@ -27,6 +27,8 @@ import { confirmerAvecPasskey, messageErreur } from "@/lib/webauthn";
 type Props = {
   // Nom court en minuscules, le même que dans la fonction SQL, par exemple ouvrir-coffre.
   operation: string;
+  // Détails facultatifs signés avec l'opération, par exemple le montant d'une demande d'argent.
+  details?: Record<string, unknown>;
   // Appelée avec l'identifiant de la confirmation, une fois la passkey vérifiée.
   onConfirmation: (confirmationId: string) => Promise<void> | void;
   // Texte du bouton.
@@ -37,6 +39,7 @@ type Props = {
 
 export function ConfirmationPasskey({
   operation,
+  details,
   onConfirmation,
   children,
   variant = "primary",
@@ -50,7 +53,7 @@ export function ConfirmationPasskey({
     setStatut("Confirmez avec votre empreinte, votre visage ou votre NIP.");
 
     try {
-      const confirmationId = await confirmerAvecPasskey(operation);
+      const confirmationId = await confirmerAvecPasskey(operation, details);
       setStatut("");
       await onConfirmation(confirmationId);
     } catch (erreur) {

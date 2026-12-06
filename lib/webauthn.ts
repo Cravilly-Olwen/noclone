@@ -55,13 +55,18 @@ export async function connecterAvecPasskey() {
 
 // Confirmation d'une opération sensible par le client connecté (T15).
 // operation est un nom court en minuscules, par exemple « ouvrir-coffre » ou « annuler-delai ».
+// details est facultatif, par exemple le montant et le motif d'une demande d'argent.
+// La passkey signe aussi ces détails, qui ne peuvent donc plus être modifiés ensuite.
 // Renvoie l'identifiant de la confirmation, à transmettre à la fonction SQL qui réalise l'opération.
 // Cette fonction SQL appelle utiliser_confirmation(), sans quoi la confirmation ne protège rien.
-export async function confirmerAvecPasskey(operation: string): Promise<string> {
+export async function confirmerAvecPasskey(
+  operation: string,
+  details: Record<string, unknown> = {},
+): Promise<string> {
   const { defiId, options } = await appelerFonction<{
     defiId: string;
     options: PublicKeyCredentialRequestOptionsJSON;
-  }>("confirmation-options", { operation });
+  }>("confirmation-options", { operation, details });
 
   // L'appareil signe le défi avec la clé privée, après l'empreinte, le visage ou le NIP.
   const reponse = await startAuthentication({ optionsJSON: options });
