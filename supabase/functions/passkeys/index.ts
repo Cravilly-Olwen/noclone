@@ -15,6 +15,8 @@
 //   confirmation-verifier  vérifie la signature et enregistre la confirmation
 //   ajout-options          prépare l'ajout d'une passkey sur un autre appareil, après une confirmation
 //   ajout-verifier         vérifie la nouvelle passkey et l'enregistre
+//   recuperation-options   vérifie le courriel et le code de récupération, prépare une nouvelle passkey
+//   recuperation-verifier  vérifie la nouvelle passkey, l'enregistre et ouvre la session
 
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import {
@@ -59,6 +61,8 @@ const actions = {
   'confirmation-verifier': confirmationVerifier,
   'ajout-options': ajoutOptions,
   'ajout-verifier': ajoutVerifier,
+  'recuperation-options': recuperationOptions,
+  'recuperation-verifier': recuperationVerifier,
 };
 
 Deno.serve(async (requete) => {
@@ -417,45 +421,17 @@ async function ajoutOptions(corps, site, domaine, requete) {
     throw new ErreurUtilisateur('Confirmez d’abord avec une de vos passkeys.');
   }
 
-  // Passkeys déjà enregistrées, pour que l'appareil refuse d'en créer une deuxième au même endroit.
-  const { data: passkeys, error } = await supabase
-    .from('passkeys')
-    .select('identifiant_webauthn, identifiant_passkey, transports')
-    .eq('client_id', clientId);
-  if (error) throw error;
-
-  const { data: client, error: erreurClient } = await supabase
-    .from('clients')
-    .select('prenom, nom')
-    .eq('id', clientId)
-    .single();
-  if (erreurClient) throw erreurClient;
-
   const { data: compte, error: erreurCompte } = await supabase.auth.admin.getUserById(clientId);
   if (erreurCompte) throw erreurCompte;
 
-  const options = await generateRegistrationOptions({
-    rpName: 'Noclone',
-    rpID: domaine,
-    // Même identifiant de compte que les autres passkeys du client.
-    userID: isoBase64URL.toBuffer(passkeys[0].identifiant_webauthn),
-    userName: compte.user.email ?? '',
-    userDisplayName: `${client.prenom} ${client.nom}`,
-    attestationType: 'none',
-    timeout: DUREE_DEFI * 1000,
-    excludeCredentials: passkeys.map((passkey) => ({
-      id: passkey.identifiant_passkey,
-      transports: passkey.transports,
-    })),
-    authenticatorSelection: {
-      residentKey: 'required',
-      userVerification: 'required',
-    },
-  });
-
+  const { options, identifiantWebauthn } = await optionsNouvellePasskey(
+    clientId,
+    compte.user.email ?? '',
+    domaine,
+  );
   const defiId = await memoriserDefi('ajout', options.challenge, domaine, {
     client_id: clientId,
-    identifiant_webauthn: passkeys[0].identifiant_webauthn,
+    identifiant_webauthn: identifiantWebauthn,
   });
   return { defiId, options };
 }
@@ -469,40 +445,64 @@ async function ajoutVerifier(corps, site, domaine, requete) {
     throw new ErreurUtilisateur('La demande a expiré. Recommencez.');
   }
 
-  let verification;
-  try {
-    verification = await verifyRegistrationResponse({
-      response: corps.reponse,
-      expectedChallenge: defi.valeur,
-      expectedOrigin: site,
-      expectedRPID: domaine,
-      requireUserVerification: true,
-    });
-  } catch (erreur) {
-    console.warn('Ajout refusé', erreur);
-    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
-  }
-  if (!verification.verified) {
-    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
-  }
-  const passkey = verification.registrationInfo.credential;
-
-  const { error } = await supabase.from('passkeys').insert({
-    client_id: clientId,
-    identifiant_webauthn: defi.donnees.identifiant_webauthn,
-    identifiant_passkey: passkey.id,
-    cle_publique: isoBase64URL.fromBuffer(passkey.publicKey),
-    compteur_signatures: passkey.counter,
-    transports: passkey.transports ?? [],
-  });
-  if (error) {
-    if (error.code === '23505') {
-      throw new ErreurUtilisateur('Cette passkey est déjà enregistrée.');
-    }
-    throw error;
-  }
-
+  await enregistrerNouvellePasskey(corps.reponse, defi, site, domaine, clientId);
   return { ajoutee: true };
+}
+
+// ---------------------------------------------------------------------------
+// Récupération du compte avec un code de récupération (T15)
+// ---------------------------------------------------------------------------
+
+// Récupération, étape 1
+// Le client a perdu toutes ses passkeys. Il donne son courriel et son code de récupération,
+// noté sur papier. Si les deux correspondent, on prépare une nouvelle passkey pour son compte.
+// Le message d'erreur est le même dans tous les cas, pour ne pas révéler qui a un compte.
+async function recuperationOptions(corps, site, domaine) {
+  const courriel = String(corps.courriel ?? '').trim().toLowerCase();
+  const empreinte = await empreinteCode(corps.code);
+  const incorrect = 'Courriel ou code de récupération incorrect.';
+  if (!empreinte || courriel.length > 254) throw new ErreurUtilisateur(incorrect);
+
+  const { data: clientId, error } = await supabase.rpc('verifier_code_recuperation', {
+    courriel,
+    empreinte_code: empreinte,
+  });
+  if (error) throw error;
+  if (!clientId) throw new ErreurUtilisateur(incorrect);
+
+  const { options, identifiantWebauthn } = await optionsNouvellePasskey(clientId, courriel, domaine);
+
+  // Le code n'est utilisé qu'à l'étape suivante, une fois la nouvelle passkey vérifiée,
+  // pour qu'une opération annulée ne le fasse pas perdre.
+  const defiId = await memoriserDefi('recuperation', options.challenge, domaine, {
+    client_id: clientId,
+    identifiant_webauthn: identifiantWebauthn,
+    empreinte,
+  });
+  return { defiId, options };
+}
+
+// Récupération, étape 2
+// Vérifie la nouvelle passkey, utilise le code (une seule fois), enregistre la passkey
+// et ouvre la session.
+async function recuperationVerifier(corps, site, domaine) {
+  const defi = await consommerDefi(corps.defiId, 'recuperation', domaine);
+  const clientId = defi.donnees.client_id;
+
+  await enregistrerNouvellePasskey(corps.reponse, defi, site, domaine, clientId, async () => {
+    const { data: utilise, error } = await supabase.rpc('utiliser_code_recuperation', {
+      client: clientId,
+      empreinte_code: defi.donnees.empreinte,
+    });
+    if (error) throw error;
+    if (!utilise) {
+      throw new ErreurUtilisateur('Ce code de récupération a déjà servi. Générez-en un nouveau.');
+    }
+  });
+
+  const { data: compte, error: erreurCompte } = await supabase.auth.admin.getUserById(clientId);
+  if (erreurCompte) throw erreurCompte;
+  return { tokenHash: await jetonDeSession(compte.user.email) };
 }
 
 // ---------------------------------------------------------------------------
@@ -518,6 +518,91 @@ async function clientConnecte(requete) {
     throw new ErreurUtilisateur('Votre session a expiré. Reconnectez-vous.');
   }
   return data.user.id;
+}
+
+// Options de création d'une passkey supplémentaire pour un client existant (ajout et récupération).
+// La nouvelle passkey garde le même identifiant de compte que les autres, et l'appareil
+// refuse d'en créer une deuxième là où il en a déjà une (excludeCredentials).
+async function optionsNouvellePasskey(clientId, courriel, domaine) {
+  const { data: passkeys, error } = await supabase
+    .from('passkeys')
+    .select('identifiant_webauthn, identifiant_passkey, transports')
+    .eq('client_id', clientId);
+  if (error) throw error;
+
+  const { data: client, error: erreurClient } = await supabase
+    .from('clients')
+    .select('prenom, nom')
+    .eq('id', clientId)
+    .single();
+  if (erreurClient) throw erreurClient;
+
+  const options = await generateRegistrationOptions({
+    rpName: 'Noclone',
+    rpID: domaine,
+    // Même identifiant de compte que les autres passkeys, ou un nouveau s'il n'y en a plus.
+    userID: passkeys.length > 0 ? isoBase64URL.toBuffer(passkeys[0].identifiant_webauthn) : undefined,
+    userName: courriel,
+    userDisplayName: `${client.prenom} ${client.nom}`,
+    attestationType: 'none',
+    timeout: DUREE_DEFI * 1000,
+    excludeCredentials: passkeys.map((passkey) => ({
+      id: passkey.identifiant_passkey,
+      transports: passkey.transports,
+    })),
+    authenticatorSelection: {
+      residentKey: 'required',
+      userVerification: 'required',
+    },
+  });
+  return { options, identifiantWebauthn: options.user.id };
+}
+
+// Vérifie une nouvelle passkey créée par l'appareil, puis l'enregistre pour ce client.
+// avantEnregistrement est appelée entre les deux, par exemple pour utiliser le code de récupération.
+async function enregistrerNouvellePasskey(reponse, defi, site, domaine, clientId, avantEnregistrement = null) {
+  let verification;
+  try {
+    verification = await verifyRegistrationResponse({
+      response: reponse,
+      expectedChallenge: defi.valeur,
+      expectedOrigin: site,
+      expectedRPID: domaine,
+      requireUserVerification: true,
+    });
+  } catch (erreur) {
+    console.warn('Nouvelle passkey refusée', erreur);
+    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+  }
+  if (!verification.verified) {
+    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+  }
+  if (avantEnregistrement) await avantEnregistrement();
+
+  const passkey = verification.registrationInfo.credential;
+  const { error } = await supabase.from('passkeys').insert({
+    client_id: clientId,
+    identifiant_webauthn: defi.donnees.identifiant_webauthn,
+    identifiant_passkey: passkey.id,
+    cle_publique: isoBase64URL.fromBuffer(passkey.publicKey),
+    compteur_signatures: passkey.counter,
+    transports: passkey.transports ?? [],
+  });
+  if (error) {
+    if (error.code === '23505') {
+      throw new ErreurUtilisateur('Cette passkey est déjà enregistrée.');
+    }
+    throw error;
+  }
+}
+
+// Empreinte SHA-256 d'un code de récupération, sans tirets ni espaces et en majuscules.
+// Renvoie null si le code n'a pas le bon format (24 caractères hexadécimaux).
+async function empreinteCode(code) {
+  const propre = String(code ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+  if (!/^[0-9A-F]{24}$/.test(propre)) return null;
+  const empreinte = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(propre));
+  return [...new Uint8Array(empreinte)].map((octet) => octet.toString(16).padStart(2, '0')).join('');
 }
 
 // Vérifie que la réponse de l'appareil a la forme attendue avant de l'utiliser.
