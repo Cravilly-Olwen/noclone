@@ -13,6 +13,8 @@
 //   connexion-verifier     vérifie la signature de la passkey et ouvre la session
 //   confirmation-options   prépare la confirmation d'une opération sensible par un client connecté
 //   confirmation-verifier  vérifie la signature et enregistre la confirmation
+//   ajout-options          prépare l'ajout d'une passkey sur un autre appareil, après une confirmation
+//   ajout-verifier         vérifie la nouvelle passkey et l'enregistre
 
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import {
@@ -55,6 +57,8 @@ const actions = {
   'connexion-verifier': connexionVerifier,
   'confirmation-options': confirmationOptions,
   'confirmation-verifier': confirmationVerifier,
+  'ajout-options': ajoutOptions,
+  'ajout-verifier': ajoutVerifier,
 };
 
 Deno.serve(async (requete) => {
@@ -385,6 +389,123 @@ async function confirmationVerifier(corps, site, domaine, requete) {
 }
 
 // ---------------------------------------------------------------------------
+// Ajout d'une passkey sur un autre appareil (T31)
+// ---------------------------------------------------------------------------
+
+// Ajout, étape 1
+// Le client doit être connecté et avoir confirmé avec une de ses passkeys (opération ajouter-passkey).
+// Un pirate qui aurait volé la session ne peut donc pas ajouter sa propre passkey au compte.
+async function ajoutOptions(corps, site, domaine, requete) {
+  const clientId = await clientConnecte(requete);
+
+  // La confirmation est utilisée et supprimée dans la même requête, elle ne sert qu'une fois.
+  const formatUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const confirmationId = String(corps.confirmationId ?? '');
+  const { data: confirmation, error: erreurConfirmation } = formatUuid.test(confirmationId)
+    ? await supabase
+        .from('confirmations')
+        .delete()
+        .eq('id', confirmationId)
+        .eq('client_id', clientId)
+        .eq('operation', 'ajouter-passkey')
+        .gt('date_expiration', new Date().toISOString())
+        .select('id')
+        .maybeSingle()
+    : { data: null, error: null };
+  if (erreurConfirmation) throw erreurConfirmation;
+  if (!confirmation) {
+    throw new ErreurUtilisateur('Confirmez d’abord avec une de vos passkeys.');
+  }
+
+  // Passkeys déjà enregistrées, pour que l'appareil refuse d'en créer une deuxième au même endroit.
+  const { data: passkeys, error } = await supabase
+    .from('passkeys')
+    .select('identifiant_webauthn, identifiant_passkey, transports')
+    .eq('client_id', clientId);
+  if (error) throw error;
+
+  const { data: client, error: erreurClient } = await supabase
+    .from('clients')
+    .select('prenom, nom')
+    .eq('id', clientId)
+    .single();
+  if (erreurClient) throw erreurClient;
+
+  const { data: compte, error: erreurCompte } = await supabase.auth.admin.getUserById(clientId);
+  if (erreurCompte) throw erreurCompte;
+
+  const options = await generateRegistrationOptions({
+    rpName: 'Noclone',
+    rpID: domaine,
+    // Même identifiant de compte que les autres passkeys du client.
+    userID: isoBase64URL.toBuffer(passkeys[0].identifiant_webauthn),
+    userName: compte.user.email ?? '',
+    userDisplayName: `${client.prenom} ${client.nom}`,
+    attestationType: 'none',
+    timeout: DUREE_DEFI * 1000,
+    excludeCredentials: passkeys.map((passkey) => ({
+      id: passkey.identifiant_passkey,
+      transports: passkey.transports,
+    })),
+    authenticatorSelection: {
+      residentKey: 'required',
+      userVerification: 'required',
+    },
+  });
+
+  const defiId = await memoriserDefi('ajout', options.challenge, domaine, {
+    client_id: clientId,
+    identifiant_webauthn: passkeys[0].identifiant_webauthn,
+  });
+  return { defiId, options };
+}
+
+// Ajout, étape 2
+// Vérifie la nouvelle passkey créée par l'appareil, puis l'enregistre pour ce client.
+async function ajoutVerifier(corps, site, domaine, requete) {
+  const clientId = await clientConnecte(requete);
+  const defi = await consommerDefi(corps.defiId, 'ajout', domaine);
+  if (defi.donnees.client_id !== clientId) {
+    throw new ErreurUtilisateur('La demande a expiré. Recommencez.');
+  }
+
+  let verification;
+  try {
+    verification = await verifyRegistrationResponse({
+      response: corps.reponse,
+      expectedChallenge: defi.valeur,
+      expectedOrigin: site,
+      expectedRPID: domaine,
+      requireUserVerification: true,
+    });
+  } catch (erreur) {
+    console.warn('Ajout refusé', erreur);
+    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+  }
+  if (!verification.verified) {
+    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+  }
+  const passkey = verification.registrationInfo.credential;
+
+  const { error } = await supabase.from('passkeys').insert({
+    client_id: clientId,
+    identifiant_webauthn: defi.donnees.identifiant_webauthn,
+    identifiant_passkey: passkey.id,
+    cle_publique: isoBase64URL.fromBuffer(passkey.publicKey),
+    compteur_signatures: passkey.counter,
+    transports: passkey.transports ?? [],
+  });
+  if (error) {
+    if (error.code === '23505') {
+      throw new ErreurUtilisateur('Cette passkey est déjà enregistrée.');
+    }
+    throw error;
+  }
+
+  return { ajoutee: true };
+}
+
+// ---------------------------------------------------------------------------
 // Outils communs
 // ---------------------------------------------------------------------------
 
@@ -462,7 +583,10 @@ async function jetonDeSession(courriel) {
 }
 
 // Enregistre un défi dans la table defis et renvoie son identifiant.
+// Les défis expirés, par exemple d'une opération annulée, sont supprimés au passage.
 async function memoriserDefi(type, valeur, domaine, donnees = {}) {
+  await supabase.from('defis').delete().lt('date_expiration', new Date().toISOString());
+
   const { data, error } = await supabase
     .from('defis')
     .insert({
