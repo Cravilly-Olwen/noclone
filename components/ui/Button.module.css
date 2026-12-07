@@ -10,7 +10,7 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.25;
-  text-decoration: none;
+  text-decoration: none; /* un lien habillé en bouton ne doit pas être souligné */
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -18,11 +18,13 @@
     transform 150ms ease;
 }
 
+/* contour visible pour la navigation au clavier uniquement */
 .button:focus-visible {
   outline: 2px solid var(--cobalt);
   outline-offset: 2px;
 }
 
+/* globals.css souligne les liens au survol : pas les boutons */
 .button:hover {
   text-decoration: none;
 }

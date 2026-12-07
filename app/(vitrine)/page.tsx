@@ -5,15 +5,21 @@ import button from "@/components/ui/Button.module.css";
 import cartes from "@/public/img/cartes-noclone.jpg";
 import styles from "./page.module.css";
 
+// Page d'accueil publique de Noclone.
+// Elle présente chaque protection face à l'arnaque qu'elle déjoue, puis renvoie vers l'inscription.
+// Composant serveur : la page est statique, elle n'a besoin ni d'état ni du navigateur.
 export default function Accueil() {
   return (
     <>
+      {/* Hero : la photo des cartes en fond, comme la couverture du PDF de proposition.
+          data-bleed le laisse prendre toute la largeur (voir layout.module.css). */}
       <section
         className={styles.hero}
         aria-labelledby="titre-accueil"
         data-bleed
       >
         <div className={styles.heroFond}>
+          {/* import statique : Next connaît la taille de la photo et la sert optimisée */}
           <Image
             src={cartes}
             alt="Les cartes Noclone alignées en diagonale sur fond noir, de la carte noire à la carte en verre givré."
@@ -45,12 +51,14 @@ export default function Accueil() {
         </div>
       </section>
 
+      {/* Sommaire : une ligne par protection, avec l'arnaque en face. Chaque ligne mène à son chapitre. */}
       <section
         id="protections"
         className={styles.section}
         aria-labelledby="titre-protections"
       >
         <h2 id="titre-protections">Une protection pour chaque arnaque</h2>
+        {/* la classe de couleur de chaque ligne colore son numéro, comme sa carte dans le PDF */}
         <ol className={styles.sommaire}>
           <li className={styles.cobalt}>
             <a href="#delai">
@@ -90,6 +98,7 @@ export default function Accueil() {
         </ol>
       </section>
 
+      {/* Les quatre chapitres suivent le même plan : le récit, un aperçu de l'application, les trois étapes */}
       <section
         id="delai"
         className={`${styles.chapitre} ${styles.cobalt}`}
@@ -103,6 +112,7 @@ export default function Accueil() {
             suite vers un inconnu.
           </p>
         </div>
+        {/* aperçu décoratif aux données inventées : caché aux lecteurs d'écran, le texte dit déjà tout */}
         <div className={styles.apercu} aria-hidden="true">
           <div className={styles.apercuLigne}>
             <span>Virement à &ldquo; Conseiller Sécurité Officiel &rdquo;</span>
@@ -150,6 +160,7 @@ export default function Accueil() {
             vite.
           </p>
         </div>
+        {/* aperçu décoratif aux données inventées : caché aux lecteurs d'écran, le texte dit déjà tout */}
         <div className={styles.apercu} aria-hidden="true">
           <div className={styles.apercuLigne}>
             <span>Coffre &ldquo; Voyage au Japon &rdquo;</span>
@@ -198,6 +209,7 @@ export default function Accueil() {
             virement. Vous obéissez, mais avec un autre code.
           </p>
         </div>
+        {/* aperçu décoratif aux données inventées : caché aux lecteurs d'écran, le texte dit déjà tout */}
         <div className={styles.apercu} aria-hidden="true">
           <div className={styles.apercuLigne}>
             <span>Code habituel</span>
@@ -243,6 +255,7 @@ export default function Accueil() {
             ne vaut plus rien sans son téléphone.
           </p>
         </div>
+        {/* aperçu décoratif aux données inventées : caché aux lecteurs d'écran, le texte dit déjà tout */}
         <div className={styles.apercu} aria-hidden="true">
           <div className={styles.apercuLigne}>
             <span>Julie, 40,00 $</span>
@@ -323,6 +336,7 @@ export default function Accueil() {
         </ol>
       </section>
 
+      {/* Bande finale : on termine sur l'action principale de la page */}
       <section className={styles.final} aria-labelledby="titre-final">
         <h2 id="titre-final">Votre compte, impossible à copier</h2>
         <p className={styles.intro}>

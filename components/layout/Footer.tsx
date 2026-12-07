@@ -1,5 +1,7 @@
 import styles from "./Footer.module.css";
 
+// Pied des pages publiques.
+// La mention " banque fictive " est demandée sur chaque page par la proposition de projet.
 export function Footer() {
   return (
     <footer className={styles.footer}>

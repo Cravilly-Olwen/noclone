@@ -1,3 +1,5 @@
+/* Hero : la photo en fond, le texte posé en bas à gauche sur sa partie sombre.
+   isolation crée un contexte d'empilement : le z-index négatif de la photo reste dans le hero. */
 .hero {
   position: relative;
   isolation: isolate;
@@ -12,6 +14,7 @@
   inset: 0 0 0 auto;
   z-index: -1;
   width: min(68%, 1100px);
+  /* la photo n'a pas tout à fait le même noir que la page : on fond ses bords gauche et bas */
   mask-image:
     linear-gradient(to right, transparent, var(--night) 35%),
     linear-gradient(to top, transparent, var(--night) 25%);
@@ -23,6 +26,7 @@
   object-position: 50% 35%;
 }
 
+/* le hero est pleine largeur, son texte reprend la largeur du site */
 .heroTexte {
   display: grid;
   gap: 24px;
@@ -60,6 +64,7 @@
   margin-top: 8px;
 }
 
+/* Chaque section prend toute la largeur pour que son fond aille d'un bord à l'autre */
 .section,
 .chapitre {
   display: grid;
@@ -68,6 +73,7 @@
   background: var(--night);
 }
 
+/* une pointe de la couleur de sa carte : on reconnaît la protection sans que la page devienne bariolée */
 .chapitre {
   background: color-mix(in oklab, var(--accent) 5%, var(--night));
 }
@@ -81,6 +87,9 @@
   letter-spacing: -0.035em;
 }
 
+/* Une couleur de carte par protection, comme dans le PDF.
+   --accent colore les numéros et les détails de l'aperçu, et teinte le fond du chapitre.
+   --card (le dégradé de la carte) ne sert plus depuis le retrait des mini cartes. */
 .cobalt {
   --accent: var(--cobalt);
   --card: var(--card-cobalt);
@@ -98,6 +107,7 @@
   --card: var(--card-lavender);
 }
 
+/* Sommaire : un compteur CSS numérote les lignes 01, 02… sans les écrire dans le HTML */
 .sommaire {
   list-style: none;
   counter-reset: sommaire;
@@ -109,6 +119,7 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* toute la ligne est cliquable, en trois colonnes : numéro, protection, arnaque */
 .sommaire a {
   display: grid;
   grid-template-columns: 4rem minmax(0, 5fr) minmax(0, 7fr);
@@ -148,6 +159,7 @@
   color: var(--muted);
 }
 
+/* Le compteur des chapitres part du hero : les sections qui le suivent sont numérotées 01 à 04 */
 .hero {
   counter-reset: chapitre;
 }
@@ -174,6 +186,7 @@
   gap: 16px;
 }
 
+/* Les trois étapes d'un chapitre, côte à côte sous le récit et l'aperçu */
 .etapes {
   grid-column: 1 / -1;
   list-style: none;
@@ -206,6 +219,7 @@
   color: var(--muted);
 }
 
+/* Aperçu de l'application : le seul endroit riche en couleur de chaque chapitre */
 .apercu {
   display: grid;
   gap: 12px;
@@ -223,6 +237,7 @@
   gap: 8px;
 }
 
+/* tabular-nums : tous les chiffres ont la même largeur, les montants restent alignés */
 .montant {
   font-size: 2.5rem;
   font-weight: 600;
@@ -243,6 +258,7 @@
   color: var(--muted);
 }
 
+/* le faux bouton de l'aperçu garde sa largeur au lieu de s'étirer sur toute la ligne */
 .apercu > span:last-child {
   justify-self: start;
   margin-top: 8px;
@@ -257,10 +273,12 @@
   background: var(--surface);
 }
 
+/* Mobile et tablette : tout passe sur une colonne */
 @media (max-width: 60rem) {
   .hero {
     min-height: calc(100dvh - var(--header-height));
   }
+  /* la photo garde le haut de l'écran et s'efface avant le texte, pour qu'il reste lisible */
   .heroFond {
     inset: 0 0 auto;
     width: 100%;

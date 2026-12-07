@@ -2,6 +2,8 @@
   width: 100%;
 }
 
+/* Chaque bloc prend toute la largeur (pour son fond), mais son contenu reste dans la largeur du site.
+   Un bloc marqué data-bleed (le hero) gère sa largeur lui-même. */
 .main > :not([data-bleed]) {
   padding-inline: max(var(--page-margin), (100% - var(--max-width)) / 2);
 }
