@@ -26,15 +26,22 @@ async function lirePrenom(): Promise<string | null> {
   return client?.prenom ?? session.user.email ?? "";
 }
 
+// Page où revenir après la connexion : l'adresse « suite » si elle est sur ce site, sinon l'accueil.
+// Une adresse qui commence par // ou /\ mènerait vers un autre site : elle est ignorée.
+function destination(): string {
+  const suite = new URLSearchParams(window.location.search).get("suite") ?? "";
+  return /^\/(?![/\\])/.test(suite) ? suite : "/accueil";
+}
+
 export default function PageConnexion() {
   const [statut, setStatut] = useState("");
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const router = useRouter();
 
-  // Un client déjà connecté n'a rien à faire ici : il va directement à son tableau de bord.
+  // Un client déjà connecté n'a rien à faire ici : il repart vers sa page.
   useEffect(() => {
     lirePrenom().then((prenom) => {
-      if (prenom !== null) router.replace("/accueil");
+      if (prenom !== null) router.replace(destination());
     });
   }, [router]);
 
@@ -46,7 +53,7 @@ export default function PageConnexion() {
     try {
       await connecterAvecPasskey();
       setStatut("Identité confirmée.");
-      router.replace("/accueil");
+      router.replace(destination());
     } catch (erreur) {
       setStatut(messageErreur(erreur));
     } finally {

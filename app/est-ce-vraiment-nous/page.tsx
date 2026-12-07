@@ -78,7 +78,9 @@ export default function PageEstCeVraimentNous() {
         <h1>Est-ce vraiment nous ?</h1>
         <p>
           Connectez-vous pour vérifier si Noclone vous appelle vraiment.{" "}
-          <Link href="/connexion">Se connecter</Link>
+          <Link href="/connexion?suite=/est-ce-vraiment-nous">
+            Se connecter
+          </Link>
         </p>
       </main>
     );

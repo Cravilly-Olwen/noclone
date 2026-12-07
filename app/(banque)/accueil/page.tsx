@@ -1,3 +1,145 @@
+"use client";
+
+// Tableau de bord, la page d'arrivée après la connexion.
+// Les soldes des comptes, les virements en cours et des raccourcis vers les autres pages.
+// « use client », car la page utilise le navigateur et des états React.
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { creerClient } from "@/lib/supabase/client";
+
+type Compte = { id: string; nom: string; soldeCents: number };
+type Donnees = {
+  prenom: string;
+  comptes: Compte[];
+  envoisEnAttente: number;
+  aRecevoir: number;
+};
+
+// Montant en dollars canadiens, par exemple 25,00 $.
+function formaterMontant(cents: number): string {
+  return (cents / 100).toLocaleString("fr-CA", {
+    style: "currency",
+    currency: "CAD",
+  });
+}
+
+// Le layout (banque) garantit déjà une session ouverte.
+async function lireDonnees(): Promise<Donnees> {
+  const supabase = creerClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  // Les virements échus sont exécutés d'abord, pour que les soldes soient à jour.
+  await supabase.rpc("executer_virements_echus").throwOnError();
+
+  const [fiche, comptes, operations, virements, entrants] = await Promise.all([
+    // Le RLS laisse aussi lire la fiche des amis : on filtre sur soi.
+    supabase
+      .from("clients")
+      .select("prenom")
+      .eq("id", session?.user.id ?? "")
+      .single()
+      .throwOnError(),
+    supabase
+      .from("comptes")
+      .select("id, nom")
+      .order("date_creation")
+      .throwOnError(),
+    supabase
+      .from("operations")
+      .select("compte_id, montant_cents")
+      .throwOnError(),
+    supabase
+      .from("virements")
+      .select("id")
+      .eq("statut", "en_attente")
+      .throwOnError(),
+    supabase.rpc("virements_entrants").throwOnError(),
+  ]);
+
+  return {
+    prenom: fiche.data.prenom,
+    comptes: comptes.data.map((c) => ({
+      id: c.id,
+      nom: c.nom,
+      soldeCents: operations.data
+        .filter((o) => o.compte_id === c.id)
+        .reduce((total, o) => total + o.montant_cents, 0),
+    })),
+    envoisEnAttente: virements.data.length,
+    aRecevoir: (entrants.data as unknown[]).length,
+  };
+}
+
 export default function PageAccueil() {
-  return <div>dashboard</div>;
+  const [donnees, setDonnees] = useState<Donnees>();
+  const [erreur, setErreur] = useState("");
+
+  useEffect(() => {
+    lireDonnees()
+      .then(setDonnees)
+      .catch((e: Error) => setErreur(e.message));
+  }, []);
+
+  if (!donnees && !erreur) return null;
+
+  return (
+    <main>
+      <h1>Bonjour {donnees?.prenom}</h1>
+      <p>Voici où en sont vos comptes.</p>
+
+      {erreur && <p role="alert">{erreur}</p>}
+
+      <section>
+        <h2>Mes comptes</h2>
+        <ul>
+          {donnees?.comptes.map((c) => (
+            <li key={c.id}>
+              {c.nom} : <strong>{formaterMontant(c.soldeCents)}</strong>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {donnees && donnees.envoisEnAttente + donnees.aRecevoir > 0 && (
+        <section>
+          <h2>Virements en cours</h2>
+          <ul>
+            {donnees.envoisEnAttente > 0 && (
+              <li>
+                {donnees.envoisEnAttente} virement(s) envoyé(s) en attente :
+                vous pouvez encore les annuler.
+              </li>
+            )}
+            {donnees.aRecevoir > 0 && (
+              <li>{donnees.aRecevoir} virement(s) à recevoir.</li>
+            )}
+          </ul>
+          <Link href="/virements">Voir mes virements</Link>
+        </section>
+      )}
+
+      <section>
+        <h2>Raccourcis</h2>
+        <ul>
+          <li>
+            <Link href="/virements">Faire un virement</Link>
+          </li>
+          <li>
+            <Link href="/amis/check">Faire un Check avec un ami</Link>
+          </li>
+          <li>
+            <Link href="/est-ce-vraiment-nous">
+              Quelqu&apos;un dit vous appeler de la part de Noclone ?
+            </Link>
+          </li>
+          <li>
+            <Link href="/parametres/securite">Gérer mes passkeys</Link>
+          </li>
+        </ul>
+      </section>
+    </main>
+  );
 }

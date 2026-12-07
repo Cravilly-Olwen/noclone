@@ -11,6 +11,7 @@ const liens = [
   { href: "/virements", texte: "Virements" },
   { href: "/amis", texte: "Amis" },
   { href: "/parametres/securite", texte: "Sécurité" },
+  { href: "/est-ce-vraiment-nous", texte: "Un appel ?" },
 ];
 
 // En-tête de l'espace client : la marque et les pages de la banque.
