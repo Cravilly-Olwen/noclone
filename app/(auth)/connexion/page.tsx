@@ -1,15 +1,27 @@
 "use client";
 
 // Page de connexion par passkey.
+//
+// Pourquoi une passkey ?
+// Il n'y a aucun mot de passe à voler ni à retenir. Le client confirme avec son empreinte,
+// son visage ou son NIP, et la passkey ne fonctionne que sur le vrai site de Noclone,
+// ce qui rend l'hameçonnage inutile.
+//
+// Déroulement
+//   1. Le client clique sur « Se connecter ». Le navigateur propose ses passkeys Noclone,
+//      sans courriel à saisir.
+//   2. L'appareil signe un défi, la fonction Edge le vérifie et la session s'ouvre.
+//   3. La page affiche le prénom du client, lu dans sa fiche grâce au RLS.
+//
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { connecterAvecPasskey, messageErreur } from "@/lib/webauthn";
 import { creerClient } from "@/lib/supabase/client";
+import { connecterAvecPasskey, messageErreur } from "@/lib/webauthn";
 
 // Prénom du client connecté, ou null sans session.
-// La lecture de la fiche passe par le RLS, elle prouve donc que la session est bien ouverte.
+// La fiche n'est lisible que par son propriétaire (RLS), ce qui prouve que la session est ouverte.
 async function lirePrenom(): Promise<string | null> {
   const supabase = creerClient();
   const {
@@ -17,37 +29,36 @@ async function lirePrenom(): Promise<string | null> {
   } = await supabase.auth.getSession();
   if (!session) return null;
 
-  const { data: client, error } = await supabase
+  const { data: client } = await supabase
     .from("clients")
     .select("prenom")
-    .single();
-  if (error) console.error(error);
-  return client?.prenom ?? session.user.email ?? "";
+    .maybeSingle();
+  return client?.prenom ?? "";
 }
 
 export default function PageConnexion() {
-  const [statut, setStatut] = useState("");
-  const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [prenom, setPrenom] = useState<string | null>(null);
+  const [statut, setStatut] = useState("");
+  const [enCours, setEnCours] = useState(false);
 
-  // Au chargement, affiche la session si le client est déjà connecté.
+  // Au chargement, la page reconnaît un client déjà connecté.
   useEffect(() => {
     lirePrenom().then(setPrenom);
   }, []);
 
+  // Connexion par passkey.
   async function connecter(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
-    setEnvoiEnCours(true);
-    setStatut("Choisissez votre passkey Noclone sur votre appareil.");
-
+    setEnCours(true);
+    setStatut("Confirmez sur votre appareil.");
     try {
       await connecterAvecPasskey();
-      setStatut("Identité confirmée.");
+      setStatut("");
       setPrenom(await lirePrenom());
     } catch (erreur) {
       setStatut(messageErreur(erreur));
     } finally {
-      setEnvoiEnCours(false);
+      setEnCours(false);
     }
   }
 
@@ -57,32 +68,35 @@ export default function PageConnexion() {
     setStatut("Vous êtes déconnecté.");
   }
 
+  // Affichage, la session en cours ou le bouton de connexion.
   return (
     <main>
-      <h1>Se connecter</h1>
+      <h1>Connexion</h1>
 
-      {prenom !== null && (
+      {prenom !== null ? (
         <p>
-          Connecté en tant que <strong>{prenom}</strong>.{" "}
+          Bonjour {prenom}, vous êtes connecté.{" "}
           <button type="button" onClick={deconnecter}>
             Se déconnecter
           </button>
         </p>
+      ) : (
+        <form onSubmit={connecter}>
+          <p>Utilisez votre empreinte, votre visage ou votre NIP.</p>
+          <button type="submit" disabled={enCours}>
+            Se connecter
+          </button>
+        </form>
       )}
 
-      <form onSubmit={connecter}>
-        <button type="submit" disabled={envoiEnCours}>
-          Se connecter avec ma passkey
-        </button>
-        {/* Zone de messages, annoncée par les lecteurs d'écran */}
-        <p role="status">{statut}</p>
-      </form>
+      {/* Messages annoncés par les lecteurs d'écran */}
+      <p role="status">{statut}</p>
 
       <p>
         Pas encore client ? <Link href="/inscription">Ouvrir un compte</Link>
       </p>
       <p>
-        Passkey perdue ? <Link href="/recuperation">Récupérer mon compte</Link>
+        Appareil perdu ? <Link href="/recuperation">Récupérer mon compte</Link>
       </p>
     </main>
   );
