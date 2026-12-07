@@ -78,11 +78,28 @@ export async function confirmerAvecPasskey(
   return confirmationId;
 }
 
+// Ajout d'une passkey sur un autre appareil par le client connecté (T31).
+// confirmationId vient d'une confirmation avec une passkey existante (opération ajouter-passkey).
+export async function ajouterPasskey(confirmationId: string) {
+  const { defiId, options } = await appelerFonction<{
+    defiId: string;
+    options: PublicKeyCredentialCreationOptionsJSON;
+  }>("ajout-options", { confirmationId });
+
+  // Le navigateur propose l'appareil à utiliser, par exemple un téléphone ou une clé USB.
+  const reponse = await startRegistration({ optionsJSON: options });
+
+  await appelerFonction("ajout-verifier", { defiId, reponse });
+}
+
 // Traduit une erreur en message compréhensible pour l'utilisateur.
 export function messageErreur(erreur: unknown): string {
   if (!(erreur instanceof Error)) return "Une erreur inattendue est survenue.";
   if (erreur.name === "NotAllowedError") {
     return "Opération annulée ou délai dépassé. Réessayez quand vous êtes prêt.";
+  }
+  if (erreur.name === "InvalidStateError") {
+    return "Cet appareil a déjà une passkey Noclone pour votre compte. Choisissez un autre appareil.";
   }
   return erreur.message;
 }
