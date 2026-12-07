@@ -1,22 +1,37 @@
 "use client";
 
 // Page du Check entre amis (T15).
-// Sans code dans l'adresse, le client affiche son propre code QR après une confirmation par passkey.
-// Avec un code (adresse ouverte en scannant le QR d'un ami), le client valide le Check
-// après une confirmation par passkey, et les deux deviennent amis checkés.
+//
+// Pourquoi un Check ?
+// Un pirate qui vole un compte Instagram ou Snapchat écrit aux amis pour leur demander de l'argent.
+// Avec le Check, deux amis se rencontrent une seule fois en personne et lient leurs comptes Noclone.
+// Ensuite, leurs demandes d'argent sont signées par passkey, et une demande inventée
+// par un pirate est aussitôt repérée.
+//
+// Déroulement
+//   1. Le client confirme avec sa passkey, et la page affiche son code QR pendant deux minutes.
+//   2. L'ami scanne le code, ce qui ouvre cette page avec le code dans l'adresse.
+//   3. L'ami confirme à son tour avec sa passkey, et les deux deviennent amis checkés.
+//   4. Pendant ce temps, la page du client vérifie toutes les trois secondes si le Check a réussi.
+//
+// Fonctions SQL utilisées
+//   creer_code_check     crée le code, après la confirmation par passkey
+//   valider_code_check   lie les deux comptes et renvoie le prénom de l'ami
+//
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
-import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import { QrCheck } from "@/components/amis/QrCheck";
 import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
-import { Timer } from "@/components/ui/Timer";
 import { creerClient } from "@/lib/supabase/client";
 
 // Durée de validité d'un code Check, la même que dans la migration.
 const DUREE_CODE = 2 * 60 * 1000;
 
-// Date du dernier Check de chaque ami du client connecté, par identifiant d'ami.
+// Lecture des amis
+// Date du dernier Check de chaque ami, et prénom d'un ami (lisible grâce au RLS après le Check).
+
 async function lireDatesCheck(): Promise<Map<string, string>> {
   const { data, error } = await creerClient()
     .from("amis")
@@ -25,7 +40,6 @@ async function lireDatesCheck(): Promise<Map<string, string>> {
   return new Map(data.map((ligne) => [ligne.ami_id, ligne.date_check]));
 }
 
-// Prénom d'un ami, lisible grâce au RLS une fois le Check fait.
 async function lirePrenom(amiId: string): Promise<string> {
   const { data } = await creerClient()
     .from("clients")
@@ -35,15 +49,16 @@ async function lirePrenom(amiId: string): Promise<string> {
   return data?.prenom ?? "votre ami";
 }
 
+const messageReussite = (prenom: string) =>
+  `Check réussi. Vous et ${prenom} êtes maintenant amis checkés.`;
+
 export default function PageCheck() {
-  // null tant que la page n'a pas vérifié la session.
   const [connecte, setConnecte] = useState<boolean | null>(null);
-  // Code présent dans l'adresse, quand on arrive en scannant le QR d'un ami.
   const [codeAmi, setCodeAmi] = useState<string | null>(null);
-  // Code QR affiché et heure de fin de validité.
-  const [qr, setQr] = useState<{ image: string; lien: string; fin: number }>();
+  const [qr, setQr] = useState<{ lien: string; fin: number } | null>(null);
   const [resultat, setResultat] = useState("");
 
+  // Session et code présent dans l'adresse, quand on arrive en scannant le QR d'un ami.
   useEffect(() => {
     creerClient()
       .auth.getSession()
@@ -53,8 +68,9 @@ export default function PageCheck() {
       });
   }, []);
 
-  // Pendant que le QR est affiché, on regarde toutes les trois secondes
-  // si un ami vient de valider le Check (nouvel ami ou nouvelle date de Check).
+  // Attente du Check
+  // Tant que le QR est affiché, on compare les dates de Check toutes les trois secondes.
+  // Un nouvel ami, ou une nouvelle date pour un ami existant, veut dire que le Check a réussi.
   useEffect(() => {
     if (!qr) return;
     const datesAvant = lireDatesCheck();
@@ -64,36 +80,34 @@ export default function PageCheck() {
       const maintenant = await lireDatesCheck().catch(() => null);
       if (!avant || !maintenant) return;
 
-      for (const [amiId, date] of maintenant) {
-        if (avant.get(amiId) !== date) {
-          clearInterval(minuterie);
-          const prenom = await lirePrenom(amiId);
-          setResultat(
-            `Check réussi. Vous et ${prenom} êtes maintenant amis checkés.`,
-          );
-          setQr(undefined);
-          return;
-        }
-      }
+      const amiId = [...maintenant.keys()].find(
+        (id) => avant.get(id) !== maintenant.get(id),
+      );
+      if (!amiId) return;
+
+      clearInterval(minuterie);
+      setResultat(messageReussite(await lirePrenom(amiId)));
+      setQr(null);
     }, 3000);
 
     return () => clearInterval(minuterie);
   }, [qr]);
 
-  // Affiche le code QR du client, après la confirmation par passkey.
+  // Actions confirmées par passkey
+  // afficherCode crée le code du client, validerCode valide celui d'un ami.
+
   async function afficherCode(confirmationId: string) {
     const { data: code, error } = await creerClient().rpc("creer_code_check", {
       id_confirmation: confirmationId,
     });
     if (error) throw new Error(error.message);
-
-    const lien = `${window.location.origin}/amis/check?code=${code}`;
-    const image = await QRCode.toDataURL(lien, { width: 280, margin: 2 });
     setResultat("");
-    setQr({ image, lien, fin: Date.now() + DUREE_CODE });
+    setQr({
+      lien: `${window.location.origin}/amis/check?code=${code}`,
+      fin: Date.now() + DUREE_CODE,
+    });
   }
 
-  // Valide le code Check d'un ami, après la confirmation par passkey.
   async function validerCode(confirmationId: string) {
     const { data: prenom, error } = await creerClient().rpc(
       "valider_code_check",
@@ -103,10 +117,12 @@ export default function PageCheck() {
     // Le code ne sert plus, on le retire de l'adresse.
     window.history.replaceState(null, "", "/amis/check");
     setCodeAmi(null);
-    setResultat(
-      `Check réussi. Vous et ${prenom} êtes maintenant amis checkés.`,
-    );
+    setResultat(messageReussite(prenom));
   }
+
+  // Affichage
+  // Sans session, un lien de connexion. Avec un code d'ami, la validation.
+  // Sinon, le code QR du client.
 
   if (connecte === null) return null;
 
@@ -130,10 +146,7 @@ export default function PageCheck() {
       {codeAmi ? (
         <section>
           <h2>Valider le Check de votre ami</h2>
-          <p>
-            Faites-le seulement si votre ami est devant vous. Confirmez ensuite
-            avec votre empreinte, votre visage ou votre NIP.
-          </p>
+          <p>Faites-le seulement si votre ami est devant vous.</p>
           <ConfirmationPasskey operation="check" onConfirmation={validerCode}>
             Valider le Check
           </ConfirmationPasskey>
@@ -142,32 +155,11 @@ export default function PageCheck() {
         <section>
           <h2>Mon code Check</h2>
           <p>
-            Faites le Check une seule fois, en personne. Votre ami scanne votre
-            code avec l’appareil photo de son téléphone. Ensuite, vos demandes
-            d’argent seront signées par vos passkeys, et un compte piraté ne
-            pourra plus rien vous réclamer.
+            À faire une seule fois, en personne. Votre ami scanne votre code
+            avec l’appareil photo de son téléphone.
           </p>
-
           {qr ? (
-            <div>
-              {/* Le QR est une image générée, next/image n'apporte rien ici. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={qr.image}
-                width={280}
-                height={280}
-                alt="Code QR du Check, à scanner par votre ami"
-              />
-              <p>
-                Valable encore{" "}
-                <Timer end={qr.fin} onEnd={() => setQr(undefined)} />
-              </p>
-              <p>
-                Pour tester sur un seul ordinateur, ouvrez ce lien dans un autre
-                navigateur connecté avec un autre compte{" "}
-                <a href={qr.lien}>{qr.lien}</a>
-              </p>
-            </div>
+            <QrCheck lien={qr.lien} fin={qr.fin} onFin={() => setQr(null)} />
           ) : (
             <ConfirmationPasskey
               operation="check"
@@ -179,7 +171,6 @@ export default function PageCheck() {
         </section>
       )}
 
-      {/* Résultat du Check, annoncé par les lecteurs d'écran */}
       <p role="status">{resultat}</p>
 
       <p>
