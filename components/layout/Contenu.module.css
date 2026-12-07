@@ -83,6 +83,16 @@
   border-color: var(--muted);
 }
 
+/* le bouton d'envoi d'un formulaire est l'action principale : il prend l'allure du bouton principal */
+.contenu form > button[type="submit"]:not([class]) {
+  background: var(--action);
+  border-color: transparent;
+}
+
+.contenu form > button[type="submit"]:not([class]):hover:not(:disabled) {
+  background: var(--action-hover);
+}
+
 .contenu button:not([class]):disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -116,6 +126,20 @@
 
 .contenu p[role="alert"] {
   color: var(--cherry);
+}
+
+/* Réponse de « Est-ce vraiment nous ? » : un panneau vert si l'appel est vrai, rouge sinon */
+.contenu section[role="status"],
+.contenu section[role="alert"] {
+  padding: 24px;
+  border: 1px solid var(--emerald);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--emerald) 8%, var(--night));
+}
+
+.contenu section[role="alert"] {
+  border-color: var(--cherry);
+  background: color-mix(in oklab, var(--cherry) 8%, var(--night));
 }
 
 .contenu p[role="status"]:empty {
