@@ -35,6 +35,15 @@ type Donnees = {
   amis: Ami[];
   virements: Virement[];
   transferts: Transfert[];
+  entrants: Entrant[];
+};
+// Virement d'un ami vers le client connecté, pas encore exécuté.
+type Entrant = {
+  id: string;
+  auteur: string;
+  montant_cents: number;
+  motif: string;
+  date_execution: string;
 };
 
 // Montant en dollars canadiens, par exemple 25,00 $.
@@ -59,7 +68,7 @@ async function lireDonnees(): Promise<Donnees | null> {
   );
   if (erreurExecution) throw new Error(erreurExecution.message);
 
-  const [comptes, operations, virements, amis] = await Promise.all([
+  const [comptes, operations, virements, amis, entrants] = await Promise.all([
     supabase
       .from("comptes")
       .select("id, nom")
@@ -79,6 +88,7 @@ async function lireDonnees(): Promise<Donnees | null> {
       .order("date_creation", { ascending: false })
       .throwOnError(),
     supabase.from("amis").select("ami_id").throwOnError(),
+    supabase.rpc("virements_entrants").throwOnError(),
   ]);
 
   // Prénom et nom des amis, lisibles grâce au RLS une fois le Check fait.
@@ -109,6 +119,7 @@ async function lireDonnees(): Promise<Donnees | null> {
     })),
     amis: fiches.map((f) => ({ id: f.id, nom: `${f.prenom} ${f.nom}` })),
     // Seulement la sortie de chaque transfert : l'entrée sur l'autre compte ferait doublon.
+    entrants: entrants.data as Entrant[],
     transferts: operations.data
       .filter((o) => o.categorie === "Transfert" && o.montant_cents < 0)
       .map((o) => ({
@@ -270,6 +281,29 @@ export default function PageVirements() {
       </p>
 
       {erreur && <p role="alert">{erreur}</p>}
+
+      {(donnees?.entrants ?? []).length > 0 && (
+        <section>
+          <h2>À recevoir</h2>
+          <ul>
+            {donnees?.entrants.map((v) => (
+              <li key={v.id}>
+                <strong>{v.auteur}</strong> vous envoie{" "}
+                {formaterMontant(v.montant_cents)}
+                {v.motif && ` pour " ${v.motif} "`}
+                <Badge tone="warning">En attente</Badge>
+                <p>
+                  Arrive dans{" "}
+                  <Timer
+                    end={new Date(v.date_execution).getTime()}
+                    onEnd={recharger}
+                  />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {enAttente.length > 0 && (
         <section>
