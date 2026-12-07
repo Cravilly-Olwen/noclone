@@ -24,7 +24,18 @@ type Virement = {
   statut: "en_attente" | "execute" | "annule";
   dateExecution: string;
 };
-type Donnees = { comptes: Compte[]; amis: Ami[]; virements: Virement[] };
+type Transfert = {
+  id: number;
+  libelle: string;
+  montantCents: number;
+  date: string;
+};
+type Donnees = {
+  comptes: Compte[];
+  amis: Ami[];
+  virements: Virement[];
+  transferts: Transfert[];
+};
 
 // Montant en dollars canadiens, par exemple 25,00 $.
 function formaterMontant(cents: number): string {
@@ -56,7 +67,9 @@ async function lireDonnees(): Promise<Donnees | null> {
       .throwOnError(),
     supabase
       .from("operations")
-      .select("compte_id, montant_cents")
+      .select(
+        "id, compte_id, montant_cents, libelle, categorie, date_operation",
+      )
       .throwOnError(),
     supabase
       .from("virements")
@@ -95,6 +108,15 @@ async function lireDonnees(): Promise<Donnees | null> {
       disponibleCents: disponible(c.id),
     })),
     amis: fiches.map((f) => ({ id: f.id, nom: `${f.prenom} ${f.nom}` })),
+    // Seulement la sortie de chaque transfert : l'entrée sur l'autre compte ferait doublon.
+    transferts: operations.data
+      .filter((o) => o.categorie === "Transfert" && o.montant_cents < 0)
+      .map((o) => ({
+        id: o.id,
+        libelle: o.libelle,
+        montantCents: -o.montant_cents,
+        date: o.date_operation,
+      })),
     virements: virements.data.map((v) => ({
       id: v.id,
       beneficiaireId: v.beneficiaire_id,
@@ -112,6 +134,7 @@ const delais = [1, 3, 7];
 const libelleStatut = {
   execute: <Badge tone="success">Envoyé</Badge>,
   annule: <Badge>Annulé</Badge>,
+  transfert: <Badge>Transfert</Badge>,
 };
 
 export default function PageVirements() {
@@ -217,7 +240,25 @@ export default function PageVirements() {
   const nomAmi = (id: string) =>
     amis.find((ami) => ami.id === id)?.nom ?? "un ancien ami";
   const enAttente = virements.filter((v) => v.statut === "en_attente");
-  const historique = virements.filter((v) => v.statut !== "en_attente");
+  // Virements terminés et transferts, du plus récent au plus ancien.
+  const historique = [
+    ...virements
+      .filter((v) => v.statut !== "en_attente")
+      .map((v) => ({
+        cle: v.id,
+        texte: `Virement à ${nomAmi(v.beneficiaireId)}`,
+        montantCents: v.montantCents,
+        date: v.dateExecution,
+        statut: v.statut as "execute" | "annule",
+      })),
+    ...(donnees?.transferts ?? []).map((t) => ({
+      cle: `transfert-${t.id}`,
+      texte: t.libelle,
+      montantCents: t.montantCents,
+      date: t.date,
+      statut: "transfert" as const,
+    })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <main>
@@ -385,10 +426,10 @@ export default function PageVirements() {
         <section>
           <h2>Historique</h2>
           <ul>
-            {historique.map((v) => (
-              <li key={v.id}>
-                {nomAmi(v.beneficiaireId)}, {formaterMontant(v.montantCents)}{" "}
-                {libelleStatut[v.statut as "execute" | "annule"]}
+            {historique.map((ligne) => (
+              <li key={ligne.cle}>
+                {ligne.texte}, {formaterMontant(ligne.montantCents)}{" "}
+                {libelleStatut[ligne.statut]}
               </li>
             ))}
           </ul>
