@@ -9,7 +9,7 @@ export function Footer() {
         informations bancaires.
       </p>
       <p>
-        <a href="https://github.com/Jerem-ctrl/noclone">
+        <a href="https://github.com/Cravilly-Olwen/noclone">
           Code source sur GitHub
         </a>
       </p>
