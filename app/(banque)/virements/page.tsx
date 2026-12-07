@@ -92,6 +92,9 @@ async function lireDonnees(): Promise<Donnees | null> {
   };
 }
 
+// Délais proposés, en jours. Le SQL refuse tout délai hors de 1 à 30 jours.
+const delais = [1, 3, 7];
+
 const libelleStatut = {
   execute: <Badge tone="success">Envoyé</Badge>,
   annule: <Badge>Annulé</Badge>,
@@ -107,6 +110,7 @@ export default function PageVirements() {
   const [beneficiaire, setBeneficiaire] = useState("");
   const [montant, setMontant] = useState("");
   const [motif, setMotif] = useState("");
+  const [delai, setDelai] = useState(1);
   const [envoi, setEnvoi] = useState(false);
 
   function recharger() {
@@ -130,6 +134,7 @@ export default function PageVirements() {
       beneficiaire_virement: beneficiaire.trim(),
       montant: montantCents,
       motif_virement: motif.trim(),
+      delai_jours: delai,
     });
     setEnvoi(false);
     if (error) return setErreur(error.message);
@@ -170,9 +175,9 @@ export default function PageVirements() {
     <main>
       <h1>Virements</h1>
       <p>
-        Chaque virement part après un délai de 24 h. D&apos;ici là, vous pouvez
-        l&apos;annuler : si quelqu&apos;un vous presse au téléphone, raccrochez
-        d&apos;abord.
+        Chaque virement part après le délai que vous choisissez, au moins 1
+        jour. D&apos;ici là, vous pouvez l&apos;annuler : si quelqu&apos;un vous
+        presse au téléphone, raccrochez d&apos;abord.
       </p>
 
       {erreur && <p role="alert">{erreur}</p>}
@@ -242,8 +247,22 @@ export default function PageVirements() {
             onChange={(e) => setMotif(e.target.value)}
           />
 
+          <label htmlFor="delai">Envoyer dans</label>
+          <select
+            id="delai"
+            className={champ.input}
+            value={delai}
+            onChange={(e) => setDelai(Number(e.target.value))}
+          >
+            {delais.map((jours) => (
+              <option key={jours} value={jours}>
+                {jours} {jours === 1 ? "jour" : "jours"}
+              </option>
+            ))}
+          </select>
+
           <Button type="submit" disabled={!formulaireValide || envoi}>
-            Envoyer dans 24 h
+            Envoyer dans {delai} {delai === 1 ? "jour" : "jours"}
           </Button>
         </form>
       </section>

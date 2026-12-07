@@ -31,12 +31,15 @@ create policy "Un client lit les virements de ses comptes"
 -- 2. Créer un virement
 -- Le compte doit appartenir au client connecté, et le solde, moins les virements déjà
 -- en attente, doit couvrir le montant. Renvoie l'identifiant du virement.
--- Démonstration, 1 minute = 1 jour : un délai de 24 h dure donc 24 minutes.
+-- Le client choisit le délai, de 1 à 30 jours. Le minimum est imposé ici et non dans la page :
+-- un fraudeur qui pousse à « envoyer tout de suite » ne peut pas descendre sous 1 jour.
+-- Démonstration, 1 minute = 1 jour : un délai de 3 jours dure donc 3 minutes.
 create function public.creer_virement(
     compte uuid,
     beneficiaire_virement text,
     montant bigint,
-    motif_virement text default ''
+    motif_virement text default '',
+    delai_jours int default 1
 )
 returns uuid
 language plpgsql
@@ -62,8 +65,12 @@ begin
         raise exception 'Solde insuffisant.';
     end if;
 
+    if delai_jours is null or delai_jours not between 1 and 30 then
+        raise exception 'Le délai doit être compris entre 1 et 30 jours.';
+    end if;
+
     insert into public.virements (compte_id, beneficiaire, montant_cents, motif, date_execution)
-    values (compte, beneficiaire_virement, montant, motif_virement, now() + interval '24 minutes')
+    values (compte, beneficiaire_virement, montant, motif_virement, now() + delai_jours * interval '1 minute')
     returning id into nouveau;
 
     return nouveau;
@@ -115,8 +122,8 @@ as $$
 $$;
 
 -- Réservées aux clients connectés.
-revoke execute on function public.creer_virement(uuid, text, bigint, text) from public, anon;
-grant execute on function public.creer_virement(uuid, text, bigint, text) to authenticated;
+revoke execute on function public.creer_virement(uuid, text, bigint, text, int) from public, anon;
+grant execute on function public.creer_virement(uuid, text, bigint, text, int) to authenticated;
 revoke execute on function public.annuler_virement(uuid) from public, anon;
 grant execute on function public.annuler_virement(uuid) to authenticated;
 revoke execute on function public.executer_virements_echus() from public, anon;
