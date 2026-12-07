@@ -1,7 +1,18 @@
--- T03, données de démonstration
--- Migration appliquée après 20261129000000_schema.sql, qui crée la table clients.
--- Crée les comptes bancaires et leurs opérations, puis remplit automatiquement
--- chaque nouveau client avec un mois de données fictives.
+-- Données de démonstration (T03)
+--
+-- Pourquoi des données fictives ?
+-- Noclone est une banque fictive. Pour que le site ait l'air d'une vraie banque dès l'inscription,
+-- chaque nouveau client reçoit un compte chèques et un compte épargne avec un mois d'historique.
+--
+-- Contenu
+--   1. comptes      comptes bancaires d'un client
+--   2. operations   opérations d'un compte, qui forment son historique et son solde
+--   3. creer_donnees_demo() et son déclencheur, lancés à la création d'une fiche client
+--
+-- Sécurité
+-- RLS activé. Un client lit seulement ses comptes et ses opérations, sans pouvoir les modifier.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Comptes bancaires d'un client (chèques, épargne)
 create table public.comptes (

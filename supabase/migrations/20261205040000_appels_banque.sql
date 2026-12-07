@@ -1,9 +1,20 @@
--- T34, bonus « Est-ce vraiment nous ? »
--- Arnaque visée, un fraudeur appelle en se faisant passer pour un conseiller Noclone,
--- parfois avec le vrai numéro de la banque affiché, et pousse le client à déplacer son argent.
--- Pendant l'appel, le client ouvre Noclone et vérifie si un conseiller l'appelle vraiment.
--- Si oui, le site affiche le prénom du conseiller et un code à 4 chiffres que celui-ci doit lire.
--- Sinon, le site lui dit de raccrocher. Un fraudeur ne peut pas créer d'appel dans Noclone.
+-- Bonus « Est-ce vraiment nous ? » (T34)
+--
+-- Pourquoi ?
+-- Dans la fraude au faux conseiller, l'escroc appelle avec le vrai numéro de la banque affiché
+-- et pousse le client à déplacer son argent. Pendant l'appel, le client ouvre Noclone et vérifie
+-- si un conseiller l'appelle vraiment. Si oui, le site affiche le prénom du conseiller et
+-- un code à 4 chiffres que celui-ci doit lire. Sinon, il lui dit de raccrocher.
+--
+-- Contenu
+--   1. appels_banque            appels en cours des conseillers Noclone
+--   2. simuler_appel_banque()   démonstration seulement, un appel de 5 minutes
+--   3. terminer_appel_banque()  quand le client raccroche
+--
+-- Sécurité
+-- RLS activé. Un client ne voit que ses propres appels, et un fraudeur ne peut pas en créer.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Appels des conseillers Noclone
 -- Dans une vraie banque, le logiciel des conseillers créerait ces lignes au début de chaque appel.

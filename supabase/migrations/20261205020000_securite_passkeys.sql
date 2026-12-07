@@ -1,8 +1,18 @@
--- T31, page Sécurité : gestion des passkeys
--- Un client voit ses passkeys, en ajoute une sur un autre appareil (téléphone, clé USB)
--- et supprime celle d'un appareil perdu. Ajouter ou supprimer demande une confirmation
--- avec une passkey existante, pour qu'un pirate qui aurait volé la session ne puisse
--- ni ajouter la sienne, ni retirer celles du client.
+-- Page Sécurité, gestion des passkeys (T31)
+--
+-- Pourquoi plusieurs passkeys ?
+-- Une passkey ne peut pas être copiée. Le client en ajoute donc une sur un deuxième appareil
+-- (téléphone, clé USB) et supprime celle d'un appareil perdu.
+--
+-- Contenu
+--   1. Nouveau type de défi « ajout », utilisé par la fonction Edge pour ajouter une passkey
+--   2. supprimer_passkey()   suppression d'une passkey précise
+--
+-- Sécurité
+-- Ajouter ou supprimer demande une confirmation avec une passkey existante. Un pirate qui
+-- aurait volé la session ne peut donc ni ajouter la sienne, ni retirer celles du client.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Nouveau type de défi, pour l'ajout d'une passkey à un compte existant
 alter table public.defis drop constraint defis_type_check;

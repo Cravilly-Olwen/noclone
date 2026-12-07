@@ -1,6 +1,18 @@
 "use client";
 
-// Page d'inscription par passkey.
+// Page d'ouverture de compte par passkey.
+//
+// Pourquoi une passkey dès l'inscription ?
+// Le client ne choisit jamais de mot de passe. Son appareil crée une passkey, protégée
+// par son empreinte, son visage ou son NIP, et la clé privée ne quitte jamais l'appareil.
+//
+// Déroulement
+//   1. Le client donne son prénom, son nom et son courriel.
+//      Un courriel déjà utilisé est refusé avant la création de la passkey.
+//   2. L'appareil crée la passkey, la fonction Edge la vérifie, puis crée le compte,
+//      la fiche client et les comptes de démonstration.
+//   3. La session s'ouvre et le client arrive sur la page de connexion, déjà connecté.
+//
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
@@ -11,16 +23,14 @@ import { inscrireAvecPasskey, messageErreur } from "@/lib/webauthn";
 export default function PageInscription() {
   const router = useRouter();
   const [statut, setStatut] = useState("");
-  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [enCours, setEnCours] = useState(false);
 
+  // Ouverture du compte avec les champs du formulaire.
   async function inscrire(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
-    setEnvoiEnCours(true);
-    setStatut(
-      "Confirmez sur votre appareil avec votre empreinte, votre visage ou votre NIP.",
-    );
-
+    setEnCours(true);
+    setStatut("Confirmez sur votre appareil.");
     try {
       await inscrireAvecPasskey({
         prenom: String(formulaire.get("prenom")),
@@ -30,17 +40,17 @@ export default function PageInscription() {
       router.push("/connexion");
     } catch (erreur) {
       setStatut(messageErreur(erreur));
-      setEnvoiEnCours(false);
+      setEnCours(false);
     }
   }
 
+  // Affichage du formulaire. Les limites de longueur sont aussi vérifiées par le serveur.
   return (
     <main>
       <h1>Ouvrir un compte</h1>
       <p>
-        Aucun mot de passe à inventer. À la dernière étape, votre appareil crée
-        une passkey que vous confirmez avec votre empreinte, votre visage ou
-        votre NIP.
+        Aucun mot de passe. Votre appareil crée une passkey, protégée par votre
+        empreinte, votre visage ou votre NIP.
       </p>
 
       <form onSubmit={inscrire}>
@@ -72,10 +82,10 @@ export default function PageInscription() {
           required
         />
 
-        <button type="submit" disabled={envoiEnCours}>
-          Créer ma passkey
+        <button type="submit" disabled={enCours}>
+          Ouvrir mon compte
         </button>
-        {/* Zone de messages, annoncée par les lecteurs d'écran */}
+        {/* Messages annoncés par les lecteurs d'écran */}
         <p role="status">{statut}</p>
       </form>
 

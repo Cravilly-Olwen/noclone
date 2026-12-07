@@ -1,9 +1,20 @@
 "use client";
 
-// Page de récupération du compte (T15).
-// Pour le client qui a perdu toutes ses passkeys, par exemple après le vol de son téléphone.
-// Avec son courriel et son code de récupération noté sur papier, il crée une nouvelle passkey
-// sur cet appareil, puis arrive sur la page Sécurité pour retirer l'ancienne.
+// Page de récupération du compte.
+//
+// Pour qui ?
+// Le client qui a perdu toutes ses passkeys, par exemple après le vol de son téléphone.
+//
+// Pourquoi un code de récupération et pas un lien par courriel ?
+// Un pirate qui contrôle la boîte courriel du client prendrait alors son compte.
+// Le code est généré dans la page Sécurité, noté sur papier, et ne sert qu'une seule fois.
+//
+// Déroulement
+//   1. Le client donne son courriel et son code. Un courriel ou un code faux donnent
+//      toujours le même message, pour ne pas révéler qui a un compte.
+//   2. L'appareil crée une nouvelle passkey, la fonction Edge la vérifie et la session s'ouvre.
+//   3. Le client arrive sur la page Sécurité pour supprimer la passkey de l'appareil perdu.
+//
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
@@ -14,16 +25,14 @@ import { messageErreur, recupererCompte } from "@/lib/webauthn";
 export default function PageRecuperation() {
   const router = useRouter();
   const [statut, setStatut] = useState("");
-  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [enCours, setEnCours] = useState(false);
 
+  // Récupération avec le courriel et le code saisis.
   async function recuperer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
-    setEnvoiEnCours(true);
-    setStatut(
-      "Créez votre nouvelle passkey avec votre empreinte, votre visage ou votre NIP.",
-    );
-
+    setEnCours(true);
+    setStatut("Confirmez sur votre appareil.");
     try {
       await recupererCompte(
         String(formulaire.get("courriel")),
@@ -32,17 +41,17 @@ export default function PageRecuperation() {
       router.push("/parametres/securite");
     } catch (erreur) {
       setStatut(messageErreur(erreur));
-      setEnvoiEnCours(false);
+      setEnCours(false);
     }
   }
 
+  // Affichage du formulaire.
   return (
     <main>
       <h1>Récupérer mon compte</h1>
       <p>
-        Vous avez perdu l’appareil qui contenait votre passkey ? Entrez votre
-        courriel et le code de récupération que vous avez noté. Vous créerez
-        ensuite une nouvelle passkey sur cet appareil.
+        Appareil perdu ? Entrez votre courriel et votre code de récupération,
+        puis créez une nouvelle passkey sur cet appareil.
       </p>
 
       <form onSubmit={recuperer}>
@@ -67,16 +76,16 @@ export default function PageRecuperation() {
           required
         />
 
-        <button type="submit" disabled={envoiEnCours}>
-          Créer une nouvelle passkey
+        <button type="submit" disabled={enCours}>
+          Récupérer mon compte
         </button>
-        {/* Zone de messages, annoncée par les lecteurs d'écran */}
+        {/* Messages annoncés par les lecteurs d'écran */}
         <p role="status">{statut}</p>
       </form>
 
       <p>
-        Pas de code de récupération ? Pour votre sécurité, Noclone ne peut pas
-        rouvrir votre compte autrement.
+        Sans code de récupération, votre compte ne peut pas être rouvert. C’est
+        ce qui le protège.
       </p>
       <p>
         <Link href="/connexion">Retour à la connexion</Link>
