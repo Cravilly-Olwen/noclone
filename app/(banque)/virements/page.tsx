@@ -128,6 +128,11 @@ export default function PageVirements() {
   const [delai, setDelai] = useState(1);
   const [envoi, setEnvoi] = useState(false);
 
+  // Formulaire de transfert entre ses propres comptes.
+  const [source, setSource] = useState("");
+  const [destination, setDestination] = useState("");
+  const [montantTransfert, setMontantTransfert] = useState("");
+
   function recharger() {
     lireDonnees()
       .then(setDonnees)
@@ -136,9 +141,18 @@ export default function PageVirements() {
 
   useEffect(recharger, []);
 
-  const montantCents = Math.round(Number(montant.replace(",", ".")) * 100) || 0;
+  // Montant saisi en dollars, converti en cents. 0 si la saisie est invalide.
+  const enCents = (saisie: string) =>
+    Math.round(Number(saisie.replace(",", ".")) * 100) || 0;
+  const montantCents = enCents(montant);
   const formulaireValide =
     compte !== "" && beneficiaire !== "" && montantCents >= 1;
+  const transfertCents = enCents(montantTransfert);
+  const transfertValide =
+    source !== "" &&
+    destination !== "" &&
+    source !== destination &&
+    transfertCents >= 1;
 
   async function creerVirement(e: FormEvent) {
     e.preventDefault();
@@ -156,6 +170,21 @@ export default function PageVirements() {
     setBeneficiaire("");
     setMontant("");
     setMotif("");
+    recharger();
+  }
+
+  async function transferer(e: FormEvent) {
+    e.preventDefault();
+    setEnvoi(true);
+    setErreur("");
+    const { error } = await creerClient().rpc("transferer_entre_comptes", {
+      compte_source: source,
+      compte_destination: destination,
+      montant: transfertCents,
+    });
+    setEnvoi(false);
+    if (error) return setErreur(error.message);
+    setMontantTransfert("");
     recharger();
   }
 
@@ -296,6 +325,58 @@ export default function PageVirements() {
 
           <Button type="submit" disabled={!formulaireValide || envoi}>
             Envoyer dans {delai} {delai === 1 ? "jour" : "jours"}
+          </Button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Entre mes comptes</h2>
+        <p>
+          L&apos;argent reste chez vous : le transfert est immédiat, sans délai.
+        </p>
+        <form onSubmit={transferer}>
+          <label htmlFor="source">Depuis</label>
+          <select
+            id="source"
+            className={champ.input}
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          >
+            <option value="">Choisissez un compte</option>
+            {comptes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nom}, {formaterMontant(c.disponibleCents)} disponibles
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="destination">Vers</label>
+          <select
+            id="destination"
+            className={champ.input}
+            value={destination}
+            onChange={(e) => setDestination(e.target.value)}
+          >
+            <option value="">Choisissez un compte</option>
+            {comptes
+              .filter((c) => c.id !== source)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nom}
+                </option>
+              ))}
+          </select>
+
+          <Field
+            label="Montant en dollars"
+            inputMode="decimal"
+            placeholder="25,00"
+            value={montantTransfert}
+            onChange={(e) => setMontantTransfert(e.target.value)}
+          />
+
+          <Button type="submit" disabled={!transfertValide || envoi}>
+            Transférer
           </Button>
         </form>
       </section>
