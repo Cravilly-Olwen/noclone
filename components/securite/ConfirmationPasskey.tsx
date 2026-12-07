@@ -1,11 +1,23 @@
 "use client";
 
-// Bouton de confirmation d'une opération sensible par passkey (T15).
-// À placer dans une page avant une opération sensible, par exemple ouvrir le coffre.
-// Au clic, l'appareil demande l'empreinte, le visage ou le NIP. Une fois la passkey vérifiée,
-// onConfirmation reçoit l'identifiant de la confirmation, à transmettre à la fonction SQL
-// qui réalise l'opération. Cette fonction SQL appelle utiliser_confirmation() avant d'agir.
-// Si onConfirmation lance une erreur, son message s'affiche sous le bouton.
+// Bouton de confirmation d'une opération sensible par passkey.
+//
+// Pourquoi ce composant ?
+// Avant une opération sensible (ouvrir le coffre, annuler un délai, signer une demande d'argent),
+// le client doit prouver que c'est bien lui avec son empreinte, son visage ou son NIP.
+// Ce bouton s'occupe de tout, la passkey, les messages et l'état du bouton.
+// La page n'a plus qu'à réaliser l'opération avec l'identifiant de confirmation reçu.
+//
+// Sécurité
+// La fonction SQL qui réalise l'opération doit appeler utiliser_confirmation().
+// Sans cela, la confirmation ne protège rien, car le navigateur peut être contourné.
+//
+// Paramètres
+//   operation        nom court en minuscules, le même que dans la fonction SQL
+//   details          facultatif, détails signés avec l'opération (montant, motif)
+//   onConfirmation   reçoit l'identifiant de confirmation. Une erreur lancée ici s'affiche sous le bouton
+//   variant          primary, secondary ou danger, comme le Button de l'équipe
+//   disabled         désactive le bouton
 //
 // Exemple
 //   <ConfirmationPasskey
@@ -25,13 +37,9 @@ import { Button } from "@/components/ui/Button";
 import { confirmerAvecPasskey, messageErreur } from "@/lib/webauthn";
 
 type Props = {
-  // Nom court en minuscules, le même que dans la fonction SQL, par exemple ouvrir-coffre.
   operation: string;
-  // Détails facultatifs signés avec l'opération, par exemple le montant d'une demande d'argent.
   details?: Record<string, unknown>;
-  // Appelée avec l'identifiant de la confirmation, une fois la passkey vérifiée.
   onConfirmation: (confirmationId: string) => Promise<void> | void;
-  // Texte du bouton.
   children: ReactNode;
   variant?: "primary" | "secondary" | "danger";
   disabled?: boolean;
@@ -48,10 +56,11 @@ export function ConfirmationPasskey({
   const [statut, setStatut] = useState("");
   const [enCours, setEnCours] = useState(false);
 
+  // Confirmation par passkey, puis opération de la page.
+  // Le bouton reste désactivé pendant ce temps, pour éviter un double clic.
   async function confirmer() {
     setEnCours(true);
-    setStatut("Confirmez avec votre empreinte, votre visage ou votre NIP.");
-
+    setStatut("Confirmez sur votre appareil.");
     try {
       const confirmationId = await confirmerAvecPasskey(operation, details);
       setStatut("");
@@ -63,6 +72,7 @@ export function ConfirmationPasskey({
     }
   }
 
+  // Le message sous le bouton est annoncé par les lecteurs d'écran.
   return (
     <div>
       <Button
@@ -72,7 +82,6 @@ export function ConfirmationPasskey({
       >
         {children}
       </Button>
-      {/* Zone de messages, annoncée par les lecteurs d'écran */}
       <p role="status">{statut}</p>
     </div>
   );

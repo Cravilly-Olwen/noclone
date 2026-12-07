@@ -1,3 +1,23 @@
+// Passkeys côté navigateur, utilisées par toutes les pages de Noclone.
+//
+// Pourquoi ce fichier ?
+// Les pages ne parlent jamais directement à l'appareil ni à la fonction Edge.
+// Elles appellent ces fonctions, qui cachent le protocole WebAuthn et les échanges avec le serveur.
+//
+// Chaque opération se fait en trois temps
+//   1. La fonction Edge « passkeys » crée un défi aléatoire.
+//   2. L'appareil demande l'empreinte, le visage ou le NIP, puis crée une passkey ou signe le défi.
+//      La bibliothèque SimpleWebAuthn appelle navigator.credentials et convertit les formats.
+//   3. La fonction Edge vérifie la réponse. La clé privée ne quitte jamais l'appareil.
+//
+// Fonctions disponibles
+//   inscrireAvecPasskey    crée le compte et sa première passkey, puis ouvre la session
+//   connecterAvecPasskey   signe un défi avec une passkey existante, puis ouvre la session
+//   confirmerAvecPasskey   confirme une opération sensible et renvoie l'identifiant de confirmation
+//   ajouterPasskey         ajoute une passkey sur un autre appareil, après une confirmation
+//   recupererCompte        crée une nouvelle passkey avec le code de récupération, puis ouvre la session
+//   messageErreur          traduit une erreur en message court pour l'utilisateur
+
 import {
   startAuthentication,
   startRegistration,
@@ -6,105 +26,94 @@ import {
 } from "@simplewebauthn/browser";
 import { creerClient } from "@/lib/supabase/client";
 
-// Passkeys côté navigateur : inscription et connexion,
-// puis confirmation des opérations sensibles et le Check.
-//
-// Chaque opération se fait en trois temps.
-//   1. La fonction Edge « passkeys » crée un défi.
-//   2. L'appareil demande l'empreinte, le visage ou le NIP, puis crée la passkey ou signe le défi.
-//      La bibliothèque SimpleWebAuthn appelle navigator.credentials et convertit les formats.
-//   3. La fonction Edge vérifie la réponse et renvoie un jeton, échangé contre une session Supabase.
+// ---------------------------------------------------------------------------
+// Opérations utilisées par les pages
+// ---------------------------------------------------------------------------
 
-// Inscription d'un nouveau client.
 export async function inscrireAvecPasskey(client: {
   prenom: string;
   nom: string;
   courriel: string;
 }) {
-  const { defiId, options } = await appelerFonction<{
-    defiId: string;
-    options: PublicKeyCredentialCreationOptionsJSON;
-  }>("inscription-options", client);
-
-  // L'appareil crée une paire de clés, garde la clé privée et renvoie la clé publique.
-  const reponse = await startRegistration({ optionsJSON: options });
-
-  const { tokenHash } = await appelerFonction<{ tokenHash: string }>(
-    "inscription-verifier",
-    { defiId, reponse },
+  const { tokenHash } = await creerPasskey<{ tokenHash: string }>(
+    "inscription",
+    client,
   );
   await ouvrirSession(tokenHash);
 }
 
-// Connexion d'un client existant.
 export async function connecterAvecPasskey() {
-  const { defiId, options } = await appelerFonction<{
-    defiId: string;
-    options: PublicKeyCredentialRequestOptionsJSON;
-  }>("connexion-options");
-
-  // L'appareil signe le défi avec la clé privée.
-  const reponse = await startAuthentication({ optionsJSON: options });
-
-  const { tokenHash } = await appelerFonction<{ tokenHash: string }>(
-    "connexion-verifier",
-    { defiId, reponse },
-  );
+  const { tokenHash } = await signerDefi<{ tokenHash: string }>("connexion");
   await ouvrirSession(tokenHash);
 }
 
-// Confirmation d'une opération sensible par le client connecté (T15).
-// operation est un nom court en minuscules, par exemple « ouvrir-coffre » ou « annuler-delai ».
-// details est facultatif, par exemple le montant et le motif d'une demande d'argent.
-// La passkey signe aussi ces détails, qui ne peuvent donc plus être modifiés ensuite.
-// Renvoie l'identifiant de la confirmation, à transmettre à la fonction SQL qui réalise l'opération.
-// Cette fonction SQL appelle utiliser_confirmation(), sans quoi la confirmation ne protège rien.
+// operation est un nom court, par exemple « ouvrir-coffre ». details est facultatif,
+// par exemple le montant d'une demande d'argent, et la passkey le signe aussi.
+// L'identifiant renvoyé doit être transmis à la fonction SQL qui réalise l'opération.
 export async function confirmerAvecPasskey(
   operation: string,
   details: Record<string, unknown> = {},
 ): Promise<string> {
-  const { defiId, options } = await appelerFonction<{
-    defiId: string;
-    options: PublicKeyCredentialRequestOptionsJSON;
-  }>("confirmation-options", { operation, details });
-
-  // L'appareil signe le défi avec la clé privée, après l'empreinte, le visage ou le NIP.
-  const reponse = await startAuthentication({ optionsJSON: options });
-
-  const { confirmationId } = await appelerFonction<{ confirmationId: string }>(
-    "confirmation-verifier",
-    { defiId, reponse },
+  const { confirmationId } = await signerDefi<{ confirmationId: string }>(
+    "confirmation",
+    { operation, details },
   );
   return confirmationId;
 }
 
-// Ajout d'une passkey sur un autre appareil par le client connecté (T31).
-// confirmationId vient d'une confirmation avec une passkey existante (opération ajouter-passkey).
 export async function ajouterPasskey(confirmationId: string) {
-  const { defiId, options } = await appelerFonction<{
-    defiId: string;
-    options: PublicKeyCredentialCreationOptionsJSON;
-  }>("ajout-options", { confirmationId });
-
-  // Le navigateur propose l'appareil à utiliser, par exemple un téléphone ou une clé USB.
-  const reponse = await startRegistration({ optionsJSON: options });
-
-  await appelerFonction("ajout-verifier", { defiId, reponse });
+  await creerPasskey("ajout", { confirmationId });
 }
 
-// Traduit une erreur en message compréhensible pour l'utilisateur.
+export async function recupererCompte(courriel: string, code: string) {
+  const { tokenHash } = await creerPasskey<{ tokenHash: string }>(
+    "recuperation",
+    { courriel, code },
+  );
+  await ouvrirSession(tokenHash);
+}
+
 export function messageErreur(erreur: unknown): string {
-  if (!(erreur instanceof Error)) return "Une erreur inattendue est survenue.";
-  if (erreur.name === "NotAllowedError") {
-    return "Opération annulée ou délai dépassé. Réessayez quand vous êtes prêt.";
-  }
+  if (!(erreur instanceof Error)) return "Une erreur est survenue. Réessayez.";
+  if (erreur.name === "NotAllowedError") return "Opération annulée. Réessayez.";
   if (erreur.name === "InvalidStateError") {
-    return "Cet appareil a déjà une passkey Noclone pour votre compte. Choisissez un autre appareil.";
+    return "Cet appareil est déjà enregistré. Choisissez-en un autre.";
   }
   return erreur.message;
 }
 
-// Appelle une action de la fonction Edge « passkeys » et renvoie sa réponse.
+// ---------------------------------------------------------------------------
+// Outils internes
+// ---------------------------------------------------------------------------
+
+// Crée une nouvelle passkey sur l'appareil (inscription, ajout, récupération).
+async function creerPasskey<Resultat>(
+  etape: string,
+  donnees: object,
+): Promise<Resultat> {
+  const { defiId, options } = await appelerFonction<{
+    defiId: string;
+    options: PublicKeyCredentialCreationOptionsJSON;
+  }>(`${etape}-options`, donnees);
+  const reponse = await startRegistration({ optionsJSON: options });
+  return appelerFonction<Resultat>(`${etape}-verifier`, { defiId, reponse });
+}
+
+// Signe un défi avec une passkey déjà enregistrée (connexion, confirmation).
+async function signerDefi<Resultat>(
+  etape: string,
+  donnees: object = {},
+): Promise<Resultat> {
+  const { defiId, options } = await appelerFonction<{
+    defiId: string;
+    options: PublicKeyCredentialRequestOptionsJSON;
+  }>(`${etape}-options`, donnees);
+  const reponse = await startAuthentication({ optionsJSON: options });
+  return appelerFonction<Resultat>(`${etape}-verifier`, { defiId, reponse });
+}
+
+// Appelle une action de la fonction Edge. En cas d'erreur, la fonction renvoie
+// { erreur } avec un message déjà prêt pour l'utilisateur.
 async function appelerFonction<Reponse>(
   action: string,
   donnees: object = {},
@@ -114,16 +123,18 @@ async function appelerFonction<Reponse>(
   });
   if (error) {
     const corps = await error.context?.json?.().catch(() => null);
-    throw new Error(corps?.erreur ?? "Le serveur est injoignable. Réessayez.");
+    throw new Error(
+      corps?.erreur ?? "Service indisponible. Réessayez dans un instant.",
+    );
   }
   return data;
 }
 
-// Échange le jeton renvoyé par la fonction Edge contre une vraie session Supabase.
+// Échange le jeton renvoyé par la fonction Edge contre une session Supabase.
 async function ouvrirSession(tokenHash: string) {
   const { error } = await creerClient().auth.verifyOtp({
     token_hash: tokenHash,
     type: "magiclink",
   });
-  if (error) throw new Error("La session n'a pas pu s'ouvrir. Réessayez.");
+  if (error) throw new Error("Connexion impossible. Réessayez.");
 }

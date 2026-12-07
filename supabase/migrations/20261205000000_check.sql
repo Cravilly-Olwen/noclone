@@ -1,10 +1,21 @@
--- T15, le Check entre amis
--- Deux amis se vérifient une fois en personne. Le premier confirme avec sa passkey
--- et affiche un code QR valable deux minutes. Le second le scanne avec son téléphone,
--- confirme à son tour avec sa passkey, et les deux deviennent amis checkés.
--- Un pirate qui contrôle un compte Instagram ne peut donc pas devenir l'ami checké de quelqu'un,
--- puisqu'il lui faudrait la passkey de la victime et être devant son ami.
--- Les confirmations par passkey utilisent la table confirmations (opération « check »).
+-- Le Check entre amis (T15)
+--
+-- Pourquoi un Check ?
+-- Un pirate qui vole un compte Instagram écrit aux amis pour leur demander de l'argent.
+-- Avec le Check, deux amis se vérifient une seule fois en personne. Le premier confirme
+-- avec sa passkey et affiche un code QR valable deux minutes. Le second le scanne, confirme
+-- à son tour, et les deux deviennent amis checkés. Le pirate n'a ni la passkey, ni l'ami devant lui.
+--
+-- Contenu
+--   1. codes_check            codes affichés en QR, à usage unique
+--   2. amis                   amis checkés, une ligne dans chaque sens
+--   3. creer_code_check()     après une confirmation par passkey (opération « check »)
+--   4. valider_code_check()   après une confirmation par passkey, renvoie le prénom de l'ami
+--
+-- Sécurité
+-- RLS activé. Un client lit ses amis et leur fiche, mais les amis ne se créent que par le Check.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Codes Check affichés en QR, à usage unique
 -- Le code est long et aléatoire, il ne peut pas être deviné.

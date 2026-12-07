@@ -1,9 +1,20 @@
--- T15, demandes d'argent signées entre amis checkés
+-- Demandes d'argent signées entre amis checkés (T15)
+--
+-- Pourquoi des demandes signées ?
 -- Un client demande de l'argent à un ami checké et signe la demande avec sa passkey.
--- Le montant, le motif et le destinataire font partie du défi signé, ils ne peuvent donc
--- pas être modifiés après coup. L'ami reçoit un lien, par exemple sur Instagram ou Snapchat,
--- et le site lui montre si la demande a bien été signée par la passkey de son ami.
--- Un pirate qui contrôle le compte Instagram ne peut rien créer sans cette passkey.
+-- L'ami reçoit un lien, par exemple sur Instagram ou Snapchat, et le site lui montre si
+-- la demande vient vraiment de son ami. Un pirate ne peut rien créer sans cette passkey.
+--
+-- Contenu
+--   1. details et utiliser_confirmation_signee()   détails signés d'une confirmation
+--   2. demandes_argent                             demandes, lisibles par l'auteur et le destinataire
+--   3. creer_demande_argent()                      crée une demande signée
+--
+-- Sécurité
+-- Le destinataire, le montant et le motif font partie du défi signé. Ils ne peuvent donc pas
+-- être modifiés entre la signature et la création de la demande.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Détails signés d'une confirmation, par exemple le montant d'une demande d'argent
 alter table public.confirmations add column details jsonb not null default '{}';

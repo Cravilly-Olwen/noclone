@@ -1,8 +1,20 @@
 -- Schéma de base de Noclone
--- Crée les tables de l'authentification par passkeys, les clients, leurs passkeys
--- et les défis WebAuthn en attente.
--- Les comptes bancaires et leurs opérations sont créés par la migration suivante (données de démonstration).
--- Le courriel et les sessions sont gérés par Supabase Auth, dans la table auth.users.
+--
+-- Pourquoi ces tables ?
+-- Noclone n'utilise aucun mot de passe. Un client se connecte avec une passkey, et le serveur
+-- ne garde que la clé publique de chaque passkey. Le courriel et les sessions restent
+-- dans Supabase Auth (table auth.users), on n'y ajoute que ce qui manque.
+--
+-- Contenu
+--   1. clients    fiche d'identité, une par compte Supabase Auth
+--   2. passkeys   passkeys enregistrées par chaque client
+--   3. defis      défis WebAuthn en attente, utilisés par la fonction Edge « passkeys »
+--
+-- Sécurité
+-- RLS activé partout. Un client lit seulement sa fiche et ses passkeys, et rien ne peut être
+-- écrit depuis le navigateur. Toutes les écritures passent par la fonction Edge.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Fiche d'identité d'un client, une seule par compte Supabase Auth
 -- L'identifiant est celui du compte dans auth.users. Supprimer le compte supprime la fiche.
