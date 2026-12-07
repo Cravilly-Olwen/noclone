@@ -1,0 +1,123 @@
+-- Virements avec délai de sécurité annulable
+-- Arnaque visée, un faux conseiller presse le client de virer son argent tout de suite.
+-- Chez Noclone, un virement vers quelqu'un d'autre part seulement après un délai.
+-- Pendant ce délai, le client voit le compte à rebours et peut annuler.
+-- L'argent ne quitte le compte qu'à l'exécution, il est seulement réservé en attendant.
+
+-- 1. Virements d'un client
+-- Montant en cents, toujours positif, il est retiré du compte à l'exécution.
+create table public.virements (
+    id              uuid        primary key default gen_random_uuid(),
+    compte_id       uuid        not null references public.comptes (id) on delete cascade,
+    beneficiaire    text        not null check (char_length(beneficiaire) between 1 and 100),
+    montant_cents   bigint      not null check (montant_cents > 0),
+    motif           text        not null default '' check (char_length(motif) <= 140),
+    statut          text        not null default 'en_attente'
+                                check (statut in ('en_attente', 'execute', 'annule')),
+    date_creation   timestamptz not null default now(),
+    date_execution  timestamptz not null
+);
+create index virements_compte_id_idx on public.virements (compte_id);
+
+-- Row Level Security
+-- Un client lit seulement les virements de ses comptes.
+-- Aucune règle d'écriture, tout passe par les fonctions plus bas.
+alter table public.virements enable row level security;
+
+create policy "Un client lit les virements de ses comptes"
+    on public.virements for select to authenticated
+    using (compte_id in (select id from public.comptes where client_id = (select auth.uid())));
+
+-- 2. Créer un virement
+-- Le compte doit appartenir au client connecté, et le solde, moins les virements déjà
+-- en attente, doit couvrir le montant. Renvoie l'identifiant du virement.
+-- Démonstration, 1 minute = 1 jour : un délai de 24 h dure donc 24 minutes.
+create function public.creer_virement(
+    compte uuid,
+    beneficiaire_virement text,
+    montant bigint,
+    motif_virement text default ''
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+    disponible bigint;
+    nouveau    uuid;
+begin
+    -- « for update » verrouille le compte : deux virements simultanés ne peuvent pas
+    -- dépenser le même argent.
+    perform 1 from public.comptes where id = compte and client_id = auth.uid() for update;
+    if not found then
+        raise exception 'Compte introuvable.';
+    end if;
+
+    select coalesce((select sum(montant_cents) from public.operations where compte_id = compte), 0)
+         - coalesce((select sum(montant_cents) from public.virements
+                     where compte_id = compte and statut = 'en_attente'), 0)
+      into disponible;
+    if montant > disponible then
+        raise exception 'Solde insuffisant.';
+    end if;
+
+    insert into public.virements (compte_id, beneficiaire, montant_cents, motif, date_execution)
+    values (compte, beneficiaire_virement, montant, motif_virement, now() + interval '24 minutes')
+    returning id into nouveau;
+
+    return nouveau;
+end;
+$$;
+
+-- 3. Annuler un virement pendant son délai
+-- Annuler protège le client, aucune passkey n'est donc demandée.
+-- Une fois le délai écoulé, il est trop tard, même si le virement n'est pas encore exécuté.
+create function public.annuler_virement(id_virement uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    update public.virements
+    set statut = 'annule'
+    where id = id_virement
+      and statut = 'en_attente'
+      and date_execution > now()
+      and compte_id in (select id from public.comptes where client_id = auth.uid());
+    if not found then
+        raise exception 'Ce virement ne peut plus être annulé.';
+    end if;
+end;
+$$;
+
+-- 4. Exécuter les virements dont le délai est écoulé
+-- Pas de tâche planifiée : la page des virements appelle cette fonction à chaque ouverture.
+-- Chaque virement exécuté devient une opération négative, datée de la fin de son délai.
+create function public.executer_virements_echus()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+    with echus as (
+        update public.virements
+        set statut = 'execute'
+        where statut = 'en_attente'
+          and date_execution <= now()
+          and compte_id in (select id from public.comptes where client_id = auth.uid())
+        returning compte_id, beneficiaire, montant_cents, date_execution
+    )
+    insert into public.operations (compte_id, libelle, montant_cents, categorie, date_operation)
+    select compte_id, 'Virement à ' || beneficiaire, -montant_cents, 'Virement', date_execution
+    from echus;
+$$;
+
+-- Réservées aux clients connectés.
+revoke execute on function public.creer_virement(uuid, text, bigint, text) from public, anon;
+grant execute on function public.creer_virement(uuid, text, bigint, text) to authenticated;
+revoke execute on function public.annuler_virement(uuid) from public, anon;
+grant execute on function public.annuler_virement(uuid) to authenticated;
+revoke execute on function public.executer_virements_echus() from public, anon;
+grant execute on function public.executer_virements_echus() to authenticated;
