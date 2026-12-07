@@ -9,7 +9,7 @@
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import { ConfirmationPasskey } from "@/components/ConfirmationPasskey";
+import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
 import { Timer } from "@/components/ui/Timer";
 import { creerClient } from "@/lib/supabase/client";
 

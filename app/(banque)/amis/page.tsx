@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ConfirmationPasskey } from "@/components/ConfirmationPasskey";
+import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
 import { creerClient } from "@/lib/supabase/client";
 
 type Ami = { id: string; prenom: string; nom: string; dateCheck: string };
