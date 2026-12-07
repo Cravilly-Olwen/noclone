@@ -1,7 +1,7 @@
 "use client";
 
 // Page des virements avec délai de sécurité.
-// Un virement vers quelqu'un d'autre part seulement après un délai, affiché en compte à rebours.
+// Un virement part seulement vers un ami checké, et après un délai affiché en compte à rebours.
 // Pendant ce délai, le client peut l'annuler, par exemple une fois l'appel du faux conseiller terminé.
 // " use client ", car la page utilise le navigateur et des états React.
 
@@ -15,15 +15,16 @@ import champ from "@/components/ui/Field.module.css";
 import { creerClient } from "@/lib/supabase/client";
 
 type Compte = { id: string; nom: string; disponibleCents: number };
+type Ami = { id: string; nom: string };
 type Virement = {
   id: string;
-  beneficiaire: string;
+  beneficiaireId: string;
   montantCents: number;
   motif: string;
   statut: "en_attente" | "execute" | "annule";
   dateExecution: string;
 };
-type Donnees = { comptes: Compte[]; virements: Virement[] };
+type Donnees = { comptes: Compte[]; amis: Ami[]; virements: Virement[] };
 
 // Montant en dollars canadiens, par exemple 25,00 $.
 function formaterMontant(cents: number): string {
@@ -33,7 +34,7 @@ function formaterMontant(cents: number): string {
   });
 }
 
-// Comptes et virements du client connecté, ou null sans session.
+// Comptes, amis checkés et virements du client connecté, ou null sans session.
 // Les virements dont le délai est écoulé sont d'abord exécutés.
 async function lireDonnees(): Promise<Donnees | null> {
   const supabase = creerClient();
@@ -47,7 +48,7 @@ async function lireDonnees(): Promise<Donnees | null> {
   );
   if (erreurExecution) throw new Error(erreurExecution.message);
 
-  const [comptes, operations, virements] = await Promise.all([
+  const [comptes, operations, virements, amis] = await Promise.all([
     supabase
       .from("comptes")
       .select("id, nom")
@@ -60,11 +61,23 @@ async function lireDonnees(): Promise<Donnees | null> {
     supabase
       .from("virements")
       .select(
-        "id, compte_id, beneficiaire, montant_cents, motif, statut, date_execution",
+        "id, compte_id, beneficiaire_id, montant_cents, motif, statut, date_execution",
       )
       .order("date_creation", { ascending: false })
       .throwOnError(),
+    supabase.from("amis").select("ami_id").throwOnError(),
   ]);
+
+  // Prénom et nom des amis, lisibles grâce au RLS une fois le Check fait.
+  const { data: fiches } = await supabase
+    .from("clients")
+    .select("id, prenom, nom")
+    .in(
+      "id",
+      amis.data.map((a) => a.ami_id),
+    )
+    .order("prenom")
+    .throwOnError();
 
   // Disponible = solde moins les virements en attente, comme dans creer_virement().
   const disponible = (compteId: string) =>
@@ -81,9 +94,10 @@ async function lireDonnees(): Promise<Donnees | null> {
       nom: c.nom,
       disponibleCents: disponible(c.id),
     })),
+    amis: fiches.map((f) => ({ id: f.id, nom: `${f.prenom} ${f.nom}` })),
     virements: virements.data.map((v) => ({
       id: v.id,
-      beneficiaire: v.beneficiaire,
+      beneficiaireId: v.beneficiaire_id,
       montantCents: v.montant_cents,
       motif: v.motif,
       statut: v.statut,
@@ -107,6 +121,7 @@ export default function PageVirements() {
 
   // Formulaire de virement.
   const [compte, setCompte] = useState("");
+  // Identifiant de l'ami choisi.
   const [beneficiaire, setBeneficiaire] = useState("");
   const [montant, setMontant] = useState("");
   const [motif, setMotif] = useState("");
@@ -123,7 +138,7 @@ export default function PageVirements() {
 
   const montantCents = Math.round(Number(montant.replace(",", ".")) * 100) || 0;
   const formulaireValide =
-    compte !== "" && beneficiaire.trim() !== "" && montantCents >= 1;
+    compte !== "" && beneficiaire !== "" && montantCents >= 1;
 
   async function creerVirement(e: FormEvent) {
     e.preventDefault();
@@ -131,7 +146,7 @@ export default function PageVirements() {
     setErreur("");
     const { error } = await creerClient().rpc("creer_virement", {
       compte,
-      beneficiaire_virement: beneficiaire.trim(),
+      beneficiaire_virement: beneficiaire,
       montant: montantCents,
       motif_virement: motif.trim(),
       delai_jours: delai,
@@ -168,6 +183,10 @@ export default function PageVirements() {
 
   const comptes = donnees?.comptes ?? [];
   const virements = donnees?.virements ?? [];
+  const amis = donnees?.amis ?? [];
+  // Un ami retiré depuis le virement n'a plus de fiche lisible.
+  const nomAmi = (id: string) =>
+    amis.find((ami) => ami.id === id)?.nom ?? "un ancien ami";
   const enAttente = virements.filter((v) => v.statut === "en_attente");
   const historique = virements.filter((v) => v.statut !== "en_attente");
 
@@ -188,7 +207,7 @@ export default function PageVirements() {
           <ul>
             {enAttente.map((v) => (
               <li key={v.id}>
-                <strong>{v.beneficiaire}</strong>,{" "}
+                <strong>{nomAmi(v.beneficiaireId)}</strong>,{" "}
                 {formaterMontant(v.montantCents)}
                 {v.motif && ` pour " ${v.motif} "`}
                 <Badge tone="warning">En attente</Badge>
@@ -226,12 +245,26 @@ export default function PageVirements() {
             ))}
           </select>
 
-          <Field
-            label="Bénéficiaire"
-            maxLength={100}
+          <label htmlFor="beneficiaire">Bénéficiaire</label>
+          <select
+            id="beneficiaire"
+            className={champ.input}
             value={beneficiaire}
             onChange={(e) => setBeneficiaire(e.target.value)}
-          />
+          >
+            <option value="">Choisissez un ami</option>
+            {amis.map((ami) => (
+              <option key={ami.id} value={ami.id}>
+                {ami.nom}
+              </option>
+            ))}
+          </select>
+          {amis.length === 0 && (
+            <p>
+              Vous ne pouvez envoyer de l&apos;argent qu&apos;à un ami checké.{" "}
+              <Link href="/amis/check">Faire un Check avec un ami</Link>
+            </p>
+          )}
           <Field
             label="Montant en dollars"
             inputMode="decimal"
@@ -273,7 +306,7 @@ export default function PageVirements() {
           <ul>
             {historique.map((v) => (
               <li key={v.id}>
-                {v.beneficiaire}, {formaterMontant(v.montantCents)}{" "}
+                {nomAmi(v.beneficiaireId)}, {formaterMontant(v.montantCents)}{" "}
                 {libelleStatut[v.statut as "execute" | "annule"]}
               </li>
             ))}
