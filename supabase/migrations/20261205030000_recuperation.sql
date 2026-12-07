@@ -1,10 +1,21 @@
--- T15, récupération du compte avec un code de récupération
--- Un client qui a perdu toutes ses passkeys (téléphone volé, ordinateur changé) récupère
--- son compte avec son courriel et un code de récupération noté sur papier.
--- Il crée alors une nouvelle passkey sur son nouvel appareil.
--- Le code est généré depuis la page Sécurité, après une confirmation par passkey,
--- et affiché une seule fois. Seule son empreinte SHA-256 est enregistrée.
--- Pas de lien par courriel, sinon un pirate qui contrôle la boîte courriel prendrait le compte.
+-- Récupération du compte avec un code de récupération (T15)
+--
+-- Pourquoi un code et pas un lien par courriel ?
+-- Un client qui a perdu toutes ses passkeys récupère son compte avec son courriel et un code
+-- noté sur papier, puis crée une nouvelle passkey. Avec un lien par courriel, un pirate
+-- qui contrôle la boîte courriel prendrait le compte.
+--
+-- Contenu
+--   1. Nouveau type de défi « recuperation »
+--   2. codes_recuperation et empreinte_code()   un code par client, seule son empreinte est gardée
+--   3. creer_code_recuperation()                après une confirmation par passkey, page Sécurité
+--   4. verifier_code_recuperation()             pour la fonction Edge seulement
+--   5. utiliser_code_recuperation()             pour la fonction Edge seulement, usage unique
+--
+-- Sécurité
+-- Le code est affiché une seule fois et n'est jamais stocké, seulement son empreinte SHA-256.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Nouveau type de défi, pour la nouvelle passkey créée pendant la récupération
 alter table public.defis drop constraint defis_type_check;

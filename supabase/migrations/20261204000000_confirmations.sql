@@ -1,9 +1,20 @@
--- T15, confirmation des opérations sensibles par passkey
--- Avant une opération sensible (annuler un délai, ouvrir le coffre), le client connecté
--- signe un défi avec sa passkey. La fonction Edge « passkeys » vérifie la signature,
--- puis enregistre ici une confirmation valable deux minutes, pour cette opération seulement.
--- La fonction SQL qui réalise l'opération appelle utiliser_confirmation() avant d'agir.
--- Sans passkey, il est donc impossible de réaliser l'opération, même en contournant le site.
+-- Confirmation des opérations sensibles par passkey (T15)
+--
+-- Pourquoi des confirmations ?
+-- Une session volée ne doit pas suffire pour une opération sensible (ouvrir le coffre,
+-- annuler un délai, signer une demande d'argent). Le client signe d'abord un défi avec sa passkey,
+-- la fonction Edge vérifie la signature et enregistre ici une confirmation valable deux minutes,
+-- pour cette opération seulement.
+--
+-- Contenu
+--   1. Nouveau type de défi « confirmation »
+--   2. confirmations              confirmations obtenues et pas encore utilisées
+--   3. utiliser_confirmation()    à appeler par chaque fonction SQL d'opération sensible
+--
+-- Sécurité
+-- Sans utiliser_confirmation(), l'opération est impossible, même en contournant le site.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 -- 1. Nouveau type de défi
 alter table public.defis drop constraint defis_type_check;

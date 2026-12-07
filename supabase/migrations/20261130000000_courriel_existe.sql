@@ -1,6 +1,14 @@
--- T06, vérification d'un courriel à l'inscription
--- Permet à la fonction Edge de savoir si un courriel a déjà un compte,
--- avant que l'appareil crée une passkey qui ne servirait à rien.
+-- Vérification d'un courriel à l'inscription (T06)
+--
+-- Pourquoi cette fonction ?
+-- La fonction Edge refuse un courriel déjà utilisé avant que l'appareil crée une passkey
+-- qui ne servirait à rien. La table auth.users n'est pas lisible directement, d'où cette fonction.
+--
+-- Sécurité
+-- Réservée à la fonction Edge (clé secrète). Le navigateur ne peut pas l'appeler, sinon
+-- n'importe qui pourrait savoir quels courriels ont un compte.
+--
+-- Déjà appliquée sur Supabase. Pour changer le SQL, créer une nouvelle migration.
 
 create function public.courriel_existe(courriel text)
 returns boolean
