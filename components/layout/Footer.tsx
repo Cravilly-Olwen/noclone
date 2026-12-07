@@ -4,7 +4,12 @@ export function Footer() {
   return (
     <footer className={styles.footer}>
       <p>
-        <a href="https://github.com/Cravilly-Olwen/noclone">
+        <strong>Noclone est une banque fictive.</strong> Projet étudiant du
+        cours 8WEB101 à l&apos;UQAC : n&apos;y entrez jamais de vraies
+        informations bancaires.
+      </p>
+      <p>
+        <a href="https://github.com/Jerem-ctrl/noclone">
           Code source sur GitHub
         </a>
       </p>
