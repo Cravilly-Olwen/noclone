@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import button from "@/components/ui/Button.module.css";
+import { creerClient } from "@/lib/supabase/client";
 import styles from "./Header.module.css";
 
 const liens = [
+  { href: "/accueil", texte: "Accueil" },
   { href: "/virements", texte: "Virements" },
   { href: "/amis", texte: "Amis" },
   { href: "/parametres/securite", texte: "Sécurité" },
@@ -14,6 +17,13 @@ const liens = [
 // « use client », car il lit l'adresse pour marquer la page courante.
 export function BanqueHeader() {
   const chemin = usePathname();
+  const router = useRouter();
+
+  async function deconnecter() {
+    await creerClient().auth.signOut();
+    router.replace("/connexion");
+  }
+
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.brand}>
@@ -31,6 +41,13 @@ export function BanqueHeader() {
             {lien.texte}
           </Link>
         ))}
+        <button
+          type="button"
+          className={`${button.button} ${button.secondary} ${styles.compact}`}
+          onClick={deconnecter}
+        >
+          Se déconnecter
+        </button>
       </nav>
     </header>
   );

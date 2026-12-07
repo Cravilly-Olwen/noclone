@@ -4,6 +4,7 @@
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { connecterAvecPasskey, messageErreur } from "@/lib/webauthn";
 import { creerClient } from "@/lib/supabase/client";
@@ -28,12 +29,14 @@ async function lirePrenom(): Promise<string | null> {
 export default function PageConnexion() {
   const [statut, setStatut] = useState("");
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
-  const [prenom, setPrenom] = useState<string | null>(null);
+  const router = useRouter();
 
-  // Au chargement, affiche la session si le client est déjà connecté.
+  // Un client déjà connecté n'a rien à faire ici : il va directement à son tableau de bord.
   useEffect(() => {
-    lirePrenom().then(setPrenom);
-  }, []);
+    lirePrenom().then((prenom) => {
+      if (prenom !== null) router.replace("/accueil");
+    });
+  }, [router]);
 
   async function connecter(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
@@ -43,7 +46,7 @@ export default function PageConnexion() {
     try {
       await connecterAvecPasskey();
       setStatut("Identité confirmée.");
-      setPrenom(await lirePrenom());
+      router.replace("/accueil");
     } catch (erreur) {
       setStatut(messageErreur(erreur));
     } finally {
@@ -51,24 +54,9 @@ export default function PageConnexion() {
     }
   }
 
-  async function deconnecter() {
-    await creerClient().auth.signOut();
-    setPrenom(null);
-    setStatut("Vous êtes déconnecté.");
-  }
-
   return (
     <main>
       <h1>Se connecter</h1>
-
-      {prenom !== null && (
-        <p>
-          Connecté en tant que <strong>{prenom}</strong>.{" "}
-          <button type="button" onClick={deconnecter}>
-            Se déconnecter
-          </button>
-        </p>
-      )}
 
       <form onSubmit={connecter}>
         <button type="submit" disabled={envoiEnCours}>

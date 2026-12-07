@@ -37,7 +37,8 @@
 }
 
 /* bouton plus compact que dans la page, pour garder le header fin */
-.nav .cta {
+.nav .cta,
+.nav .compact {
   min-height: 36px;
   padding-inline: 16px;
   font-size: 1rem;
