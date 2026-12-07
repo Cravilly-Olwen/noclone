@@ -1,0 +1,71 @@
+/* Le header suit la page au défilement. Il prend toute la largeur pour son fond,
+   son contenu reste dans la largeur du site. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10; /* au-dessus du contenu qui défile dessous */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: var(--header-height);
+  padding-inline: max(var(--page-margin), (100% - var(--max-width)) / 2);
+  background: var(--night);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.brand:hover {
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  font-size: 1rem;
+}
+
+/* bouton plus compact que dans la page, pour garder le header fin */
+.nav .cta {
+  min-height: 36px;
+  padding-inline: 16px;
+  font-size: 1rem;
+}
+.link {
+  color: var(--muted);
+  transition: color 150ms ease;
+}
+.link:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.link:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+}
+.link:active {
+  color: var(--text);
+}
+
+/* En mobile, le hero affiche le même bouton juste en dessous : on le retire du header */
+@media (max-width: 40rem) {
+  .nav {
+    gap: 16px;
+    font-size: 0.875rem;
+  }
+  .cta {
+    display: none;
+  }
+}

@@ -10,11 +10,23 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.25;
+  text-decoration: none; /* un lien habillé en bouton ne doit pas être souligné */
   cursor: pointer;
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
     transform 150ms ease;
+}
+
+/* contour visible pour la navigation au clavier uniquement */
+.button:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+/* globals.css souligne les liens au survol : pas les boutons */
+.button:hover {
+  text-decoration: none;
 }
 
 .button:active:not(:disabled) {
@@ -27,11 +39,11 @@
 }
 
 .primary {
-  color: #fff;
-  background: #2a4fd6;
+  color: var(--text);
+  background: var(--action);
 }
 .primary:hover:not(:disabled) {
-  background: #3a63f0;
+  background: var(--action-hover);
 }
 
 .secondary {
@@ -48,7 +60,7 @@
   background: var(--cherry);
 }
 .danger:hover:not(:disabled) {
-  background: #ff8499;
+  background: var(--cherry-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
