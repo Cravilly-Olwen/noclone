@@ -1,0 +1,314 @@
+/* Hero : la photo en fond, le texte posé en bas à gauche sur sa partie sombre.
+   isolation crée un contexte d'empilement : le z-index négatif de la photo reste dans le hero. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: calc(100dvh - var(--header-height));
+  overflow: clip;
+}
+
+.heroFond {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(68%, 1100px);
+  /* la photo n'a pas tout à fait le même noir que la page : on fond ses bords gauche et bas */
+  mask-image:
+    linear-gradient(to right, transparent, var(--night) 35%),
+    linear-gradient(to top, transparent, var(--night) 25%);
+  mask-composite: intersect;
+}
+
+.heroImage {
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+/* le hero est pleine largeur, son texte reprend la largeur du site */
+.heroTexte {
+  display: grid;
+  gap: 24px;
+  width: min(100% - 2 * var(--page-margin), var(--max-width));
+  margin-inline: auto;
+  padding-block: 64px 96px;
+}
+
+.heroTexte > * {
+  max-width: 40rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.lead {
+  max-width: 36ch;
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+
+.intro {
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Chaque section prend toute la largeur pour que son fond aille d'un bord à l'autre */
+.section,
+.chapitre {
+  display: grid;
+  gap: 24px;
+  padding-block: 96px;
+  background: var(--night);
+}
+
+/* une pointe de la couleur de sa carte : on reconnaît la protection sans que la page devienne bariolée */
+.chapitre {
+  background: color-mix(in oklab, var(--accent) 5%, var(--night));
+}
+
+.passkey {
+  background: var(--band);
+}
+
+.section h2,
+.chapitre h2 {
+  letter-spacing: -0.035em;
+}
+
+/* Une couleur de carte par protection, comme dans le PDF.
+   --accent colore les numéros et les détails de l'aperçu, et teinte le fond du chapitre.
+   --card (le dégradé de la carte) ne sert plus depuis le retrait des mini cartes. */
+.cobalt {
+  --accent: var(--cobalt);
+  --card: var(--card-cobalt);
+}
+.emerald {
+  --accent: var(--emerald);
+  --card: var(--card-emerald);
+}
+.cherry {
+  --accent: var(--cherry);
+  --card: var(--card-cherry);
+}
+.lavender {
+  --accent: var(--lavender);
+  --card: var(--card-lavender);
+}
+
+/* Sommaire : un compteur CSS numérote les lignes 01, 02… sans les écrire dans le HTML */
+.sommaire {
+  list-style: none;
+  counter-reset: sommaire;
+  border-top: 1px solid var(--border);
+}
+
+.sommaire li {
+  counter-increment: sommaire;
+  border-bottom: 1px solid var(--border);
+}
+
+/* toute la ligne est cliquable, en trois colonnes : numéro, protection, arnaque */
+.sommaire a {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 5fr) minmax(0, 7fr);
+  align-items: baseline;
+  column-gap: 64px;
+  padding: 24px 8px;
+  color: var(--text);
+  transition: background-color 150ms ease;
+}
+
+.sommaire a::before {
+  content: counter(sommaire, decimal-leading-zero);
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.sommaire a:hover {
+  text-decoration: none;
+  background: var(--surface);
+}
+
+.sommaire a:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.sommaire a:active {
+  background: var(--border);
+}
+
+.nom {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.arnaque {
+  color: var(--muted);
+}
+
+/* Le compteur des chapitres part du hero : les sections qui le suivent sont numérotées 01 à 04 */
+.hero {
+  counter-reset: chapitre;
+}
+
+.chapitre {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  column-gap: 64px;
+  row-gap: 48px;
+  counter-increment: chapitre;
+}
+
+.chapitre h2::before {
+  content: counter(chapitre, decimal-leading-zero) "\00a0\00a0";
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.chapitreTexte {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+/* Les trois étapes d'un chapitre, côte à côte sous le récit et l'aperçu */
+.etapes {
+  grid-column: 1 / -1;
+  list-style: none;
+  counter-reset: etape;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 64px;
+}
+
+.etapes li {
+  counter-increment: etape;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.etapes li::before {
+  content: counter(etape, decimal-leading-zero);
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.etapes h3 {
+  font-size: 1.125rem;
+}
+
+.etapes p {
+  color: var(--muted);
+}
+
+/* Aperçu de l'application : le seul endroit riche en couleur de chaque chapitre */
+.apercu {
+  display: grid;
+  gap: 12px;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.apercuLigne {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* tabular-nums : tous les chiffres ont la même largeur, les montants restent alignés */
+.montant {
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.apercuLigne .montant {
+  font-size: 2rem;
+}
+
+.rebours {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.message {
+  color: var(--muted);
+}
+
+/* le faux bouton de l'aperçu garde sa largeur au lieu de s'étirer sur toute la ligne */
+.apercu > span:last-child {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.final {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-block: 96px;
+  text-align: center;
+  background: var(--surface);
+}
+
+/* Mobile et tablette : tout passe sur une colonne */
+@media (max-width: 60rem) {
+  .hero {
+    min-height: calc(100dvh - var(--header-height));
+  }
+  /* la photo garde le haut de l'écran et s'efface avant le texte, pour qu'il reste lisible */
+  .heroFond {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 62%;
+    mask-image: linear-gradient(to top, transparent, var(--night) 45%);
+  }
+  .heroTexte {
+    padding-block: 48px;
+  }
+  .section,
+  .chapitre,
+  .final {
+    padding-block: 64px;
+  }
+  .chapitre {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+  .etapes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .sommaire a {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .arnaque {
+    grid-column: 2;
+  }
+  .apercu {
+    padding: 24px;
+  }
+}

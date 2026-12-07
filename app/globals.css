@@ -33,6 +33,7 @@
   color-scheme: dark;
 
   --night: #0f1014;
+  --band: #13141a; /* fond d'une section, entre la nuit et la surface */
   --surface: #181a20;
   --border: #2a2d35;
   --text: #eef0f4;
@@ -46,6 +47,11 @@
   --amber: #ffc163;
   --cherry: #ff6d84;
   --lagoon: #6fe0e6;
+
+  /* boutons principaux : le cobalt plein du PDF, texte clair dessus (contraste 6,3:1) */
+  --action: #2a4fd6;
+  --action-hover: #3a63f0;
+  --cherry-hover: #ff8499;
 
   --card-cobalt: linear-gradient(140deg, #3a63f0, #1630a8 55%, #2a4fd6);
   --card-orange: linear-gradient(140deg, #ff7a33, #c94412 55%, #ef6420);
@@ -61,6 +67,7 @@
   --measure: 74ch;
   --max-width: 1200px;
   --page-margin: clamp(16px, 4vw, 40px);
+  --header-height: 65px; /* sert au hero (plein écran sous le header) et aux ancres */
   --accent: var(--cobalt);
 }
 
@@ -73,16 +80,20 @@
 }
 
 html {
+  /* clip plutôt que hidden : hidden casserait le header collant (position: sticky) */
+  overflow-x: clip;
   font-size: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* les ancres ne passent pas sous le header collant */
+  scroll-padding-top: var(--header-height);
 }
 
 body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   color: var(--text);
   background: var(--night);
   font-family: var(--font-body);
@@ -124,6 +135,10 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+a:active {
+  color: var(--text);
 }
 
 img,
