@@ -191,10 +191,10 @@ async function inscriptionVerifier(corps, site, domaine) {
     });
   } catch (erreur) {
     console.warn('Inscription refusée', erreur);
-    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+    throw new ErreurUtilisateur("La passkey n'a pas pu être vérifiée. Recommencez.");
   }
   if (!verification.verified) {
-    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+    throw new ErreurUtilisateur("La passkey n'a pas pu être vérifiée. Recommencez.");
   }
   const passkey = verification.registrationInfo.credential;
 
@@ -269,7 +269,7 @@ async function connexionVerifier(corps, site, domaine) {
     .maybeSingle();
   if (error) throw error;
   if (!passkey) {
-    throw new ErreurUtilisateur('Cette passkey n’est liée à aucun compte Noclone. Ouvrez un compte ou choisissez une autre passkey.');
+    throw new ErreurUtilisateur("Cette passkey n'est liée à aucun compte Noclone. Ouvrez un compte ou choisissez une autre passkey.");
   }
 
   await verifierSignature(reponse, defi, site, domaine, passkey);
@@ -300,7 +300,7 @@ async function confirmationOptions(corps, site, domaine, requete) {
   // Ils sont enregistrés avec la confirmation, et la fonction SQL vérifie qu'ils n'ont pas changé.
   const details = corps.details ?? {};
   if (typeof details !== 'object' || Array.isArray(details) || JSON.stringify(details).length > 1000) {
-    throw new ErreurUtilisateur('Détails de l’opération invalides.');
+    throw new ErreurUtilisateur("Détails de l'opération invalides.");
   }
 
   const { data: passkeys, error } = await supabase
@@ -309,7 +309,7 @@ async function confirmationOptions(corps, site, domaine, requete) {
     .eq('client_id', clientId);
   if (error) throw error;
   if (passkeys.length === 0) {
-    throw new ErreurUtilisateur('Aucune passkey n’est enregistrée sur ce compte.');
+    throw new ErreurUtilisateur("Aucune passkey n'est enregistrée sur ce compte.");
   }
 
   // Le défi contient une partie aléatoire et l'empreinte SHA-256 de l'opération et de ses détails.
@@ -365,7 +365,7 @@ async function confirmationVerifier(corps, site, domaine, requete) {
     .maybeSingle();
   if (error) throw error;
   if (!passkey) {
-    throw new ErreurUtilisateur('Cette passkey n’appartient pas à votre compte.');
+    throw new ErreurUtilisateur("Cette passkey n'appartient pas à votre compte.");
   }
 
   await verifierSignature(reponse, defi, site, domaine, passkey);
@@ -414,7 +414,7 @@ async function ajoutOptions(corps, site, domaine, requete) {
     : { data: null, error: null };
   if (erreurConfirmation) throw erreurConfirmation;
   if (!confirmation) {
-    throw new ErreurUtilisateur('Confirmez d’abord avec une de vos passkeys.');
+    throw new ErreurUtilisateur("Confirmez d'abord avec une de vos passkeys.");
   }
 
   // Passkeys déjà enregistrées, pour que l'appareil refuse d'en créer une deuxième au même endroit.
@@ -480,10 +480,10 @@ async function ajoutVerifier(corps, site, domaine, requete) {
     });
   } catch (erreur) {
     console.warn('Ajout refusé', erreur);
-    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+    throw new ErreurUtilisateur("La passkey n'a pas pu être vérifiée. Recommencez.");
   }
   if (!verification.verified) {
-    throw new ErreurUtilisateur('La passkey n’a pas pu être vérifiée. Recommencez.');
+    throw new ErreurUtilisateur("La passkey n'a pas pu être vérifiée. Recommencez.");
   }
   const passkey = verification.registrationInfo.credential;
 
@@ -523,7 +523,7 @@ async function clientConnecte(requete) {
 // Vérifie que la réponse de l'appareil a la forme attendue avant de l'utiliser.
 function verifierFormatReponse(reponse) {
   if (typeof reponse?.id !== 'string' || typeof reponse?.response !== 'object') {
-    throw new ErreurUtilisateur('Réponse de l’appareil incomplète.');
+    throw new ErreurUtilisateur("Réponse de l'appareil incomplète.");
   }
   return reponse;
 }

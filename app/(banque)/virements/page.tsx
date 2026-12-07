@@ -1,0 +1,266 @@
+"use client";
+
+// Page des virements avec délai de sécurité.
+// Un virement vers quelqu'un d'autre part seulement après un délai, affiché en compte à rebours.
+// Pendant ce délai, le client peut l'annuler, par exemple une fois l'appel du faux conseiller terminé.
+// " use client ", car la page utilise le navigateur et des états React.
+
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { Timer } from "@/components/ui/Timer";
+import champ from "@/components/ui/Field.module.css";
+import { creerClient } from "@/lib/supabase/client";
+
+type Compte = { id: string; nom: string; disponibleCents: number };
+type Virement = {
+  id: string;
+  beneficiaire: string;
+  montantCents: number;
+  motif: string;
+  statut: "en_attente" | "execute" | "annule";
+  dateExecution: string;
+};
+type Donnees = { comptes: Compte[]; virements: Virement[] };
+
+// Montant en dollars canadiens, par exemple 25,00 $.
+function formaterMontant(cents: number): string {
+  return (cents / 100).toLocaleString("fr-CA", {
+    style: "currency",
+    currency: "CAD",
+  });
+}
+
+// Comptes et virements du client connecté, ou null sans session.
+// Les virements dont le délai est écoulé sont d'abord exécutés.
+async function lireDonnees(): Promise<Donnees | null> {
+  const supabase = creerClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return null;
+
+  const { error: erreurExecution } = await supabase.rpc(
+    "executer_virements_echus",
+  );
+  if (erreurExecution) throw new Error(erreurExecution.message);
+
+  const [comptes, operations, virements] = await Promise.all([
+    supabase
+      .from("comptes")
+      .select("id, nom")
+      .order("date_creation")
+      .throwOnError(),
+    supabase
+      .from("operations")
+      .select("compte_id, montant_cents")
+      .throwOnError(),
+    supabase
+      .from("virements")
+      .select(
+        "id, compte_id, beneficiaire, montant_cents, motif, statut, date_execution",
+      )
+      .order("date_creation", { ascending: false })
+      .throwOnError(),
+  ]);
+
+  // Disponible = solde moins les virements en attente, comme dans creer_virement().
+  const disponible = (compteId: string) =>
+    operations.data
+      .filter((o) => o.compte_id === compteId)
+      .reduce((total, o) => total + o.montant_cents, 0) -
+    virements.data
+      .filter((v) => v.compte_id === compteId && v.statut === "en_attente")
+      .reduce((total, v) => total + v.montant_cents, 0);
+
+  return {
+    comptes: comptes.data.map((c) => ({
+      id: c.id,
+      nom: c.nom,
+      disponibleCents: disponible(c.id),
+    })),
+    virements: virements.data.map((v) => ({
+      id: v.id,
+      beneficiaire: v.beneficiaire,
+      montantCents: v.montant_cents,
+      motif: v.motif,
+      statut: v.statut,
+      dateExecution: v.date_execution,
+    })),
+  };
+}
+
+const libelleStatut = {
+  execute: <Badge tone="success">Envoyé</Badge>,
+  annule: <Badge>Annulé</Badge>,
+};
+
+export default function PageVirements() {
+  // undefined pendant le chargement, null sans session.
+  const [donnees, setDonnees] = useState<Donnees | null>();
+  const [erreur, setErreur] = useState("");
+
+  // Formulaire de virement.
+  const [compte, setCompte] = useState("");
+  const [beneficiaire, setBeneficiaire] = useState("");
+  const [montant, setMontant] = useState("");
+  const [motif, setMotif] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+
+  function recharger() {
+    lireDonnees()
+      .then(setDonnees)
+      .catch((e: Error) => setErreur(e.message));
+  }
+
+  useEffect(recharger, []);
+
+  const montantCents = Math.round(Number(montant.replace(",", ".")) * 100) || 0;
+  const formulaireValide =
+    compte !== "" && beneficiaire.trim() !== "" && montantCents >= 1;
+
+  async function creerVirement(e: FormEvent) {
+    e.preventDefault();
+    setEnvoi(true);
+    setErreur("");
+    const { error } = await creerClient().rpc("creer_virement", {
+      compte,
+      beneficiaire_virement: beneficiaire.trim(),
+      montant: montantCents,
+      motif_virement: motif.trim(),
+    });
+    setEnvoi(false);
+    if (error) return setErreur(error.message);
+    setBeneficiaire("");
+    setMontant("");
+    setMotif("");
+    recharger();
+  }
+
+  async function annulerVirement(id: string) {
+    const { error } = await creerClient().rpc("annuler_virement", {
+      id_virement: id,
+    });
+    if (error) setErreur(error.message);
+    recharger();
+  }
+
+  if (donnees === undefined && !erreur) return null;
+
+  if (donnees === null) {
+    return (
+      <main>
+        <h1>Virements</h1>
+        <p>
+          Connectez-vous pour faire un virement.{" "}
+          <Link href="/connexion">Se connecter</Link>
+        </p>
+      </main>
+    );
+  }
+
+  const comptes = donnees?.comptes ?? [];
+  const virements = donnees?.virements ?? [];
+  const enAttente = virements.filter((v) => v.statut === "en_attente");
+  const historique = virements.filter((v) => v.statut !== "en_attente");
+
+  return (
+    <main>
+      <h1>Virements</h1>
+      <p>
+        Chaque virement part après un délai de 24 h. D&apos;ici là, vous pouvez
+        l&apos;annuler : si quelqu&apos;un vous presse au téléphone, raccrochez
+        d&apos;abord.
+      </p>
+
+      {erreur && <p role="alert">{erreur}</p>}
+
+      {enAttente.length > 0 && (
+        <section>
+          <h2>En attente</h2>
+          <ul>
+            {enAttente.map((v) => (
+              <li key={v.id}>
+                <strong>{v.beneficiaire}</strong>,{" "}
+                {formaterMontant(v.montantCents)}
+                {v.motif && ` pour " ${v.motif} "`}
+                <Badge tone="warning">En attente</Badge>
+                <p>
+                  Part dans{" "}
+                  <Timer
+                    end={new Date(v.dateExecution).getTime()}
+                    onEnd={recharger}
+                  />
+                </p>
+                <Button variant="danger" onClick={() => annulerVirement(v.id)}>
+                  Annuler le virement
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <h2>Nouveau virement</h2>
+        <form onSubmit={creerVirement}>
+          <label htmlFor="compte">Depuis le compte</label>
+          <select
+            id="compte"
+            className={champ.input}
+            value={compte}
+            onChange={(e) => setCompte(e.target.value)}
+          >
+            <option value="">Choisissez un compte</option>
+            {comptes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nom}, {formaterMontant(c.disponibleCents)} disponibles
+              </option>
+            ))}
+          </select>
+
+          <Field
+            label="Bénéficiaire"
+            maxLength={100}
+            value={beneficiaire}
+            onChange={(e) => setBeneficiaire(e.target.value)}
+          />
+          <Field
+            label="Montant en dollars"
+            inputMode="decimal"
+            placeholder="25,00"
+            value={montant}
+            onChange={(e) => setMontant(e.target.value)}
+          />
+          <Field
+            label="Motif"
+            hint="Facultatif"
+            maxLength={140}
+            value={motif}
+            onChange={(e) => setMotif(e.target.value)}
+          />
+
+          <Button type="submit" disabled={!formulaireValide || envoi}>
+            Envoyer dans 24 h
+          </Button>
+        </form>
+      </section>
+
+      {historique.length > 0 && (
+        <section>
+          <h2>Historique</h2>
+          <ul>
+            {historique.map((v) => (
+              <li key={v.id}>
+                {v.beneficiaire}, {formaterMontant(v.montantCents)}{" "}
+                {libelleStatut[v.statut as "execute" | "annule"]}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}

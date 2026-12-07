@@ -143,9 +143,9 @@ export default function PageCheck() {
           <h2>Mon code Check</h2>
           <p>
             Faites le Check une seule fois, en personne. Votre ami scanne votre
-            code avec l’appareil photo de son téléphone. Ensuite, vos demandes
-            d’argent seront signées par vos passkeys, et un compte piraté ne
-            pourra plus rien vous réclamer.
+            code avec l&apos;appareil photo de son téléphone. Ensuite, vos
+            demandes d&apos;argent seront signées par vos passkeys, et un compte
+            piraté ne pourra plus rien vous réclamer.
           </p>
 
           {qr ? (

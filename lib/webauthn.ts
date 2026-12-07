@@ -125,5 +125,5 @@ async function ouvrirSession(tokenHash: string) {
     token_hash: tokenHash,
     type: "magiclink",
   });
-  if (error) throw new Error("La session n’a pas pu s’ouvrir. Réessayez.");
+  if (error) throw new Error("La session n'a pas pu s'ouvrir. Réessayez.");
 }

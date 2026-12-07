@@ -88,27 +88,27 @@ export default function PageEstCeVraimentNous() {
     <main>
       <h1>Est-ce vraiment nous ?</h1>
       <p>
-        Quelqu’un vous appelle de la part de Noclone ? Avant de répondre à ses
-        questions, vérifiez ici. Le numéro affiché sur votre téléphone peut être
-        falsifié, cette page non.
+        Quelqu&apos;un vous appelle de la part de Noclone ? Avant de répondre à
+        ses questions, vérifiez ici. Le numéro affiché sur votre téléphone peut
+        être falsifié, cette page non.
       </p>
 
       <Button onClick={verifier} disabled={enCours}>
-        Vérifier l’appel en cours
+        Vérifier l&apos;appel en cours
       </Button>
 
       {erreur && <p role="alert">{erreur}</p>}
 
       {resultat && (
         <section role="status">
-          <h2>Oui, c’est bien Noclone</h2>
+          <h2>Oui, c&apos;est bien Noclone</h2>
           <p>
-            <strong>{resultat.conseiller}</strong>, de l’équipe Noclone, vous
-            appelle en ce moment.
+            <strong>{resultat.conseiller}</strong>, de l&apos;équipe Noclone,
+            vous appelle en ce moment.
           </p>
           <p>
             Demandez-lui de vous lire son code. Il doit être{" "}
-            <strong>{resultat.code}</strong>. S’il ne le connaît pas,
+            <strong>{resultat.code}</strong>. S&apos;il ne le connaît pas,
             raccrochez.
           </p>
           <p>
@@ -117,7 +117,7 @@ export default function PageEstCeVraimentNous() {
             ».
           </p>
           <Button variant="secondary" onClick={terminerAppel}>
-            J’ai raccroché
+            J&apos;ai raccroché
           </Button>
         </section>
       )}
@@ -131,7 +131,7 @@ export default function PageEstCeVraimentNous() {
           </p>
           <ul>
             <li>Ne donnez aucun code et ne déplacez pas votre argent.</li>
-            <li>N’installez aucune application à sa demande.</li>
+            <li>N&apos;installez aucune application à sa demande.</li>
             <li>
               En cas de doute, rappelez Noclone vous-même au numéro inscrit au
               dos de votre carte.
@@ -144,8 +144,8 @@ export default function PageEstCeVraimentNous() {
         <h2>Démonstration</h2>
         <p>
           Noclone est une banque fictive, sans vrais conseillers. Ce bouton
-          simule l’appel d’un conseiller pendant 5 minutes, pour montrer le cas
-          d’un vrai appel.
+          simule l&apos;appel d&apos;un conseiller pendant 5 minutes, pour
+          montrer le cas d&apos;un vrai appel.
         </p>
         <Button variant="secondary" onClick={simulerAppel}>
           Simuler un appel de Noclone

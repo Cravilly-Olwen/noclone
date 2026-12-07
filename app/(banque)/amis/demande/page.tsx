@@ -100,7 +100,7 @@ export default function PageDemande() {
   if (demande === null) {
     return (
       <main>
-        <h1>Demande d’argent</h1>
+        <h1>Demande d&apos;argent</h1>
         <p>
           Connectez-vous pour vérifier cette demande, puis rouvrez le lien.{" "}
           <Link href="/connexion">Se connecter</Link>
@@ -112,17 +112,19 @@ export default function PageDemande() {
   if (demande === "introuvable") {
     return (
       <main>
-        <h1>Demande d’argent</h1>
+        <h1>Demande d&apos;argent</h1>
         <div role="alert">
           <h2>Attention, demande non vérifiée</h2>
           <p>
-            Cette demande n’existe pas, ou elle ne vous est pas destinée. Elle
-            n’a pas été signée par la passkey d’un de vos amis checkés.
+            Cette demande n&apos;existe pas, ou elle ne vous est pas destinée.
+            Elle n&apos;a pas été signée par la passkey d&apos;un de vos amis
+            checkés.
           </p>
           <p>
-            Si vous l’avez reçue sur Instagram, Snapchat ou par message,{" "}
-            <strong>n’envoyez pas d’argent</strong>. Le compte de votre ami est
-            peut-être piraté. Contactez-le autrement, par exemple en l’appelant.
+            Si vous l&apos;avez reçue sur Instagram, Snapchat ou par message,{" "}
+            <strong>n&apos;envoyez pas d&apos;argent</strong>. Le compte de
+            votre ami est peut-être piraté. Contactez-le autrement, par exemple
+            en l&apos;appelant.
           </p>
         </div>
         <p>
@@ -134,7 +136,7 @@ export default function PageDemande() {
 
   return (
     <main>
-      <h1>Demande d’argent</h1>
+      <h1>Demande d&apos;argent</h1>
 
       {demande.envoyeeParMoi ? (
         <p>

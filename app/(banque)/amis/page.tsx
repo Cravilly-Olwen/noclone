@@ -154,12 +154,12 @@ export default function PageAmis() {
       <h1>Mes amis</h1>
       <p>
         Seuls vos amis checkés en personne peuvent vous envoyer des demandes
-        d’argent signées.
+        d&apos;argent signées.
       </p>
 
       {erreur && <p role="alert">{erreur}</p>}
 
-      {amis.length === 0 && <p>Vous n’avez encore aucun ami checké.</p>}
+      {amis.length === 0 && <p>Vous n&apos;avez encore aucun ami checké.</p>}
 
       {amis.length > 0 && (
         <ul>
@@ -185,10 +185,11 @@ export default function PageAmis() {
 
       {amis.length > 0 && (
         <section>
-          <h2>Demander de l’argent</h2>
+          <h2>Demander de l&apos;argent</h2>
           <p>
-            Votre passkey signe la demande. Votre ami saura qu’elle vient bien
-            de vous, même si on lui envoie le lien sur Instagram ou Snapchat.
+            Votre passkey signe la demande. Votre ami saura qu&apos;elle vient
+            bien de vous, même si on lui envoie le lien sur Instagram ou
+            Snapchat.
           </p>
 
           <label htmlFor="destinataire">Ami</label>

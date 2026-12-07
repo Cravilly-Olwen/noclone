@@ -95,7 +95,7 @@ export default function PageSecurite() {
     });
     if (error) throw new Error(error.message);
     setMessage(
-      "Passkey supprimée. Retirez-la aussi des réglages de l’appareil concerné.",
+      "Passkey supprimée. Retirez-la aussi des réglages de l'appareil concerné.",
     );
     recharger();
   }
@@ -122,7 +122,7 @@ export default function PageSecurite() {
       <p>
         Vos passkeys remplacent le mot de passe. Chacune reste dans son appareil
         et ne peut pas être copiée. Ajoutez-en une sur un deuxième appareil pour
-        ne jamais perdre l’accès à votre compte.
+        ne jamais perdre l&apos;accès à votre compte.
       </p>
 
       {/* Résultat des actions, annoncé par les lecteurs d'écran */}
@@ -155,15 +155,15 @@ export default function PageSecurite() {
       </ul>
       {liste.length <= 1 && (
         <p>
-          Vous n’avez qu’une passkey. Ajoutez-en une autre avant de pouvoir la
-          supprimer.
+          Vous n&apos;avez qu&apos;une passkey. Ajoutez-en une autre avant de
+          pouvoir la supprimer.
         </p>
       )}
 
       <h2>Ajouter une passkey</h2>
       <p>
-        Confirmez d’abord avec une de vos passkeys, puis choisissez le nouvel
-        appareil, par exemple votre téléphone ou une clé de sécurité.
+        Confirmez d&apos;abord avec une de vos passkeys, puis choisissez le
+        nouvel appareil, par exemple votre téléphone ou une clé de sécurité.
       </p>
       <ConfirmationPasskey
         operation="ajouter-passkey"
