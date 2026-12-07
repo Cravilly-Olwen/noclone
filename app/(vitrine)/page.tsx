@@ -323,29 +323,6 @@ export default function Accueil() {
         </ol>
       </section>
 
-      <section
-        className={`${styles.section} ${styles.billet}`}
-        aria-labelledby="titre-billet"
-      >
-        <h2 id="titre-billet">Le billet quantique</h2>
-        <div className={styles.chapitreTexte}>
-          <p className={styles.intro}>
-            Notre nom vient du théorème de non-clonage : en physique quantique,
-            on ne peut pas copier parfaitement un état inconnu. Le démonstrateur
-            fabrique un billet à partir de vrais nombres quantiques et montre
-            comment un faussaire se fait repérer.
-          </p>
-          <div className={styles.actions}>
-            <Link
-              href="/billet-quantique"
-              className={`${button.button} ${button.secondary}`}
-            >
-              Essayer le démonstrateur
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <section className={styles.final} aria-labelledby="titre-final">
         <h2 id="titre-final">Votre compte, impossible à copier</h2>
         <p className={styles.intro}>

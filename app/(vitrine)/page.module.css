@@ -248,11 +248,6 @@
   margin-top: 8px;
 }
 
-.billet {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  column-gap: 64px;
-}
-
 .final {
   display: grid;
   justify-items: center;
@@ -280,8 +275,7 @@
   .final {
     padding-block: 64px;
   }
-  .chapitre,
-  .billet {
+  .chapitre {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 32px;
   }
