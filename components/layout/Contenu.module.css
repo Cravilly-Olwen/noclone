@@ -8,6 +8,10 @@
   padding-block: 48px 96px;
 }
 
+.contenu a {
+  overflow-wrap: anywhere;
+}
+
 .contenu main,
 .contenu section {
   display: grid;

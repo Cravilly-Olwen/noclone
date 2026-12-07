@@ -38,7 +38,7 @@
 
 /* bouton plus compact que dans la page, pour garder le header fin */
 .nav .cta,
-.nav .compact {
+.compact {
   min-height: 36px;
   padding-inline: 16px;
   font-size: 1rem;
@@ -61,6 +61,11 @@
   color: var(--text);
 }
 
+/* Espace client : les liens collés au bouton de déconnexion, à droite */
+.espaceClient .nav {
+  margin-left: auto;
+}
+
 /* En mobile, le hero affiche le même bouton juste en dessous : on le retire du header */
 @media (max-width: 40rem) {
   .nav {
@@ -69,5 +74,19 @@
   }
   .cta {
     display: none;
+  }
+  /* Espace client : la marque et la déconnexion en haut, les liens répartis en dessous,
+     pour que le header collant ne prenne que deux lignes */
+  .espaceClient {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+    padding-block: 12px;
+  }
+  .espaceClient .nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    margin-left: 0;
   }
 }

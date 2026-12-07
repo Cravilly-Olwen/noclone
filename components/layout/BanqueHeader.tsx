@@ -25,7 +25,7 @@ export function BanqueHeader() {
   }
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${styles.espaceClient}`}>
       <Link href="/" className={styles.brand}>
         Noclone
       </Link>
@@ -41,14 +41,14 @@ export function BanqueHeader() {
             {lien.texte}
           </Link>
         ))}
-        <button
-          type="button"
-          className={`${button.button} ${button.secondary} ${styles.compact}`}
-          onClick={deconnecter}
-        >
-          Se déconnecter
-        </button>
       </nav>
+      <button
+        type="button"
+        className={`${button.button} ${button.secondary} ${styles.compact}`}
+        onClick={deconnecter}
+      >
+        Se déconnecter
+      </button>
     </header>
   );
 }
