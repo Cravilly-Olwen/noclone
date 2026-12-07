@@ -92,6 +92,24 @@ export async function ajouterPasskey(confirmationId: string) {
   await appelerFonction("ajout-verifier", { defiId, reponse });
 }
 
+// Récupération du compte quand le client a perdu toutes ses passkeys (T15).
+// Avec son courriel et son code de récupération, il crée une nouvelle passkey sur cet appareil,
+// puis la session s'ouvre.
+export async function recupererCompte(courriel: string, code: string) {
+  const { defiId, options } = await appelerFonction<{
+    defiId: string;
+    options: PublicKeyCredentialCreationOptionsJSON;
+  }>("recuperation-options", { courriel, code });
+
+  const reponse = await startRegistration({ optionsJSON: options });
+
+  const { tokenHash } = await appelerFonction<{ tokenHash: string }>(
+    "recuperation-verifier",
+    { defiId, reponse },
+  );
+  await ouvrirSession(tokenHash);
+}
+
 // Traduit une erreur en message compréhensible pour l'utilisateur.
 export function messageErreur(erreur: unknown): string {
   if (!(erreur instanceof Error)) return "Une erreur inattendue est survenue.";

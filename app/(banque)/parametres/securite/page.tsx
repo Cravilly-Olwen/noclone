@@ -1,6 +1,6 @@
 "use client";
 
-// Page Sécurité : gestion des passkeys (T31).
+// Page Sécurité : gestion des passkeys (T31) et code de récupération (T15).
 // Le client voit ses passkeys, en ajoute une sur un autre appareil et supprime celle
 // d'un appareil perdu. Ajouter ou supprimer demande d'abord une confirmation avec
 // une passkey existante, pour qu'un pirate qui aurait volé la session ne puisse rien changer.
@@ -39,6 +39,16 @@ function formaterDate(date: string): string {
   });
 }
 
+// Date de création du code de récupération du client connecté, ou null s'il n'en a pas.
+// Le code lui-même n'est jamais stocké, seulement son empreinte.
+async function lireDateCode(): Promise<string | null> {
+  const { data } = await creerClient()
+    .from("codes_recuperation")
+    .select("date_creation")
+    .maybeSingle();
+  return data?.date_creation ?? null;
+}
+
 // Passkeys du client connecté, ou null sans session. Le RLS ne renvoie que les siennes.
 async function lirePasskeys(): Promise<Passkey[] | null> {
   const supabase = creerClient();
@@ -65,18 +75,34 @@ export default function PageSecurite() {
   // undefined pendant le chargement, null sans session.
   const [passkeys, setPasskeys] = useState<Passkey[] | null>();
   const [message, setMessage] = useState("");
+  // Code de récupération, affiché une seule fois juste après sa création.
+  const [dateCode, setDateCode] = useState<string | null>(null);
+  const [nouveauCode, setNouveauCode] = useState("");
 
   function recharger() {
     lirePasskeys()
       .then(setPasskeys)
       .catch((e: Error) => setMessage(e.message));
+    lireDateCode().then(setDateCode);
   }
 
   useEffect(() => {
     lirePasskeys()
       .then(setPasskeys)
       .catch((e: Error) => setMessage(e.message));
+    lireDateCode().then(setDateCode);
   }, []);
+
+  // Génère un nouveau code de récupération, après la confirmation par passkey.
+  async function genererCode(confirmationId: string) {
+    const { data: code, error } = await creerClient().rpc(
+      "creer_code_recuperation",
+      { id_confirmation: confirmationId },
+    );
+    if (error) throw new Error(error.message);
+    setNouveauCode(code);
+    recharger();
+  }
 
   // Ajoute une passkey, après la confirmation avec une passkey existante.
   async function ajouter(confirmationId: string) {
@@ -159,6 +185,40 @@ export default function PageSecurite() {
           supprimer.
         </p>
       )}
+
+      <h2>Code de récupération</h2>
+      <p>
+        Si vous perdez tous vos appareils, ce code vous permet de récupérer
+        votre compte et de créer une nouvelle passkey. Notez-le sur papier et
+        gardez-le en lieu sûr. Ne le donnez jamais, même à un conseiller
+        Noclone.
+      </p>
+
+      {nouveauCode ? (
+        <div role="alert">
+          <p>
+            Votre code de récupération <strong>{nouveauCode}</strong>
+          </p>
+          <p>
+            Notez-le maintenant, il ne sera plus jamais affiché. L’ancien code,
+            s’il y en avait un, ne fonctionne plus.
+          </p>
+        </div>
+      ) : (
+        <p>
+          {dateCode
+            ? `Code créé le ${formaterDate(dateCode)}. Générez-en un nouveau si vous l’avez perdu.`
+            : "Vous n’avez pas encore de code de récupération."}
+        </p>
+      )}
+
+      <ConfirmationPasskey
+        operation="code-recuperation"
+        variant="secondary"
+        onConfirmation={genererCode}
+      >
+        {dateCode ? "Générer un nouveau code" : "Générer mon code"}
+      </ConfirmationPasskey>
 
       <h2>Ajouter une passkey</h2>
       <p>
