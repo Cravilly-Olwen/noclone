@@ -8,6 +8,8 @@ Noclone est une banque en ligne **imaginaire**, conçue pour lutter contre la fr
 
 Projet libre du cours **8WEB101 Conception et programmation de sites Web**, Université du Québec à Chicoutimi, automne 2026.
 
+Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
+
 ## Fonctionnalités
 
 **Essentiel, démontré à la séance 14**
@@ -45,13 +47,13 @@ Projet libre du cours **8WEB101 Conception et programmation de sites Web**, Univ
 
 - [WebAuthn (passkeys)](https://www.w3.org/TR/webauthn/) : connexion, confirmation des opérations sensibles et signature des demandes d’argent entre amis, sans mot de passe (technologie explorée dans le cadre du projet)
 - [API QRNG de l’ANU](https://quantumnumbers.anu.edu.au) : nombres aléatoires d’origine quantique pour le démonstrateur de billet quantique
-- HTML, CSS et JavaScript, publiés avec GitHub Pages
+- [Next.js](https://nextjs.org) et [Supabase](https://supabase.com), publiés sur [Vercel](https://vercel.com)
 
 ## Documents
 
 - [Proposition de projet et plan de travail (PDF)](docs/8web101-projet-libre-proposition-noclone.pdf) et sa [source HTML](docs/proposition.html)
-- [Wiki](https://github.com/Jerem-ctrl/noclone/wiki) : journal d’apprentissage et décisions
-- [Tableau des tâches](https://github.com/Jerem-ctrl/noclone/projects) : une issue par tâche (T01 à T24)
+- [Wiki](https://github.com/Cravilly-Olwen/noclone/wiki) : journal d’apprentissage et décisions
+- [Tableau des tâches](https://github.com/Cravilly-Olwen/noclone/projects) : une issue par tâche (T01 à T34)
 
 ## État du projet
 
