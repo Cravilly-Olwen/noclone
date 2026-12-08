@@ -39,7 +39,7 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 | Membre                 | GitHub                                                             | Rôle                                 |
 | ---------------------- | ------------------------------------------------------------------ | ------------------------------------ |
 | Gabriel Lessard        | [@gabless11](https://github.com/gabless11)                         | Coordination et documentation        |
-| Adam Benahmed          | [@Benahmed-AdamBenahmed](https://github.com/Benahmed-AdamBenahmed) | Référent technique                   |
+| Adam Benahmed          | [@Benahmed-Adam](https://github.com/Benahmed-Adam)                 | Référent technique                   |
 | Olwen Cravilly-Mitaine | [@Cravilly-Olwen](https://github.com/Cravilly-Olwen)               | Conception et expérience utilisateur |
 | Jeremy Girard          | [@Jerem-ctrl](https://github.com/Jerem-ctrl)                       | Intégration et qualité               |
 

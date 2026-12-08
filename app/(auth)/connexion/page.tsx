@@ -11,11 +11,12 @@
 //   1. Le client clique sur « Se connecter ». Le navigateur propose ses passkeys Noclone,
 //      sans courriel à saisir.
 //   2. L'appareil signe un défi, la fonction Edge le vérifie et la session s'ouvre.
-//   3. La page affiche le prénom du client, lu dans sa fiche grâce au RLS.
+//   3. La page renvoie vers la page demandée avant la connexion (« suite »), sinon vers l'accueil.
 //
 // « use client », car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { creerClient } from "@/lib/supabase/client";
 import { connecterAvecPasskey, messageErreur } from "@/lib/webauthn";
@@ -36,15 +37,24 @@ async function lirePrenom(): Promise<string | null> {
   return client?.prenom ?? "";
 }
 
+// Page où revenir après la connexion : l'adresse « suite » si elle est sur ce site, sinon l'accueil.
+// Une adresse qui commence par // ou /\ mènerait vers un autre site : elle est ignorée.
+function destination(): string {
+  const suite = new URLSearchParams(window.location.search).get("suite") ?? "";
+  return /^\/(?![/\\])/.test(suite) ? suite : "/accueil";
+}
+
 export default function PageConnexion() {
-  const [prenom, setPrenom] = useState<string | null>(null);
   const [statut, setStatut] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const router = useRouter();
 
-  // Au chargement, la page reconnaît un client déjà connecté.
+  // Un client déjà connecté n'a rien à faire ici : il repart vers sa page.
   useEffect(() => {
-    lirePrenom().then(setPrenom);
-  }, []);
+    lirePrenom().then((prenom) => {
+      if (prenom !== null) router.replace(destination());
+    });
+  }, [router]);
 
   // Connexion par passkey.
   async function connecter(evenement: FormEvent<HTMLFormElement>) {
@@ -53,8 +63,8 @@ export default function PageConnexion() {
     setStatut("Confirmez sur votre appareil.");
     try {
       await connecterAvecPasskey();
-      setStatut("");
-      setPrenom(await lirePrenom());
+      setStatut("Identité confirmée.");
+      router.replace(destination());
     } catch (erreur) {
       setStatut(messageErreur(erreur));
     } finally {
@@ -62,32 +72,16 @@ export default function PageConnexion() {
     }
   }
 
-  async function deconnecter() {
-    await creerClient().auth.signOut();
-    setPrenom(null);
-    setStatut("Vous êtes déconnecté.");
-  }
-
-  // Affichage, la session en cours ou le bouton de connexion.
   return (
     <main>
       <h1>Connexion</h1>
 
-      {prenom !== null ? (
-        <p>
-          Bonjour {prenom}, vous êtes connecté.{" "}
-          <button type="button" onClick={deconnecter}>
-            Se déconnecter
-          </button>
-        </p>
-      ) : (
-        <form onSubmit={connecter}>
-          <p>Utilisez votre empreinte, votre visage ou votre NIP.</p>
-          <button type="submit" disabled={enCours}>
-            Se connecter
-          </button>
-        </form>
-      )}
+      <form onSubmit={connecter}>
+        <p>Utilisez votre empreinte, votre visage ou votre NIP.</p>
+        <button type="submit" disabled={enCours}>
+          Se connecter
+        </button>
+      </form>
 
       {/* Messages annoncés par les lecteurs d'écran */}
       <p role="status">{statut}</p>
