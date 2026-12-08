@@ -49,12 +49,23 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 - [API QRNG de l’ANU](https://quantumnumbers.anu.edu.au) : nombres aléatoires d’origine quantique pour le démonstrateur de billet quantique
 - [Next.js](https://nextjs.org) et [Supabase](https://supabase.com), publiés sur [Vercel](https://vercel.com)
 
+## Lancer le projet
+
+Il faut [Node.js](https://nodejs.org) 24. On installe les dépendances puis on démarre le serveur de développement :
+
+```bash
+npm ci
+npm run dev
+```
+
+Le site s’ouvre sur http://localhost:3000. Les valeurs publiques de Supabase sont déjà dans `.env`. Une clé secrète, si on en a besoin, va dans un fichier `.env.local`, qui n’est jamais commité.
+
 ## Documents
 
 - [Proposition de projet et plan de travail (PDF)](docs/8web101-projet-libre-proposition-noclone.pdf) et sa [source HTML](docs/proposition.html)
 - [Wiki](https://github.com/Cravilly-Olwen/noclone/wiki) : journal d’apprentissage et décisions
-- [Tableau des tâches](https://github.com/Cravilly-Olwen/noclone/projects) : une issue par tâche (T01 à T34)
+- [Issues](https://github.com/Cravilly-Olwen/noclone/issues) : une issue par tâche (T01 à T34)
 
 ## État du projet
 
-Proposition déposée le 8 octobre 2026, en cours de validation.
+En développement. Version en ligne sur [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app), démonstration le 10 décembre 2026 (séance 14).
