@@ -8,6 +8,7 @@
   font-size: 0.9rem;
 }
 
+/* On retire la largeur maximale des paragraphes pour que le bandeau tienne sur une ligne */
 .texte {
-  margin: 0;
+  max-width: none;
 }
