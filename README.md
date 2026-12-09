@@ -19,7 +19,7 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 3. Coffre à retardement pour l'épargne.
 4. Code de détresse permettant d'ouvrir un compte factice.
 5. **Le Check** : deux amis se vérifient une fois en personne, en scannant mutuellement leur code Noclone. Ensuite, toute demande d'argent envoyée sur Instagram ou Snapchat sera signée par le téléphone de son auteur : un compte piraté ne pourra plus rien exiger.
-6. Démonstrateur de billet quantique : détection d'une contrefaçon.
+6. [Démonstrateur de billet quantique](https://noclone-fawn.vercel.app/billet-quantique) : détection d'une contrefaçon.
 
 **Bonus, si le temps le permet**
 
