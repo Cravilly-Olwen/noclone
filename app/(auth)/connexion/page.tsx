@@ -37,8 +37,8 @@ async function lirePrenom(): Promise<string | null> {
   return client?.prenom ?? "";
 }
 
-// Page où revenir après la connexion : l'adresse "suite" si elle est sur ce site, sinon l'accueil.
-// Une adresse qui commence par // ou /\ mènerait vers un autre site : elle est ignorée.
+// Après la connexion, on revient à l'adresse "suite" si elle est sur ce site, sinon à l'accueil.
+// On ignore une adresse qui commence par // ou /\ car elle mènerait vers un autre site.
 function destination(): string {
   const suite = new URLSearchParams(window.location.search).get("suite") ?? "";
   return /^\/(?![/\\])/.test(suite) ? suite : "/accueil";
@@ -49,7 +49,7 @@ export default function PageConnexion() {
   const [enCours, setEnCours] = useState(false);
   const router = useRouter();
 
-  // Un client déjà connecté n'a rien à faire ici : il repart vers sa page.
+  // Un client déjà connecté n'a rien à faire ici, on le renvoie vers sa page.
   useEffect(() => {
     lirePrenom().then((prenom) => {
       if (prenom !== null) router.replace(destination());
