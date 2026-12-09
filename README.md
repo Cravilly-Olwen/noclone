@@ -64,7 +64,8 @@ Le site s’ouvre sur http://localhost:3000. Les valeurs publiques de Supabase s
 
 - [Proposition de projet et plan de travail (PDF)](docs/8web101-projet-libre-proposition-noclone.pdf) et sa [source HTML](docs/proposition.html)
 - [Wiki](https://github.com/Cravilly-Olwen/noclone/wiki) : journal d’apprentissage et décisions
-- [Issues](https://github.com/Cravilly-Olwen/noclone/issues) : une issue par tâche (T01 à T34)
+- [Tableau des tâches](https://github.com/users/Jerem-ctrl/projects/2) : une carte par tâche (T01 à T34), avec son responsable, son échéance et sa phase
+- [Issues](https://github.com/Cravilly-Olwen/noclone/issues) : le détail de chaque tâche
 
 ## État du projet
 
