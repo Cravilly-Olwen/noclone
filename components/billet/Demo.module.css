@@ -1,0 +1,384 @@
+/* On reprend la section des projets du modèle, avec un titre qui rétrécit et un carrousel */
+.demo {
+  position: relative;
+  height: 300vh;
+  /* On fait arriver le lien #demo à la fin de l'animation, quand le carrousel est en place */
+  scroll-margin-top: -200vh;
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.tete {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 96px;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.titre {
+  display: inline-block;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(40px, 4.2vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.sousTitre {
+  margin-top: 14px;
+  padding: 0 20px;
+  font-size: clamp(14px, 1.25vw, 19px);
+  opacity: 0;
+}
+
+.carrousel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: clamp(190px, 26vh, 240px);
+  bottom: 0;
+  will-change: transform, opacity;
+}
+
+.piste {
+  position: relative;
+  width: min(560px, 80vw);
+  margin: 0 auto;
+}
+
+.carte {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  transform: translateX(calc(var(--d) * 88%)) scale(0.6);
+  transform-origin: 50% 28%;
+  opacity: 0.38;
+  transition:
+    transform 0.8s var(--courbe),
+    opacity 0.8s var(--courbe);
+}
+
+.carte[data-place="centre"] {
+  position: relative;
+  transform: none;
+  opacity: 1;
+}
+
+.carte[data-place="loin"] {
+  opacity: 0;
+}
+
+.carte h3 {
+  margin-top: 16px;
+  font-size: clamp(15px, 1.35vw, 20px);
+  font-weight: 400;
+  outline-offset: 4px;
+}
+
+.carte h3 span {
+  margin-right: 6px;
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-size: 0.7em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--attenue);
+}
+
+.carte h3:focus {
+  outline: none;
+}
+
+.carte h3:focus-visible {
+  outline: 2px solid var(--encre);
+}
+
+.consigne {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--attenue);
+}
+
+.visuel {
+  order: -1;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 580 / 300;
+  padding: 6% 10%;
+  border-radius: 6px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 80% at 50% 45%, rgba(227, 36, 26, 0.22), transparent),
+    #111;
+}
+
+/* On montre le visuel en tête de carte, mais le titre reste premier dans le code */
+.carte {
+  display: flex;
+  flex-direction: column;
+}
+
+.billetSeul {
+  width: 100%;
+}
+
+.apparait {
+  animation: apparait 0.9s var(--courbe) both;
+}
+
+.deux {
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+  padding: 6% 5%;
+}
+
+.deux figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.deux figcaption {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--attenue);
+}
+
+.vide {
+  display: block;
+  aspect-ratio: 2.15;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.numero {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.numero > span:first-child {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--attenue);
+}
+
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.commandes button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+.badge {
+  font-size: 12px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: rgba(234, 231, 224, 0.85);
+}
+
+.anu::before,
+.secours::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.anu::before {
+  background: #3ddc84;
+  box-shadow: 0 0 8px #3ddc84;
+}
+
+.secours::before {
+  background: #f5b041;
+}
+
+.filtres {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.filtres button {
+  width: 100%;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #161616;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+
+.filtres button[aria-pressed="true"] {
+  background: rgba(227, 36, 26, 0.22);
+  border-color: rgba(227, 36, 26, 0.7);
+}
+
+.filtres button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.glyphe {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.legende {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--attenue);
+}
+
+.legende .glyphe {
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+}
+
+.legende .glyphe:first-child {
+  margin-left: 0;
+}
+
+.verdict {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.rouge {
+  color: #ff5a4f;
+  text-shadow: 0 0 14px rgba(227, 36, 26, 0.6);
+}
+
+.precedent,
+.suivant {
+  top: calc(min(560px, 80vw) * 300 / 580 / 2 + 50px);
+}
+
+.precedent {
+  left: -50px;
+}
+
+.suivant {
+  right: -50px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filtres button:not(:disabled):hover {
+    background: #222;
+  }
+}
+
+@media (max-width: 760px) {
+  .tete {
+    top: 84px;
+  }
+
+  .precedent {
+    left: -6px;
+  }
+
+  .suivant {
+    right: -6px;
+  }
+
+  .filtres {
+    gap: 4px;
+  }
+
+  .filtres button {
+    height: 30px;
+  }
+}
+
+/* Sur un écran bas, on resserre le visuel pour garder la carte entière */
+@media (max-height: 760px) and (min-width: 761px) {
+  .visuel {
+    aspect-ratio: 580 / 240;
+  }
+
+  .precedent,
+  .suivant {
+    top: calc(min(560px, 80vw) * 240 / 580 / 2 + 50px);
+  }
+}
+
+/* Sans animation, on retire la grande hauteur et on montre le carrousel en place */
+@media (prefers-reduced-motion: reduce) {
+  .demo {
+    height: auto;
+    scroll-margin-top: 0;
+  }
+
+  .scene {
+    position: relative;
+    height: auto;
+    padding: 96px 0 80px;
+  }
+
+  .tete {
+    position: relative;
+    top: 0;
+  }
+
+  .carrousel {
+    position: relative;
+    top: 0;
+    margin-top: 48px;
+  }
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+    filter: blur(6px);
+  }
+}
