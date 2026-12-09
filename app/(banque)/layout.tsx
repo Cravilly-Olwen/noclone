@@ -1,3 +1,4 @@
+import { BandeauDemo } from "@/components/demo/BandeauDemo";
 import { BanqueHeader } from "@/components/layout/BanqueHeader";
 import { ConnexionRequise } from "@/components/layout/ConnexionRequise";
 import { Footer } from "@/components/layout/Footer";
@@ -11,6 +12,7 @@ export default function BanqueLayout({ children }: LayoutProps<"/">) {
     <>
       <ConnexionRequise>
         <BanqueHeader />
+        <BandeauDemo />
         <div className={contenu.contenu}>{children}</div>
       </ConnexionRequise>
       <Footer />
