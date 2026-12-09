@@ -1,0 +1,165 @@
+/* On reprend ici les couleurs, les polices et les remises à zéro du modèle Crimson Reach */
+.racine {
+  --fond: #000;
+  --encre: #eae7e0;
+  --attenue: rgba(234, 231, 224, 0.6);
+  --ligne: rgba(255, 255, 255, 0.09);
+  --rouge: #e3241a;
+  --lueur: 0 0 12px rgba(255, 255, 255, 0.71);
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --serif: var(--police-serif), "Times New Roman", serif;
+  --sans: var(--police-sans), ui-sans-serif, system-ui, sans-serif;
+  position: relative;
+  width: 100%;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--sans);
+  line-height: 1.5;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  animation: fondu 0.9s ease-out both;
+}
+
+:where(.racine) :is(a, button) {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.racine a:hover {
+  text-decoration: none;
+}
+
+:where(.racine) :is(h1, h2, h3, p, ul, ol, li, figure, blockquote) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+  text-wrap: wrap;
+}
+
+:where(.racine) em {
+  font-style: italic;
+}
+
+.racine img {
+  max-width: none;
+}
+
+.racine :focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 3px;
+}
+
+/* On remonte les ancres tout en haut, car cette page n'a pas l'en-tête collant du site */
+:global(html):has(.racine) {
+  scroll-padding-top: 0;
+  background: #000;
+}
+
+:global(body):has(.racine) {
+  background: #000;
+}
+
+.points {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.075) 1px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+}
+
+.titre {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--encre);
+  text-shadow: var(--lueur);
+  text-align: center;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--encre);
+  color: #111;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.3s var(--courbe),
+    background 0.3s;
+}
+
+.racine .bouton {
+  color: #111;
+}
+
+.laurier {
+  width: 13px;
+  height: 30px;
+  color: rgba(234, 231, 224, 0.75);
+}
+
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 0 32px;
+  padding: 24px 0 32px;
+  border-top: 1px solid var(--ligne);
+  font-size: 14px;
+  color: var(--attenue);
+}
+
+.pied strong {
+  font-weight: 500;
+  color: var(--encre);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .racine .bouton:hover {
+    background: #fff;
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 860px) {
+  .pied {
+    margin: 0 12px;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.racine) {
+    scroll-behavior: auto;
+  }
+
+  .racine,
+  .racine * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
