@@ -7,7 +7,7 @@ import { creerClient } from "@/lib/supabase/client";
 // Affiche l'espace client seulement avec une session ouverte.
 // Sans session, envoie vers la connexion avec l'adresse actuelle dans "suite",
 // pour revenir ici ensuite, par exemple sur le lien d'une demande d'argent.
-// La vraie protection reste le RLS : ceci évite seulement d'afficher des pages vides.
+// La vraie protection reste le RLS, ce composant évite seulement d'afficher des pages vides.
 export function ConnexionRequise({ children }: { children: ReactNode }) {
   const [connecte, setConnecte] = useState(false);
   const router = useRouter();
