@@ -128,7 +128,7 @@ export default function PageAccueil() {
             <Link href="/virements">Faire un virement</Link>
           </li>
           <li>
-            <Link href="/cartes">Bloquer une carte perdue ou volée</Link>
+            <Link href="/cartes">Créer ou bloquer une carte ?</Link>
           </li>
           <li>
             <Link href="/amis/check">Faire un Check avec un ami</Link>

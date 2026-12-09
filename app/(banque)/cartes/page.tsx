@@ -12,6 +12,7 @@
 //   debloquer_carte       après une confirmation par passkey (opération « debloquer-carte »)
 //   ajouter_carte         après une confirmation par passkey (opération « ajouter-carte »)
 //   personnaliser_carte   compte débité, couleur et surnom
+//   supprimer_carte       définitive, après une confirmation dans une modale
 //
 // « use client », car la page utilise le navigateur et des états React.
 
@@ -27,6 +28,7 @@ type Compte = { id: string; nom: string };
 type Carte = {
   id: string;
   numero: string;
+  cvv: string;
   surnom: string | null;
   couleur: Couleur;
   bloquee: boolean;
@@ -49,7 +51,7 @@ async function lireDonnees(): Promise<{ cartes: Carte[]; comptes: Compte[] }> {
     supabase
       .from("cartes")
       .select(
-        "id, numero, surnom, couleur, bloquee, date_expiration, compte_id, comptes(nom)",
+        "id, numero, cvv, surnom, couleur, bloquee, date_expiration, compte_id, comptes(nom)",
       )
       .order("date_expiration")
       .throwOnError(),
@@ -130,6 +132,8 @@ export default function PageCartes() {
   const formulaireAjout = useRef<HTMLFormElement>(null);
   // Carte en cours de personnalisation, affichée dans la modale.
   const [carteEditee, setCarteEditee] = useState<Carte | null>(null);
+  // Carte dont la suppression attend une confirmation.
+  const [carteASupprimer, setCarteASupprimer] = useState<Carte | null>(null);
 
   function recharger() {
     lireDonnees()
@@ -185,6 +189,17 @@ export default function PageCartes() {
     recharger();
   }
 
+  async function supprimer(id: string) {
+    setErreur("");
+    const { error } = await creerClient().rpc("supprimer_carte", {
+      id_carte: id,
+    });
+    if (error) return setErreur(error.message);
+    setCarteASupprimer(null);
+    setMessage("Carte supprimée.");
+    recharger();
+  }
+
   if (donnees === undefined && !erreur) return null;
   const cartes = donnees?.cartes ?? [];
   const comptes = donnees?.comptes ?? [];
@@ -209,6 +224,7 @@ export default function PageCartes() {
             <CarteBancaire
               nom={carte.surnom ?? carte.comptes.nom}
               numero={carte.numero}
+              cvv={carte.cvv}
               numeroVisible={visible}
               couleur={carte.couleur}
               dateExpiration={carte.date_expiration}
@@ -226,7 +242,9 @@ export default function PageCartes() {
                 )
               }
             >
-              {visible ? "Masquer le numéro" : "Afficher le numéro"}
+              {visible
+                ? "Masquer le numéro et le CVV"
+                : "Afficher le numéro et le CVV"}
             </Button>
             {carte.bloquee ? (
               <ConfirmationPasskey
@@ -252,6 +270,15 @@ export default function PageCartes() {
             >
               Personnaliser
             </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setErreur("");
+                setCarteASupprimer(carte);
+              }}
+            >
+              Supprimer
+            </Button>
           </section>
         );
       })}
@@ -275,6 +302,36 @@ export default function PageCartes() {
             {erreur && <p role="alert">{erreur}</p>}
             <button type="submit">Enregistrer</button>
           </form>
+        )}
+      </Modal>
+
+      <Modal
+        open={carteASupprimer !== null}
+        onClose={() => setCarteASupprimer(null)}
+        title="Supprimer la carte ?"
+      >
+        {carteASupprimer && (
+          <>
+            <p>
+              La carte {carteASupprimer.surnom ?? carteASupprimer.comptes.nom}{" "}
+              se terminant par {carteASupprimer.numero.slice(-4)} sera supprimée
+              définitivement. Pour la remplacer, il faudra créer une nouvelle
+              carte, avec un nouveau numéro.
+            </p>
+            {erreur && <p role="alert">{erreur}</p>}
+            <Button
+              variant="secondary"
+              onClick={() => setCarteASupprimer(null)}
+            >
+              Annuler
+            </Button>{" "}
+            <Button
+              variant="danger"
+              onClick={() => supprimer(carteASupprimer.id)}
+            >
+              Supprimer la carte
+            </Button>
+          </>
         )}
       </Modal>
 

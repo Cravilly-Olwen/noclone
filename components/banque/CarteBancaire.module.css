@@ -61,6 +61,10 @@
 }
 
 .expiration {
+  /* expiration et CVV l'un sous l'autre, pour laisser la place au nom sur mobile */
+  display: grid;
+  justify-items: end;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
