@@ -19,6 +19,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
+import { Badge } from "@/components/ui/Badge";
 import { creerClient } from "@/lib/supabase/client";
 
 type Ami = { id: string; prenom: string; nom: string; date_check: string };
@@ -28,7 +29,15 @@ type Demande = {
   destinataire_id: string;
   montant_cents: number;
   motif: string;
+  statut: "en_attente" | "payee" | "refusee";
 };
+
+const badgeStatut = {
+  en_attente: <Badge tone="warning">En attente</Badge>,
+  payee: <Badge tone="success">Payée</Badge>,
+  refusee: <Badge>Refusée</Badge>,
+};
+
 type Donnees = { clientId: string; amis: Ami[]; demandes: Demande[] };
 
 // Mise en forme du montant (25,00 $) et des dates (6 décembre 2026).
@@ -66,7 +75,7 @@ async function lireDonnees(): Promise<Donnees | null> {
       .order("date_check", { ascending: false }),
     supabase
       .from("demandes_argent")
-      .select("id, auteur_id, destinataire_id, montant_cents, motif")
+      .select("id, auteur_id, destinataire_id, montant_cents, motif, statut")
       .order("date_creation", { ascending: false }),
   ]);
   if (amis.error) throw new Error(amis.error.message);
@@ -272,6 +281,7 @@ export default function PageAmis() {
                   , {formaterMontant(demande.montant_cents)} pour «{" "}
                   {demande.motif} »
                 </Link>
+                {badgeStatut[demande.statut]}
               </li>
             ))}
           </ul>

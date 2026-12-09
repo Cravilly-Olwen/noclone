@@ -19,7 +19,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { messageErreur, recupererCompte } from "@/lib/webauthn";
 
 export default function PageRecuperation() {
@@ -28,7 +28,7 @@ export default function PageRecuperation() {
   const [enCours, setEnCours] = useState(false);
 
   // Récupération avec le courriel et le code saisis.
-  async function recuperer(evenement: FormEvent<HTMLFormElement>) {
+  async function recuperer(evenement: SubmitEvent<HTMLFormElement>) {
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
     setEnCours(true);
