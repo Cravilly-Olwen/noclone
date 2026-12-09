@@ -112,34 +112,10 @@
   color: rgba(234, 231, 224, 0.75);
 }
 
-.pied {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  margin: 0 32px;
-  padding: 24px 0 32px;
-  border-top: 1px solid var(--ligne);
-  font-size: 14px;
-  color: var(--attenue);
-}
-
-.pied strong {
-  font-weight: 500;
-  color: var(--encre);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .racine .bouton:hover {
     background: #fff;
     transform: translateY(-1px);
-  }
-}
-
-@media (max-width: 860px) {
-  .pied {
-    margin: 0 12px;
-    flex-direction: column;
   }
 }
 
@@ -161,5 +137,80 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* On garde ce texte pour les lecteurs d'écran sans l'afficher */
+.horsEcran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tete {
+  text-align: center;
+  padding: 0 20px;
+}
+
+.titreGrand {
+  font-size: clamp(38px, 4.2vw, 60px);
+}
+
+.tete p {
+  margin-top: 16px;
+  font-size: clamp(15px, 1.25vw, 18px);
+  color: var(--encre);
+  opacity: 0.9;
+}
+
+.boutonSecondaire {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    transform 0.3s var(--courbe),
+    background 0.3s;
+}
+
+.fleche {
+  position: absolute;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(40, 40, 40, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 15px;
+  transition:
+    background 0.3s,
+    transform 0.3s var(--courbe),
+    opacity 0.3s;
+}
+
+.fleche:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .racine .boutonSecondaire:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .fleche:not(:disabled):hover {
+    background: rgba(70, 70, 70, 0.95);
+    transform: scale(1.08);
   }
 }
