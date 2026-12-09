@@ -11,7 +11,7 @@
 //      Un courriel déjà utilisé est refusé avant la création de la passkey.
 //   2. L'appareil crée la passkey, la fonction Edge la vérifie, puis crée le compte,
 //      la fiche client et les comptes de démonstration.
-//   3. La session s'ouvre et le client arrive sur la page de connexion, déjà connecté.
+//   3. La session s'ouvre et le client arrive directement sur son accueil.
 //
 // "use client", car la page utilise le navigateur et des états React.
 
@@ -37,7 +37,8 @@ export default function PageInscription() {
         nom: String(formulaire.get("nom")),
         courriel: String(formulaire.get("courriel")),
       });
-      router.push("/connexion");
+      // On remplace l'inscription dans l'historique pour que le retour arrière ne ramène pas au formulaire
+      router.replace("/accueil");
     } catch (erreur) {
       setStatut(messageErreur(erreur));
       setEnCours(false);
