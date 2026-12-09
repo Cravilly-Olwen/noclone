@@ -17,7 +17,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { inscrireAvecPasskey, messageErreur } from "@/lib/webauthn";
 
 export default function PageInscription() {
@@ -26,7 +26,7 @@ export default function PageInscription() {
   const [enCours, setEnCours] = useState(false);
 
   // Ouverture du compte avec les champs du formulaire.
-  async function inscrire(evenement: FormEvent<HTMLFormElement>) {
+  async function inscrire(evenement: SubmitEvent<HTMLFormElement>) {
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
     setEnCours(true);

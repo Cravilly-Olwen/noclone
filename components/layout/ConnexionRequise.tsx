@@ -22,6 +22,12 @@ export function ConnexionRequise({ children }: { children: ReactNode }) {
         router.replace(`/connexion?suite=${encodeURIComponent(suite)}`);
       });
   }, [router, chemin]);
-
-  return connecte ? children : null;
+  return (
+    <div
+      hidden={!connecte}
+      style={connecte ? { display: "contents" } : undefined}
+    >
+      {children}
+    </div>
+  );
 }

@@ -17,7 +17,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { creerClient } from "@/lib/supabase/client";
 import { connecterAvecPasskey, messageErreur } from "@/lib/webauthn";
 
@@ -57,7 +57,7 @@ export default function PageConnexion() {
   }, [router]);
 
   // Connexion par passkey.
-  async function connecter(evenement: FormEvent<HTMLFormElement>) {
+  async function connecter(evenement: SubmitEvent<HTMLFormElement>) {
     evenement.preventDefault();
     setEnCours(true);
     setStatut("Confirmez sur votre appareil.");

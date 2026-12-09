@@ -11,6 +11,7 @@
 //   1. La page affiche les amis checkés et les demandes envoyées ou reçues.
 //   2. Le client choisit un ami, un montant et un motif, puis signe avec sa passkey.
 //      Le montant et le motif font partie de la signature, ils ne peuvent pas être changés après.
+//      Il choisit aussi le compte qui recevra l'argent. Ce choix reste privé, l'ami ne le voit pas.
 //   3. La fonction SQL creer_demande_argent vérifie la signature et crée la demande.
 //   4. La page affiche le lien à envoyer à l'ami.
 //
@@ -19,6 +20,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
+import { Badge } from "@/components/ui/Badge";
 import { creerClient } from "@/lib/supabase/client";
 
 type Ami = { id: string; prenom: string; nom: string; date_check: string };
@@ -28,8 +30,22 @@ type Demande = {
   destinataire_id: string;
   montant_cents: number;
   motif: string;
+  statut: "en_attente" | "payee" | "refusee";
 };
-type Donnees = { clientId: string; amis: Ami[]; demandes: Demande[] };
+
+const badgeStatut = {
+  en_attente: <Badge tone="warning">En attente</Badge>,
+  payee: <Badge tone="success">Payée</Badge>,
+  refusee: <Badge>Refusée</Badge>,
+};
+
+type Compte = { id: string; nom: string };
+type Donnees = {
+  clientId: string;
+  amis: Ami[];
+  demandes: Demande[];
+  comptes: Compte[];
+};
 
 // Mise en forme du montant (25,00 $) et des dates (6 décembre 2026).
 
@@ -59,16 +75,18 @@ async function lireDonnees(): Promise<Donnees | null> {
   } = await supabase.auth.getSession();
   if (!session) return null;
 
-  const [amis, demandes] = await Promise.all([
+  const [amis, demandes, comptes] = await Promise.all([
     supabase
       .from("amis")
       .select("ami_id, date_check")
       .order("date_check", { ascending: false }),
     supabase
       .from("demandes_argent")
-      .select("id, auteur_id, destinataire_id, montant_cents, motif")
+      .select("id, auteur_id, destinataire_id, montant_cents, motif, statut")
       .order("date_creation", { ascending: false }),
+    supabase.from("comptes").select("id, nom").order("date_creation"),
   ]);
+  if (comptes.error) throw new Error(comptes.error.message);
   if (amis.error) throw new Error(amis.error.message);
   if (demandes.error) throw new Error(demandes.error.message);
 
@@ -83,6 +101,7 @@ async function lireDonnees(): Promise<Donnees | null> {
 
   return {
     clientId: session.user.id,
+    comptes: comptes.data,
     amis: amis.data.map((ligne) => {
       const fiche = fiches.data.find((f) => f.id === ligne.ami_id);
       return {
@@ -106,6 +125,8 @@ export default function PageAmis() {
   const [destinataire, setDestinataire] = useState("");
   const [montant, setMontant] = useState("");
   const [motif, setMotif] = useState("");
+  // Compte qui recevra l'argent. Vide : le premier compte (chèques).
+  const [compteCible, setCompteCible] = useState("");
   const [lienDemande, setLienDemande] = useState("");
 
   useEffect(() => {
@@ -127,12 +148,13 @@ export default function PageAmis() {
   // Création de la demande, une fois la passkey vérifiée.
   async function creerDemande(confirmationId: string) {
     const { data: id, error } = await creerClient().rpc(
-      "creer_demande_argent",
+      "creer_demande_argent_vers",
       {
         id_confirmation: confirmationId,
         destinataire,
         montant: montantCents,
         motif_demande: motifPropre,
+        compte: compteCible || donnees?.comptes[0]?.id,
       },
     );
     if (error) throw new Error(error.message);
@@ -230,7 +252,20 @@ export default function PageAmis() {
             onChange={(e) => setMotif(e.target.value)}
           />
 
-          {/* Les détails signés doivent correspondre à ceux vérifiés par creer_demande_argent. */}
+          <label htmlFor="compte-cible">Recevoir l&apos;argent sur</label>
+          <select
+            id="compte-cible"
+            value={compteCible || donnees?.comptes[0]?.id || ""}
+            onChange={(e) => setCompteCible(e.target.value)}
+          >
+            {donnees?.comptes.map((compte) => (
+              <option key={compte.id} value={compte.id}>
+                {compte.nom}
+              </option>
+            ))}
+          </select>
+          <p>Votre ami ne voit pas sur quel compte l&apos;argent arrive.</p>
+
           <ConfirmationPasskey
             operation="demande-argent"
             details={{
@@ -272,6 +307,7 @@ export default function PageAmis() {
                   , {formaterMontant(demande.montant_cents)} pour «{" "}
                   {demande.motif} »
                 </Link>
+                {badgeStatut[demande.statut]}
               </li>
             ))}
           </ul>
