@@ -21,6 +21,68 @@ export function mouvementReduit() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+let requeteTactile: MediaQueryList | null = null;
+
+export function ecranTactile() {
+  requeteTactile ??= window.matchMedia("(hover: none), (pointer: coarse)");
+  return requeteTactile.matches;
+}
+
+let hauteurStable = 0;
+let hauteurVisible = 0;
+let largeurMesuree = 0;
+
+// On mesure la grande hauteur d'écran, celle qui ne bouge pas avec la barre d'adresse
+function mesurerGrandEcran() {
+  const sonde = document.createElement("div");
+  sonde.style.cssText =
+    "position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(sonde);
+  const hauteur = sonde.offsetHeight;
+  sonde.remove();
+  return hauteur || window.innerHeight;
+}
+
+// Sur un écran tactile, on ne remesure que si la largeur change, par exemple quand l'écran pivote
+export function hauteurEcran() {
+  const largeur = window.innerWidth;
+  if (!ecranTactile()) {
+    hauteurStable = window.innerHeight;
+    hauteurVisible = window.innerHeight;
+  } else if (!hauteurStable || largeur !== largeurMesuree) {
+    hauteurStable = mesurerGrandEcran();
+    hauteurVisible = window.innerHeight;
+  }
+  largeurMesuree = largeur;
+  const racine = document.documentElement;
+  ecrire(racine, "--hauteur-ecran", `${hauteurStable}px`);
+  // On garde aussi la hauteur visible au chargement, pour que le héros tienne sous la barre d'adresse
+  ecrire(racine, "--hauteur-visible", `${hauteurVisible}px`);
+  return hauteurStable;
+}
+
+const valeursEcrites = new WeakMap<HTMLElement, Map<string, string>>();
+
+// On n'écrit un style que si sa valeur a vraiment changé depuis la dernière image
+export function ecrire(
+  element: HTMLElement | null | undefined,
+  propriete: string,
+  valeur: string,
+) {
+  if (!element) return;
+  let valeurs = valeursEcrites.get(element);
+  if (!valeurs) {
+    valeurs = new Map();
+    valeursEcrites.set(element, valeurs);
+  }
+  if (valeurs.get(propriete) === valeur) return;
+  valeurs.set(propriete, valeur);
+  element.style.setProperty(propriete, valeur);
+}
+
+// On arrondit les longueurs pour éviter des écritures qui ne changent rien à l'écran
+export const px = (valeur: number) => `${Math.round(valeur * 10) / 10}px`;
+
 // On relance le dessin à chaque défilement, une seule fois par image
 export function suivreDefilement(dessiner: () => void) {
   let image = 0;

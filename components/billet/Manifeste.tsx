@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import {
   borner,
+  ecrire,
+  hauteurEcran,
   mouvementReduit,
   niveauMot,
   suivreDefilement,
@@ -37,17 +39,17 @@ export function Manifeste() {
         const section = sectionRef.current;
         if (!section) return;
         const cadre = section.getBoundingClientRect();
-        const vh = window.innerHeight;
+        const vh = hauteurEcran();
         const revele = mouvementReduit()
           ? 1
           : borner((vh * 0.25 - cadre.top) / (cadre.height - vh * 0.6));
         const mots = motsRef.current;
         mots.forEach((mot, i) => {
-          if (mot) {
-            mot.style.opacity = String(
-              0.26 + 0.74 * niveauMot(i, mots.length, revele),
-            );
-          }
+          ecrire(
+            mot,
+            "opacity",
+            (0.26 + 0.74 * niveauMot(i, mots.length, revele)).toFixed(3),
+          );
         });
       }),
     [],

@@ -3,7 +3,13 @@
 import Image from "next/image";
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { BILLET_DE_VITRINE } from "@/lib/billet";
-import { borner, mouvementReduit, suivreDefilement } from "./animation";
+import {
+  borner,
+  ecrire,
+  mouvementReduit,
+  px,
+  suivreDefilement,
+} from "./animation";
 import { Billet } from "./Billet";
 import styles from "./Hero.module.css";
 
@@ -30,8 +36,8 @@ function lireHeure() {
 }
 
 export function Hero({ hero }: { hero: RefObject<HTMLElement | null> }) {
-  const mainHaut = useRef<HTMLImageElement>(null);
-  const mainBas = useRef<HTMLImageElement>(null);
+  const mainHaut = useRef<HTMLSpanElement>(null);
+  const mainBas = useRef<HTMLSpanElement>(null);
   const heure = useSyncExternalStore(abonnerHorloge, lireHeure, () => "");
 
   // On écarte les deux mains à mesure que le héros quitte l'écran
@@ -43,12 +49,16 @@ export function Hero({ hero }: { hero: RefObject<HTMLElement | null> }) {
         const s = borner(
           -section.getBoundingClientRect().top / section.offsetHeight,
         );
-        if (mainHaut.current) {
-          mainHaut.current.style.translate = `${-40 * s}px ${-60 * s}px`;
-        }
-        if (mainBas.current) {
-          mainBas.current.style.translate = `${40 * s}px ${60 * s}px`;
-        }
+        ecrire(
+          mainHaut.current,
+          "transform",
+          `translate3d(${px(-40 * s)}, ${px(-60 * s)}, 0)`,
+        );
+        ecrire(
+          mainBas.current,
+          "transform",
+          `translate3d(${px(40 * s)}, ${px(60 * s)}, 0)`,
+        );
       }),
     [hero],
   );
@@ -67,26 +77,29 @@ export function Hero({ hero }: { hero: RefObject<HTMLElement | null> }) {
             fetchPriority="high"
           />
           <span className={styles.lueur} />
-          <Image
-            ref={mainHaut}
-            className={`${styles.main} ${styles.mainHaut}`}
-            src="/billet/hand-top.webp"
-            alt=""
-            width={500}
-            height={400}
-            sizes="(max-width: 860px) 110vw, 37vw"
-            loading="eager"
-          />
-          <Image
-            ref={mainBas}
-            className={`${styles.main} ${styles.mainBas}`}
-            src="/billet/hand-bottom.webp"
-            alt=""
-            width={516}
-            height={444}
-            sizes="(max-width: 860px) 115vw, 38vw"
-            loading="eager"
-          />
+          {/* On fait glisser un parent, pour laisser la dérive CSS seule sur l'image */}
+          <span ref={mainHaut} className={styles.glisse}>
+            <Image
+              className={`${styles.main} ${styles.mainHaut}`}
+              src="/billet/hand-top.webp"
+              alt=""
+              width={500}
+              height={400}
+              sizes="(max-width: 860px) 110vw, 37vw"
+              loading="eager"
+            />
+          </span>
+          <span ref={mainBas} className={styles.glisse}>
+            <Image
+              className={`${styles.main} ${styles.mainBas}`}
+              src="/billet/hand-bottom.webp"
+              alt=""
+              width={516}
+              height={444}
+              sizes="(max-width: 860px) 115vw, 38vw"
+              loading="eager"
+            />
+          </span>
         </div>
 
         <div className={styles.texte}>

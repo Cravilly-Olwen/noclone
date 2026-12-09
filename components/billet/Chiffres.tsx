@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { CHANCE_QU_UN_FAUX_PASSE, NOMBRE_PHOTONS } from "@/lib/billet";
 import {
   borner,
+  hauteurEcran,
   mouvementReduit,
   sortieDouce,
   suivreDefilement,
@@ -28,7 +29,7 @@ function valeurA(cible: number, p: number) {
   return cible * sortieDouce(borner(p));
 }
 
-export function Chiffres() {
+export function Chiffres({ onRejouer }: { onRejouer: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [avancee, setAvancee] = useState(0);
 
@@ -37,7 +38,7 @@ export function Chiffres() {
     if (!section) return;
     const reduit = mouvementReduit();
     return suivreDefilement(() => {
-      const hauteur = window.innerHeight;
+      const hauteur = hauteurEcran();
       const r = section.getBoundingClientRect();
       const p = reduit ? 1 : borner((hauteur - r.top) / (hauteur * 0.9));
       // On arrondit pour ne redessiner que lorsque l'affichage change
@@ -95,7 +96,7 @@ export function Chiffres() {
         <Link className={commun.bouton} href="/inscription">
           <Roulant>Ouvrir un compte</Roulant>
         </Link>
-        <a className={commun.boutonSecondaire} href="#demo">
+        <a className={commun.boutonSecondaire} href="#demo" onClick={onRejouer}>
           <Roulant>Rejouer la démo</Roulant>
         </a>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { hauteurEcran, suivreDefilement } from "./animation";
 import { Chiffres } from "./Chiffres";
 import commun from "./commun.module.css";
 import { Demo } from "./Demo";
@@ -20,6 +21,9 @@ export function ExperienceBillet() {
   const heroRef = useRef<HTMLElement>(null);
   const { demo, actions } = useDemonstration();
 
+  // On mesure la hauteur d'écran dès l'arrivée, puis à chaque changement de largeur
+  useEffect(() => suivreDefilement(() => void hauteurEcran()), []);
+
   return (
     <div ref={racineRef} className={commun.racine}>
       <Menu racine={racineRef} hero={heroRef} />
@@ -31,9 +35,9 @@ export function ExperienceBillet() {
         <Demo demo={demo} actions={actions} />
         <Verdict demo={demo} />
         <Questions />
-        <Chiffres />
+        <Chiffres onRejouer={actions.rejouer} />
       </main>
-      <Fin />
+      <Fin onRejouer={actions.rejouer} />
     </div>
   );
 }

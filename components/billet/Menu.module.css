@@ -1,8 +1,15 @@
+/* On laisse le navigateur faire défiler la barre, sans la recaler à chaque image */
 .ancrage {
-  position: sticky;
+  position: absolute;
   top: 0;
+  left: 0;
+  right: 0;
   height: 0;
   z-index: 40;
+}
+
+.fixe {
+  position: fixed;
 }
 
 .menu {

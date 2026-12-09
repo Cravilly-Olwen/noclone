@@ -1,15 +1,17 @@
+/* On règle les sections figées sur une hauteur d'écran qui ne suit pas la barre d'adresse */
 .manifeste {
   position: relative;
-  height: 240vh;
+  height: calc(var(--hauteur-ecran, 100lvh) * 2.4);
 }
 
 .scene {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: var(--hauteur-ecran, 100lvh);
   display: flex;
   flex-direction: column;
-  padding: clamp(100px, 14vh, 130px) 24px 56px;
+  padding: clamp(100px, calc(var(--hauteur-ecran, 100lvh) * 0.14), 130px) 24px
+    56px;
 }
 
 .texte {

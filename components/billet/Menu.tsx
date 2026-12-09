@@ -13,24 +13,26 @@ type Props = {
 };
 
 export function Menu({ racine, hero }: Props) {
+  const ancrageRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLElement>(null);
 
-  // On fait suivre la carte du héros à la barre, puis on la change en pilule flottante
-  useEffect(
-    () =>
-      suivreDefilement(() => {
-        const menu = menuRef.current;
-        if (!menu || !racine.current || !hero.current) return;
-        const haut = racine.current.getBoundingClientRect().top;
-        const pilule = -haut > hero.current.offsetHeight * 0.72;
-        menu.classList.toggle(styles.pilule, pilule);
-        menu.style.marginTop = pilule ? "0px" : `${Math.min(0, haut)}px`;
-      }),
-    [racine, hero],
-  );
+  // On laisse la barre défiler avec la carte du héros, puis on la fixe en pilule flottante
+  useEffect(() => {
+    let pilule: boolean | null = null;
+    return suivreDefilement(() => {
+      const menu = menuRef.current;
+      if (!menu || !racine.current || !hero.current) return;
+      const haut = racine.current.getBoundingClientRect().top;
+      const suivante = -haut > hero.current.offsetHeight * 0.72;
+      if (suivante === pilule) return;
+      pilule = suivante;
+      menu.classList.toggle(styles.pilule, pilule);
+      ancrageRef.current?.classList.toggle(styles.fixe, pilule);
+    });
+  }, [racine, hero]);
 
   return (
-    <div className={styles.ancrage}>
+    <div ref={ancrageRef} className={styles.ancrage}>
       <nav ref={menuRef} className={styles.menu} aria-label="Menu principal">
         <Link className={styles.marque} href="/">
           Noclone

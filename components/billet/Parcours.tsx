@@ -2,7 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { BILLET_DE_VITRINE } from "@/lib/billet";
-import { cadreParcours, mouvementReduit, suivreDefilement } from "./animation";
+import {
+  cadreParcours,
+  ecrire,
+  hauteurEcran,
+  mouvementReduit,
+  px,
+  suivreDefilement,
+} from "./animation";
 import { Billet } from "./Billet";
 import commun from "./commun.module.css";
 import styles from "./Parcours.module.css";
@@ -76,37 +83,44 @@ export function Parcours() {
         if (!section) return;
         const reduit = mouvementReduit();
         const cadre = section.getBoundingClientRect();
-        const vh = window.innerHeight;
+        const vh = hauteurEcran();
         const p = reduit ? 1 : -cadre.top / (cadre.height - vh);
         const etat = cadreParcours(p, section.clientWidth, vh, reduit);
-        if (titreRef.current) {
-          titreRef.current.style.opacity = String(etat.opaciteTitre);
-        }
+        ecrire(titreRef.current, "opacity", etat.opaciteTitre.toFixed(3));
         etat.panneaux.forEach((q, i) => {
           const panneau = panneauxRef.current[i];
           if (!panneau) return;
           // On fait chevaucher d'un pixel les panneaux encore entiers pour cacher la jointure
-          panneau.style.width = `${q.largeur + (q.coupe < 0.02 ? 1 : 0)}px`;
-          panneau.style.height = `${q.hauteur}px`;
-          panneau.style.transform = `translate(${q.x - q.largeur / 2}px, ${q.y - q.hauteur / 2}px) rotate(${q.rz}deg)`;
-          const pivot = pivotsRef.current[i];
-          if (pivot) pivot.style.transform = `rotateY(${q.ry}deg)`;
+          ecrire(panneau, "width", px(q.largeur + (q.coupe < 0.02 ? 1 : 0)));
+          ecrire(panneau, "height", px(q.hauteur));
+          ecrire(
+            panneau,
+            "transform",
+            `translate3d(${px(q.x - q.largeur / 2)}, ${px(q.y - q.hauteur / 2)}, 0) rotate(${q.rz.toFixed(2)}deg)`,
+          );
+          ecrire(
+            pivotsRef.current[i],
+            "transform",
+            `rotateY(${q.ry.toFixed(2)}deg)`,
+          );
           const morceau = morceauxRef.current[i];
-          if (morceau) {
-            morceau.style.width = `${etat.F}px`;
-            morceau.style.height = `${etat.H0}px`;
-            morceau.style.transform = `translate(${q.decalage}px, -50%)`;
-          }
-          const devant = devantsRef.current[i];
-          if (devant) {
-            const r = `${10 * q.coupe}px`;
-            devant.style.borderRadius =
-              i === 0
-                ? `10px ${r} ${r} 10px`
-                : i === 2
-                  ? `${r} 10px 10px ${r}`
-                  : r;
-          }
+          ecrire(morceau, "width", px(etat.F));
+          ecrire(morceau, "height", px(etat.H0));
+          ecrire(
+            morceau,
+            "transform",
+            `translate3d(${px(q.decalage)}, -50%, 0)`,
+          );
+          const r = px(10 * q.coupe);
+          ecrire(
+            devantsRef.current[i],
+            "border-radius",
+            i === 0
+              ? `10px ${r} ${r} 10px`
+              : i === 2
+                ? `${r} 10px 10px ${r}`
+                : r,
+          );
         });
       }),
     [],

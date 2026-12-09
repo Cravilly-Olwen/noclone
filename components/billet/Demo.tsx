@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { BILLET_DE_VITRINE, type Filtre } from "@/lib/billet";
-import { cadreDemo, mouvementReduit, suivreDefilement } from "./animation";
+import {
+  cadreDemo,
+  ecrire,
+  hauteurEcran,
+  mouvementReduit,
+  px,
+  suivreDefilement,
+} from "./animation";
 import { Billet, type EtatPhoton } from "./Billet";
 import commun from "./commun.module.css";
 import { Compteur } from "./Compteur";
@@ -62,17 +69,23 @@ export function Demo({ demo, actions }: Props) {
     if (!section || !titre || !carrousel) return;
     const reduit = mouvementReduit();
     return suivreDefilement(() => {
-      const hauteur = window.innerHeight;
+      const hauteur = hauteurEcran();
       const r = section.getBoundingClientRect();
       const p = reduit ? 1 : -r.top / (r.height - hauteur);
       const telephone = section.clientWidth < 760;
       const c = cadreDemo(p, telephone ? 1.7 : 3.3, reduit);
-      titre.style.transform = `translateY(${c.montee * (hauteur * 0.5 - 130)}px) scale(${c.echelle})`;
-      carrousel.style.transform = `translateY(${c.carrouselY * hauteur * 0.6}px)`;
-      carrousel.style.opacity = String(c.carrouselOpacite);
-      if (sousTitreRef.current) {
-        sousTitreRef.current.style.opacity = String(c.sousTitreOpacite);
-      }
+      ecrire(
+        titre,
+        "transform",
+        `translate3d(0, ${px(c.montee * (hauteur * 0.5 - 130))}, 0) scale(${c.echelle.toFixed(4)})`,
+      );
+      ecrire(
+        carrousel,
+        "transform",
+        `translate3d(0, ${px(c.carrouselY * hauteur * 0.6)}, 0)`,
+      );
+      ecrire(carrousel, "opacity", c.carrouselOpacite.toFixed(3));
+      ecrire(sousTitreRef.current, "opacity", c.sousTitreOpacite.toFixed(3));
     });
   }, []);
 
@@ -147,14 +160,17 @@ export function Demo({ demo, actions }: Props) {
         <>
           <div className={styles.visuel}>
             {copie ? (
-              <Billet
+              <div
                 key="copie"
-                photons={copie}
-                etats={etatsCopie}
-                variante="copie"
-                numero={numero}
                 className={`${styles.billetSeul} ${styles.apparait}`}
-              />
+              >
+                <Billet
+                  photons={copie}
+                  etats={etatsCopie}
+                  variante="copie"
+                  numero={numero}
+                />
+              </div>
             ) : (
               <Billet
                 photons={photons}

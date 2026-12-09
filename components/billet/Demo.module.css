@@ -1,15 +1,15 @@
 /* On reprend la section des projets du modèle, avec un titre qui rétrécit et un carrousel */
 .demo {
   position: relative;
-  height: 300vh;
+  height: calc(var(--hauteur-ecran, 100lvh) * 3);
   /* On fait arriver le lien #demo à la fin de l'animation, quand le carrousel est en place */
-  scroll-margin-top: -200vh;
+  scroll-margin-top: calc(var(--hauteur-ecran, 100lvh) * -2);
 }
 
 .scene {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: var(--hauteur-ecran, 100lvh);
   overflow: hidden;
 }
 
@@ -46,7 +46,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: clamp(190px, 26vh, 240px);
+  top: clamp(190px, calc(var(--hauteur-ecran, 100lvh) * 0.26), 240px);
   bottom: 0;
   will-change: transform, opacity;
 }
