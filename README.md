@@ -58,7 +58,7 @@ npm ci
 npm run dev
 ```
 
-Le site s’ouvre sur http://localhost:3000. Les valeurs publiques de Supabase sont déjà dans `.env`. Une clé secrète, si on en a besoin, va dans un fichier `.env.local`, qui n’est jamais commité.
+Le site s’ouvre sur http://localhost:3000. Les valeurs publiques de Supabase sont déjà dans `.env`. Les clés secrètes vont dans un fichier `.env.local`, qui n’est jamais commité. C’est le cas de `ANU_QRNG_API_KEY`, la clé de l’API de l’ANU utilisée par le billet quantique. Sans elle, le site utilise un générateur de secours.
 
 ## Documents
 
