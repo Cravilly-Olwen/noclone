@@ -1,4 +1,4 @@
-// Carte bancaire Noclone, dans une des couleurs du PDF de présentation.
+// Carte bancaire Noclone.
 //
 // Paramètres
 //   nom                nom du compte lié, par exemple « Compte chèques »
