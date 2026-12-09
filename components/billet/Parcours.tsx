@@ -74,6 +74,7 @@ export function Parcours() {
   const pivotsRef = useRef<(HTMLDivElement | null)[]>([]);
   const devantsRef = useRef<(HTMLDivElement | null)[]>([]);
   const morceauxRef = useRef<(HTMLDivElement | null)[]>([]);
+  const dosRef = useRef<(HTMLDivElement | null)[]>([]);
 
   // On découpe le billet, on fait pivoter les panneaux puis on les écarte au fil du défilement
   useEffect(
@@ -102,6 +103,18 @@ export function Parcours() {
             pivotsRef.current[i],
             "transform",
             `rotateY(${q.ry.toFixed(2)}deg)`,
+          );
+          // On cache la face qui est de dos, car Safari ignore parfois backface-visibility
+          const retourne = q.ry > 90;
+          ecrire(
+            devantsRef.current[i],
+            "visibility",
+            retourne ? "hidden" : "visible",
+          );
+          ecrire(
+            dosRef.current[i],
+            "visibility",
+            retourne ? "visible" : "hidden",
           );
           const morceau = morceauxRef.current[i];
           ecrire(morceau, "width", px(etat.F));
@@ -172,6 +185,9 @@ export function Parcours() {
                   </div>
                 </div>
                 <div
+                  ref={(element) => {
+                    dosRef.current[i] = element;
+                  }}
                   className={`${styles.face} ${styles.dos} ${styles[etape.ton]}`}
                 >
                   <div className={styles.contenu}>

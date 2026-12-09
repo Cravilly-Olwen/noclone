@@ -74,8 +74,10 @@
   transform: none;
 }
 
+/* On avance un peu la carte pour qu'elle passe devant le billet une fois le panneau retourné */
 .dos {
-  transform: rotateY(180deg);
+  visibility: hidden;
+  transform: rotateY(180deg) translateZ(1px);
   container-type: inline-size;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
 }
