@@ -1,0 +1,68 @@
+.carte {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(100%, 360px);
+  aspect-ratio: 85.6 / 54;
+  padding: 20px 24px;
+  color: var(--text);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px -16px var(--night);
+  transition:
+    background 200ms ease,
+    color 200ms ease;
+}
+
+.cobalt {
+  background: var(--card-cobalt);
+}
+.emerald {
+  background: var(--card-emerald);
+}
+.cherry {
+  background: var(--card-cherry);
+}
+.lavender {
+  color: var(--night);
+  background: var(--card-lavender);
+}
+
+.bloquee {
+  color: var(--muted);
+  background: var(--surface);
+  outline: 1px dashed var(--border);
+}
+
+.haut,
+.bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.marque {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.numero {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: clamp(1.125rem, 1rem + 1vw, 1.5rem);
+  letter-spacing: 0.08em;
+}
+
+.bas {
+  font-size: 0.875rem;
+}
+
+.expiration {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte {
+    transition: none;
+  }
+}
