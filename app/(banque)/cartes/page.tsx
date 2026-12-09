@@ -9,12 +9,12 @@
 //
 // Fonctions SQL utilisées
 //   bloquer_carte         immédiate
-//   debloquer_carte       après une confirmation par passkey (opération « debloquer-carte »)
-//   ajouter_carte         après une confirmation par passkey (opération « ajouter-carte »)
+//   debloquer_carte       après une confirmation par passkey (opération "debloquer-carte")
+//   ajouter_carte         après une confirmation par passkey (opération "ajouter-carte")
 //   personnaliser_carte   compte débité, couleur et surnom
 //   supprimer_carte       définitive, après une confirmation dans une modale
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import { type SubmitEvent, useEffect, useRef, useState } from "react";
 import { CarteBancaire } from "@/components/banque/CarteBancaire";
@@ -104,7 +104,7 @@ function ChampsCarte({
         name="surnom"
         maxLength={30}
         defaultValue={carte?.surnom ?? ""}
-        placeholder="Courses, voyages…"
+        placeholder="Courses, voyages..."
       />
     </>
   );

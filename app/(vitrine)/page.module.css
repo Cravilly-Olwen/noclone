@@ -107,7 +107,7 @@
   --card: var(--card-lavender);
 }
 
-/* Sommaire : un compteur CSS numérote les lignes 01, 02… sans les écrire dans le HTML */
+/* Sommaire : un compteur CSS numérote les lignes 01, 02... sans les écrire dans le HTML */
 .sommaire {
   list-style: none;
   counter-reset: sommaire;

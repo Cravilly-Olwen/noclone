@@ -134,7 +134,7 @@
   color: var(--cherry);
 }
 
-/* Réponse de « Est-ce vraiment nous ? » : un panneau vert si l'appel est vrai, rouge sinon */
+/* Réponse de "Est-ce vraiment nous ?" : un panneau vert si l'appel est vrai, rouge sinon */
 .contenu section[role="status"],
 .contenu section[role="alert"] {
   padding: 24px;

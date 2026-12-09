@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Page introuvable",
 };
 
-// On affiche cette page quand l’adresse ne correspond à aucune page du site
+// On affiche cette page quand l'adresse ne correspond à aucune page du site
 export default function PageIntrouvable() {
   return (
     <>
@@ -16,8 +16,8 @@ export default function PageIntrouvable() {
       <div className={contenu.contenu}>
         <main>
           <h1>Page introuvable</h1>
-          <p>Cette page n’existe pas ou a été déplacée.</p>
-          <Link href="/">Retour à l’accueil</Link>
+          <p>Cette page n&apos;existe pas ou a été déplacée.</p>
+          <Link href="/">Retour à l&apos;accueil</Link>
         </main>
       </div>
       <Footer />

@@ -12,7 +12,7 @@
 //   fin     heure de fin de validité, en millisecondes
 //   onFin   appelée quand le code expire
 //
-// « use client », car l'image est générée dans le navigateur.
+// "use client", car l'image est générée dans le navigateur.
 
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";

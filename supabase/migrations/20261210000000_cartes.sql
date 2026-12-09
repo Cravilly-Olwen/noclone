@@ -72,7 +72,7 @@ begin
 end;
 $$;
 
--- 4. Débloquer une carte, après une confirmation par passkey (opération « debloquer-carte »)
+-- 4. Débloquer une carte, après une confirmation par passkey (opération "debloquer-carte")
 create function public.debloquer_carte(id_carte uuid, id_confirmation uuid)
 returns void
 language plpgsql

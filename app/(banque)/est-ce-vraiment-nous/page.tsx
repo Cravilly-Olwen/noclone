@@ -1,6 +1,6 @@
 "use client";
 
-// Page « Est-ce vraiment nous ? » (T34, bonus).
+// Page "Est-ce vraiment nous ?" (T34, bonus).
 //
 // Pourquoi cette page ?
 // Pendant un appel qui prétend venir de Noclone, le client vérifie ici si un conseiller
@@ -9,7 +9,7 @@
 //
 // La page vérifie seulement la session, car le composant a besoin d'un client connecté.
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";

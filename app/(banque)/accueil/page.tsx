@@ -2,7 +2,7 @@
 
 // Tableau de bord, la page d'arrivée après la connexion.
 // Les soldes des comptes, les virements en cours et des raccourcis vers les autres pages.
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";

@@ -1,10 +1,10 @@
 // Carte bancaire Noclone.
 //
 // Paramètres
-//   nom                surnom de la carte, ou nom du compte lié (« Compte chèques »)
+//   nom                surnom de la carte, ou nom du compte lié ("Compte chèques")
 //   numero             numéro complet de 16 chiffres
 //   cvv                code de 3 chiffres
-//   numeroVisible      affiche le numéro entier et le CVV, sinon les 4 derniers chiffres et •••
+//   numeroVisible      affiche le numéro entier et le CVV, sinon les 4 derniers chiffres et ***
 //   couleur            cobalt, emerald, cherry ou lavender
 //   dateExpiration     date au format AAAA-MM-JJ, affichée MM/AA
 //   bloquee            une carte bloquée est grisée et porte un badge
@@ -45,7 +45,7 @@ export function CarteBancaire({
       <p className={styles.numero}>
         {numeroVisible
           ? numero.match(/.{4}/g)?.join(" ")
-          : `•••• ${derniersChiffres}`}
+          : `**** ${derniersChiffres}`}
       </p>
       <div className={styles.bas}>
         <span>{nom}</span>
@@ -53,7 +53,7 @@ export function CarteBancaire({
           <span>
             {mois}/{annee.slice(2)}
           </span>
-          <span>CVV {numeroVisible ? cvv : "•••"}</span>
+          <span>CVV {numeroVisible ? cvv : "***"}</span>
         </span>
       </div>
     </article>

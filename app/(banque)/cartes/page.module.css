@@ -53,7 +53,7 @@
   display: none;
 }
 .menu summary::after {
-  content: "▾";
+  content: "\25BE"; /* flèche vers le bas, écrite en code pour rester sur les touches du clavier */
   transition: transform 150ms ease;
 }
 .menu[open] summary::after {

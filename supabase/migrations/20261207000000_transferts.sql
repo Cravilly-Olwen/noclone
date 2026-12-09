@@ -28,7 +28,7 @@ begin
         raise exception 'Compte introuvable.';
     end if;
 
-    -- « for update » verrouille le compte source, comme dans creer_virement().
+    -- "for update" verrouille le compte source, comme dans creer_virement().
     perform 1 from public.comptes where id = compte_source for update;
 
     -- Disponible = solde moins les virements en attente, comme dans creer_virement().

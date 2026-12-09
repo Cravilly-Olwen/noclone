@@ -28,7 +28,7 @@ declare
     disponible bigint;
     nouveau    uuid;
 begin
-    -- « for update » : deux clics simultanés ne peuvent pas payer deux fois la même demande.
+    -- "for update" : deux clics simultanés ne peuvent pas payer deux fois la même demande.
     select * into demande from public.demandes_argent
     where id = id_demande and destinataire_id = auth.uid() and statut = 'en_attente'
     for update;

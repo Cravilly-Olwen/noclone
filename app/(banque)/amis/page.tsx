@@ -15,7 +15,7 @@
 //   3. La fonction SQL creer_demande_argent vérifie la signature et crée la demande.
 //   4. La page affiche le lien à envoyer à l'ami.
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -189,12 +189,12 @@ export default function PageAmis() {
   return (
     <main>
       <h1>Mes amis</h1>
-      <p>Seuls vos amis checkés peuvent vous demander de l’argent.</p>
+      <p>Seuls vos amis checkés peuvent vous demander de l&apos;argent.</p>
 
       {erreur && <p role="alert">{erreur}</p>}
 
       {amis.length === 0 ? (
-        <p>Vous n’avez encore aucun ami checké.</p>
+        <p>Vous n&apos;avez encore aucun ami checké.</p>
       ) : (
         <ul>
           {amis.map((ami) => (
@@ -214,10 +214,10 @@ export default function PageAmis() {
 
       {amis.length > 0 && (
         <section>
-          <h2>Demander de l’argent</h2>
+          <h2>Demander de l&apos;argent</h2>
           <p>
-            Votre passkey signe la demande. Votre ami saura qu’elle vient de
-            vous.
+            Votre passkey signe la demande. Votre ami saura qu&apos;elle vient
+            de vous.
           </p>
 
           <label htmlFor="destinataire">Ami</label>
@@ -304,8 +304,8 @@ export default function PageAmis() {
                   {demande.auteur_id === donnees?.clientId
                     ? `Envoyée à ${prenomAmi(demande.destinataire_id)}`
                     : `Reçue de ${prenomAmi(demande.auteur_id)}`}
-                  , {formaterMontant(demande.montant_cents)} pour «{" "}
-                  {demande.motif} »
+                  , {formaterMontant(demande.montant_cents)} pour &quot;
+                  {demande.motif}&quot;
                 </Link>
                 {badgeStatut[demande.statut]}
               </li>

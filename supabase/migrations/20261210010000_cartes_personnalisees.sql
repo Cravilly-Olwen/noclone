@@ -78,7 +78,7 @@ begin
 end;
 $$;
 
--- 4. Ajouter une carte, après une confirmation par passkey (opération « ajouter-carte »)
+-- 4. Ajouter une carte, après une confirmation par passkey (opération "ajouter-carte")
 create function public.ajouter_carte(
     id_confirmation uuid,
     compte uuid,

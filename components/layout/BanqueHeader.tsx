@@ -16,7 +16,7 @@ const liens = [
 ];
 
 // En-tête de l'espace client : la marque et les pages de la banque.
-// « use client », car il lit l'adresse pour marquer la page courante.
+// "use client", car il lit l'adresse pour marquer la page courante.
 export function BanqueHeader() {
   const chemin = usePathname();
   const router = useRouter();

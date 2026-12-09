@@ -1,5 +1,5 @@
 -- Compte sur lequel arrive le paiement d'une demande d'argent
--- L'auteur d'une demande choisit lequel de ses comptes recevra l'argent (chèques, épargne…).
+-- L'auteur d'une demande choisit lequel de ses comptes recevra l'argent (chèques, épargne...).
 -- Ce choix reste privé : il est rangé dans une table à part, que personne ne lit depuis
 -- le site. Le destinataire, qui peut lire la demande, ne voit donc pas le compte visé.
 
