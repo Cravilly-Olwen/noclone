@@ -1,0 +1,151 @@
+/* Mise en forme commune des pages de l'application (banque, connexion, Est-ce vraiment nous ?).
+   Les pages écrivent du HTML simple, sans classes : ces règles le mettent en forme depuis
+   le layout. Les composants (Button, Field, Badge) gardent leurs propres styles grâce à
+   :not([class]). */
+.contenu {
+  width: min(100% - 2 * var(--page-margin), 46rem);
+  margin-inline: auto;
+  padding-block: 48px 96px;
+}
+
+.contenu a {
+  overflow-wrap: anywhere;
+}
+
+.contenu main,
+.contenu section {
+  display: grid;
+  justify-items: start; /* les boutons gardent leur largeur au lieu de s'étirer */
+  gap: 16px;
+}
+
+.contenu main {
+  gap: 32px;
+}
+
+.contenu section {
+  width: 100%;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+/* le paragraphe sous le titre de la page sert d'introduction */
+.contenu h1 + p {
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+/* Formulaires : un panneau, les champs les uns sous les autres */
+.contenu form {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+/* un libellé seul colle à son champ, comme dans Field */
+.contenu form > label + input,
+.contenu form > label + select {
+  margin-top: -8px;
+}
+
+.contenu form > button,
+.contenu form > span {
+  justify-self: start;
+}
+
+.contenu input:not([class]),
+.contenu select:not([class]) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--night);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.contenu input:not([class]):hover,
+.contenu select:not([class]):hover {
+  border-color: var(--muted);
+}
+
+/* les boutons écrits à la main prennent l'allure du bouton secondaire */
+.contenu button:not([class]) {
+  min-height: 44px;
+  padding: 0 20px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.contenu button:not([class]):hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+/* le bouton d'envoi d'un formulaire est l'action principale : il prend l'allure du bouton principal */
+.contenu form > button[type="submit"]:not([class]) {
+  background: var(--action);
+  border-color: transparent;
+}
+
+.contenu form > button[type="submit"]:not([class]):hover:not(:disabled) {
+  background: var(--action-hover);
+}
+
+.contenu button:not([class]):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Listes : une carte par élément (virement, ami, passkey) */
+.contenu ul {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  list-style: none;
+}
+
+.contenu li {
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.contenu li > p,
+.contenu li > button {
+  margin-top: 8px;
+}
+
+/* le badge (un span) se détache du texte qui le précède */
+.contenu li > span {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.contenu p[role="alert"] {
+  color: var(--cherry);
+}
+
+/* Réponse de « Est-ce vraiment nous ? » : un panneau vert si l'appel est vrai, rouge sinon */
+.contenu section[role="status"],
+.contenu section[role="alert"] {
+  padding: 24px;
+  border: 1px solid var(--emerald);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--emerald) 8%, var(--night));
+}
+
+.contenu section[role="alert"] {
+  border-color: var(--cherry);
+  background: color-mix(in oklab, var(--cherry) 8%, var(--night));
+}
+
+.contenu p[role="status"]:empty {
+  display: none;
+}
