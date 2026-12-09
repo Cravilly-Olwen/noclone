@@ -15,7 +15,7 @@ const liens = [
   { href: "/est-ce-vraiment-nous", texte: "Un appel ?" },
 ];
 
-// En-tête de l'espace client : la marque et les pages de la banque.
+// En-tête de l'espace client, avec la marque et les pages de la banque.
 // "use client", car il lit l'adresse pour marquer la page courante.
 export function BanqueHeader() {
   const chemin = usePathname();
