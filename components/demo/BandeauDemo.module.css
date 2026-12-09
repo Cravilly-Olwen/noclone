@@ -1,0 +1,13 @@
+.bandeau {
+  width: 100%;
+  padding-block: 10px;
+  padding-inline: max(var(--page-margin), (100% - var(--max-width)) / 2);
+  background: var(--band);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.texte {
+  margin: 0;
+}
