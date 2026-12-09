@@ -1,0 +1,263 @@
+/* On garde les proportions d'un vrai billet, et tout le contenu suit sa largeur */
+.billet {
+  --encre: #151515;
+  --rouge: #e3241a;
+  --incl-x: 0;
+  --incl-y: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.15;
+  container-type: inline-size;
+  border-radius: 2.2cqw;
+  overflow: hidden;
+  color: var(--encre);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  transform: perspective(900px) rotateY(calc(var(--incl-x) * 12deg))
+    rotateX(calc(var(--incl-y) * -12deg));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.original {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.07) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(165deg, #ececec, #a8a8a8 70%, #9a9a9a);
+}
+
+/* On rend la copie en anthracite, plus terne que l'original */
+.copie {
+  --encre: #d8d5ce;
+  --rouge: #a3110b;
+  background: linear-gradient(165deg, #2c2c2c, #161616);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+}
+
+.surface p {
+  position: absolute;
+  max-width: none;
+  margin: 0;
+}
+
+.guillochage {
+  position: absolute;
+  left: 8%;
+  top: 50%;
+  width: 46cqw;
+  height: auto;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: rgba(21, 21, 21, 0.2);
+  stroke-width: 0.22;
+}
+
+.guillochage g + g {
+  stroke: rgba(227, 36, 26, 0.38);
+}
+
+.petite {
+  left: auto;
+  right: 2%;
+  top: 34%;
+  width: 26cqw;
+}
+
+.copie .guillochage {
+  stroke: rgba(255, 255, 255, 0.09);
+}
+
+.copie .guillochage g + g {
+  stroke: rgba(227, 36, 26, 0.18);
+}
+
+/* On change la couleur du fil holographique selon l'inclinaison */
+.fil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 63%;
+  width: 3.4cqw;
+  background: linear-gradient(
+    180deg,
+    #ff4d6d,
+    #ffd166,
+    #3ddc84,
+    #4cc9f0,
+    #b388ff,
+    #ff4d6d,
+    #ffd166
+  );
+  background-size: 100% 300%;
+  background-position: 50%
+    calc(50% + var(--incl-x) * 160% + var(--incl-y) * 80%);
+  opacity: 0.8;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset -1px 0 0 rgba(0, 0, 0, 0.15);
+  transition: background-position 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.7) 50%,
+    transparent 70%
+  );
+  background-size: 100% 300%;
+  animation: reflet 5s ease-in-out infinite alternate;
+}
+
+.copie .fil {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+}
+
+.marque {
+  left: 4.5cqw;
+  top: 4.5cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font-family: var(--police-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 2.9cqw;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+}
+
+.point {
+  width: 1.4cqw;
+  height: 1.4cqw;
+  border-radius: 50%;
+  background: var(--rouge);
+}
+
+.valeur {
+  right: 5cqw;
+  top: 10%;
+  font-family: var(--police-serif), "Times New Roman", serif;
+  font-size: 17cqw;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.numero {
+  right: 5cqw;
+  top: 4.5cqw;
+  font-family: var(--font-mono);
+  font-size: 2.3cqw;
+  letter-spacing: 0.08em;
+  color: var(--rouge);
+}
+
+.devise {
+  left: 4.5cqw;
+  bottom: 21%;
+  font-family: var(--police-serif), "Times New Roman", serif;
+  font-style: italic;
+  font-size: 3.4cqw;
+  letter-spacing: -0.02em;
+}
+
+/* On place les seize photons dans une fenêtre sombre où chaque point brille */
+.photons {
+  position: absolute;
+  left: 4.5cqw;
+  right: 4.5cqw;
+  bottom: 5.5%;
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  height: 7cqw;
+  padding: 0 1cqw;
+  list-style: none;
+  border-radius: 1.2cqw;
+  background: rgba(10, 10, 10, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.photon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.photon::before {
+  content: "";
+  width: 1.3cqw;
+  height: 1.3cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0.8cqw rgba(255, 255, 255, 0.9),
+    0 0 2cqw rgba(255, 214, 214, 0.6);
+}
+
+.trait {
+  position: absolute;
+  width: 3.8cqw;
+  height: 0.35cqw;
+  border-radius: 1cqw;
+  background: currentColor;
+  transform: rotate(var(--angle));
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s;
+}
+
+/* On cache le trait, qui est le secret de la banque */
+.cache .trait {
+  opacity: 0;
+}
+
+.visible {
+  color: rgba(234, 231, 224, 0.85);
+}
+
+.juste {
+  color: #3ddc84;
+}
+
+.juste::before {
+  background: #3ddc84;
+  box-shadow: 0 0 1.4cqw rgba(61, 220, 132, 0.9);
+}
+
+.faux {
+  color: #ff3b30;
+}
+
+.faux::before {
+  background: #ff3b30;
+  box-shadow: 0 0 1.4cqw rgba(255, 59, 48, 0.9);
+}
+
+@keyframes reflet {
+  from {
+    background-position: 50% 0%;
+  }
+  to {
+    background-position: 50% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billet,
+  .fil,
+  .trait {
+    transition: none;
+  }
+
+  .fil::after {
+    animation: none;
+  }
+}
