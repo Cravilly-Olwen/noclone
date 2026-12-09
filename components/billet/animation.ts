@@ -50,9 +50,13 @@ export function cadreParcours(p: number, w: number, h: number, reduit = false) {
   const H0 = Math.min(F / 2.15, h * (telephone ? 0.36 : 0.6));
   const Hs = telephone ? H0 : Math.min(H0, 464, h * 0.53);
   const g = telephone ? 8 : 36;
-  const cw = telephone ? Math.min(w * 0.46, 210) : (F - 2 * g) / 3;
-  const ch = telephone ? cw * 1.41 : Math.max(Hs, cw * 1.25);
-  const eventail = telephone ? w * 0.27 : cw * 0.98;
+  // Sur téléphone, on empile les cartes au lieu de les chevaucher, pour que chaque texte se lise
+  const pile = 12;
+  const cw = telephone ? w * 0.84 : (F - 2 * g) / 3;
+  const ch = telephone
+    ? Math.min(cw * 0.6, (h * 0.78 - 2 * pile) / 3)
+    : Math.max(Hs, cw * 1.25);
+  const eventail = cw * 0.98;
   const coupe = reduit ? 1 : douceur(segment(p, 0.26, 0.4));
   const bascule = reduit ? 1 : douceur(segment(p, 0.6, 0.76));
   const panneaux = [0, 1, 2].map((i) => {
@@ -64,9 +68,13 @@ export function cadreParcours(p: number, w: number, h: number, reduit = false) {
     const largeur = melanger(pw, cw, pivot);
     const hauteur = melanger(melanger(H0, Hs, coupe), ch, pivot);
     const x0 = (i - 1) * (pw + ecart);
-    const x = melanger(x0, (i - 1) * eventail, pivot) * (1 + 0.04 * bascule);
-    const rz = [-12, 0, 8][i] * bascule;
-    const y = [26, 0, 12][i] * bascule * (telephone ? 0.6 : 1);
+    const x = telephone
+      ? melanger(x0, 0, pivot)
+      : melanger(x0, (i - 1) * eventail, pivot) * (1 + 0.04 * bascule);
+    const rz = (telephone ? [-3, 0, 2] : [-12, 0, 8])[i] * bascule;
+    const y = telephone
+      ? melanger(0, (i - 1) * (ch + pile), pivot)
+      : [26, 0, 12][i] * bascule;
     return {
       x,
       y,
@@ -83,5 +91,25 @@ export function cadreParcours(p: number, w: number, h: number, reduit = false) {
     H0,
     panneaux,
     opaciteTitre: reduit ? 1 : melanger(0.3, 1, segment(p, 0.2, 0.4)),
+  };
+}
+
+// On donne le décalage signé le plus court entre l'élément i et l'élément actif, sur une boucle de n
+export function decalageBoucle(i: number, actif: number, n: number) {
+  let d = (((i - actif) % n) + n) % n;
+  if (d > n / 2) d -= n;
+  return d;
+}
+
+// On fait rétrécir le grand titre vers le haut pendant que le carrousel monte dessous
+export function cadreDemo(p: number, grand: number, reduit = false) {
+  const t = reduit ? 1 : douceur(segment(p, 0.46, 0.84));
+  const c = reduit ? 1 : sortieDouce(segment(p, 0.6, 0.94));
+  return {
+    echelle: melanger(grand, 1, t),
+    montee: 1 - t,
+    carrouselY: 1 - c,
+    carrouselOpacite: c,
+    sousTitreOpacite: reduit ? 1 : segment(p, 0.8, 0.94),
   };
 }

@@ -142,7 +142,39 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Sans animation, on retire la grande hauteur et on montre les cartes en éventail */
+/* Sur téléphone, les cartes empilées sont en largeur, on resserre donc leur contenu */
+@media (max-width: 759px) {
+  .cartes {
+    top: 58%;
+  }
+
+  .contenu {
+    padding: 5cqw 6cqw;
+  }
+
+  .icone {
+    position: absolute;
+    right: 6cqw;
+    top: 5cqw;
+    width: 6cqw;
+    height: 6cqw;
+  }
+
+  .contenu h3 {
+    margin-top: 0;
+    font-size: 6.4cqw;
+  }
+
+  .numero {
+    font-size: 3.2cqw;
+  }
+
+  .contenu p {
+    font-size: max(13px, 4cqw);
+  }
+}
+
+/* Sans animation, on retire la grande hauteur et on montre les cartes rangées */
 @media (prefers-reduced-motion: reduce) {
   .parcours {
     height: auto;
