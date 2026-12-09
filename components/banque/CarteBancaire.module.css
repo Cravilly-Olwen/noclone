@@ -3,6 +3,8 @@
   grid-template-rows: auto 1fr auto;
   width: min(100%, 360px);
   aspect-ratio: 85.6 / 54;
+  /* le numéro se règle sur la largeur de la carte */
+  container-type: inline-size;
   padding: 20px 24px;
   color: var(--text);
   border-radius: 16px;
@@ -48,7 +50,9 @@
 .numero {
   align-self: center;
   font-family: var(--font-mono);
-  font-size: clamp(1.125rem, 1rem + 1vw, 1.5rem);
+  /* 16 chiffres et 3 espaces tiennent sur une ligne, même sur une carte étroite */
+  font-size: min(1.5rem, 6cqi);
+  white-space: nowrap;
   letter-spacing: 0.08em;
 }
 
