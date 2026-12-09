@@ -22,6 +22,7 @@ import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { creerClient } from "@/lib/supabase/client";
+import styles from "./page.module.css";
 
 type Couleur = "cobalt" | "emerald" | "cherry" | "lavender";
 type Compte = { id: string; nom: string };
@@ -217,71 +218,94 @@ export default function PageCartes() {
 
       {cartes.length === 0 && <p>Vous n&apos;avez pas encore de carte.</p>}
 
-      {cartes.map((carte) => {
-        const visible = visibles.includes(carte.id);
-        return (
-          <section key={carte.id}>
-            <CarteBancaire
-              nom={carte.surnom ?? carte.comptes.nom}
-              numero={carte.numero}
-              cvv={carte.cvv}
-              numeroVisible={visible}
-              couleur={carte.couleur}
-              dateExpiration={carte.date_expiration}
-              bloquee={carte.bloquee}
-            />
-            <p>Débite le compte : {carte.comptes.nom}</p>
-            <Button
-              variant="secondary"
-              aria-pressed={visible}
-              onClick={() =>
-                setVisibles((v) =>
-                  visible
-                    ? v.filter((id) => id !== carte.id)
-                    : [...v, carte.id],
-                )
-              }
-            >
-              {visible
-                ? "Masquer le numéro et le CVV"
-                : "Afficher le numéro et le CVV"}
-            </Button>
-            {carte.bloquee ? (
-              <ConfirmationPasskey
-                operation="debloquer-carte"
-                variant="secondary"
-                onConfirmation={(confirmationId) =>
-                  debloquer(carte.id, confirmationId)
-                }
-              >
-                Débloquer la carte
-              </ConfirmationPasskey>
-            ) : (
-              <Button variant="danger" onClick={() => bloquer(carte.id)}>
-                Bloquer la carte
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setErreur("");
-                setCarteEditee(carte);
-              }}
-            >
-              Personnaliser
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setErreur("");
-                setCarteASupprimer(carte);
-              }}
-            >
-              Supprimer
-            </Button>
-          </section>
-        );
-      })}
+      <div className={styles.grille}>
+        {cartes.map((carte) => {
+          const visible = visibles.includes(carte.id);
+          return (
+            <div key={carte.id} className={styles.carte}>
+              <CarteBancaire
+                nom={carte.surnom ?? carte.comptes.nom}
+                numero={carte.numero}
+                cvv={carte.cvv}
+                numeroVisible={visible}
+                couleur={carte.couleur}
+                dateExpiration={carte.date_expiration}
+                bloquee={carte.bloquee}
+              />
+              <p className={styles.compte}>Débite : {carte.comptes.nom}</p>
+              <div className={styles.actions}>
+                {carte.bloquee ? (
+                  <ConfirmationPasskey
+                    operation="debloquer-carte"
+                    variant="secondary"
+                    onConfirmation={(confirmationId) =>
+                      debloquer(carte.id, confirmationId)
+                    }
+                  >
+                    Débloquer
+                  </ConfirmationPasskey>
+                ) : (
+                  <Button variant="danger" onClick={() => bloquer(carte.id)}>
+                    Bloquer
+                  </Button>
+                )}
+                <details
+                  className={styles.menu}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("menu button"))
+                      e.currentTarget.open = false;
+                  }}
+                >
+                  <summary>Options</summary>
+                  <menu>
+                    <li>
+                      <button
+                        type="button"
+                        className={styles.item}
+                        onClick={() =>
+                          setVisibles((v) =>
+                            visible
+                              ? v.filter((id) => id !== carte.id)
+                              : [...v, carte.id],
+                          )
+                        }
+                      >
+                        {visible
+                          ? "Masquer le numéro et le CVV"
+                          : "Afficher le numéro et le CVV"}
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        className={styles.item}
+                        onClick={() => {
+                          setErreur("");
+                          setCarteEditee(carte);
+                        }}
+                      >
+                        Personnaliser
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        className={`${styles.item} ${styles.danger}`}
+                        onClick={() => {
+                          setErreur("");
+                          setCarteASupprimer(carte);
+                        }}
+                      >
+                        Supprimer
+                      </button>
+                    </li>
+                  </menu>
+                </details>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
       <Modal
         open={carteEditee !== null}

@@ -15,6 +15,7 @@
 .contenu main,
 .contenu section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start; /* les boutons gardent leur largeur au lieu de s'étirer */
   gap: 16px;
 }
@@ -38,6 +39,7 @@
 /* Formulaires : un panneau, les champs les uns sous les autres */
 .contenu form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: 100%;
   padding: 24px;

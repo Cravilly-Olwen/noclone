@@ -1,0 +1,116 @@
+/* Les cartes côte à côte quand la place le permet, une par ligne sur mobile */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 32px 24px;
+  width: 100%;
+}
+
+/* chaque carte et ses actions */
+.carte {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.compte {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* le bouton principal (bloquer ou débloquer) et le menu Options sur une ligne */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.actions button,
+.menu summary {
+  min-height: 36px;
+  padding-inline: 16px;
+  font-size: 0.875rem;
+}
+
+/* Menu Options : un bouton secondaire qui déplie une liste par-dessus la page */
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu summary::after {
+  content: "▾";
+  transition: transform 150ms ease;
+}
+.menu[open] summary::after {
+  transform: rotate(180deg);
+}
+.menu summary:hover {
+  border-color: var(--muted);
+}
+.menu summary:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.menu menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: 0;
+  display: grid;
+  min-width: 240px;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px -12px var(--night);
+}
+
+/* sans le panneau des listes de Contenu.module.css */
+.menu menu li {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.item {
+  min-height: 36px;
+  width: 100%;
+  padding-inline: 12px;
+  text-align: left;
+  font-weight: 500;
+  background: none;
+  border: none;
+  border-radius: calc(var(--radius) - 4px);
+  cursor: pointer;
+}
+.item:hover,
+.item:focus-visible {
+  background: var(--night);
+}
+
+.danger {
+  color: var(--cherry);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu summary::after {
+    transition: none;
+  }
+}
