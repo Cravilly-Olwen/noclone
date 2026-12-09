@@ -69,4 +69,4 @@ Le site s’ouvre sur http://localhost:3000. Les valeurs publiques de Supabase s
 
 ## État du projet
 
-En développement. Version en ligne sur [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app), démonstration le 10 décembre 2026 (séance 14).
+Bêta en ligne depuis le 9 décembre 2026 sur [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app), en mode démonstration (une minute pour un jour). Démonstration le 10 décembre 2026 (séance 14).
