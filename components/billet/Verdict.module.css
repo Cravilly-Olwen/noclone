@@ -1,0 +1,143 @@
+.verdict {
+  padding: 40px 24px 110px;
+}
+
+.tete {
+  text-align: center;
+  font-size: clamp(15px, 1.3vw, 19px);
+  line-height: 1.4;
+  text-shadow: var(--lueur);
+}
+
+.grille {
+  max-width: 1220px;
+  margin: 40px auto 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  list-style: none;
+}
+
+.tuile {
+  position: relative;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 30px 12px 12px;
+  background: #121212;
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(234, 231, 224, 0.82);
+  transition:
+    background 0.35s,
+    color 0.35s,
+    transform 0.5s var(--courbe);
+}
+
+.rang {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--attenue);
+}
+
+.attente {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 34px;
+  opacity: 0.18;
+}
+
+.ligne {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.25;
+}
+
+.signe {
+  width: 10px;
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-size: 13px;
+  text-align: center;
+}
+
+.tuile strong {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.revelee {
+  animation: revele 0.6s var(--courbe) both;
+}
+
+.juste {
+  box-shadow: inset 0 0 0 1px rgba(61, 220, 132, 0.35);
+}
+
+.juste strong {
+  color: #3ddc84;
+}
+
+.faux {
+  background: #1c0b0a;
+  box-shadow: inset 0 0 0 1px rgba(227, 36, 26, 0.55);
+}
+
+.faux strong {
+  color: #ff5a4f;
+}
+
+.note {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--attenue);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tuile:hover {
+    background: #1e1e1e;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .faux:hover {
+    background: #2a0f0d;
+  }
+}
+
+@media (max-width: 860px) {
+  .grille {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .tuile {
+    min-height: 104px;
+    padding: 28px 8px 10px;
+    font-size: 11px;
+  }
+
+  .rang {
+    left: 8px;
+  }
+}
+
+@keyframes revele {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

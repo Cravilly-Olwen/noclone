@@ -1,0 +1,159 @@
+/* On règle les sections figées sur une hauteur d'écran qui ne suit pas la barre d'adresse */
+.manifeste {
+  position: relative;
+  height: calc(var(--hauteur-ecran, 100lvh) * 2.4);
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  height: var(--hauteur-ecran, 100lvh);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(100px, calc(var(--hauteur-ecran, 100lvh) * 0.14), 130px) 24px
+    56px;
+}
+
+.texte {
+  max-width: 1040px;
+  margin: auto;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.9vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--encre);
+}
+
+.mot {
+  opacity: 0.26;
+  transition: opacity 0.25s linear;
+}
+
+.confiance {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: 1300px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--encre);
+}
+
+.bandeau {
+  flex: 1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+
+.piste {
+  display: flex;
+  width: max-content;
+  animation: bandeau 36s linear infinite;
+}
+
+.serie {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding-right: 64px;
+  list-style: none;
+}
+
+.serie li {
+  white-space: nowrap;
+  font-size: 22px;
+  color: rgba(234, 231, 224, 0.85);
+}
+
+.serie li::after {
+  content: "·";
+  margin-left: 64px;
+  color: var(--rouge);
+}
+
+.serif {
+  font-family: var(--serif);
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.serie .capitales {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: -0.04em;
+}
+
+.gras {
+  font-weight: 500;
+  letter-spacing: -0.06em;
+}
+
+.serie .large {
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 0.62em;
+}
+
+@media (max-width: 860px) {
+  .confiance {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .serie li {
+    font-size: 18px;
+  }
+}
+
+/* Sans animation, on retire la grande hauteur et on affiche tout d'un coup */
+@media (prefers-reduced-motion: reduce) {
+  .manifeste {
+    height: auto;
+  }
+
+  .scene {
+    position: relative;
+    height: auto;
+    gap: 56px;
+  }
+
+  .mot {
+    opacity: 1 !important;
+  }
+}
+
+@keyframes bandeau {
+  to {
+    transform: translateX(-50%);
+  }
+}

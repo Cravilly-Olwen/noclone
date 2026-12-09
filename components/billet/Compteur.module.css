@@ -1,0 +1,40 @@
+.compteur {
+  display: inline-flex;
+}
+
+.colonnes {
+  display: inline-flex;
+  white-space: pre;
+}
+
+.colonne {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+
+/* On fait aussi rouler un compteur depuis 0 quand il apparaît */
+.colonne > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.7s var(--courbe);
+  animation: roule 0.9s var(--courbe) both;
+}
+
+.colonne > span > span {
+  height: 1em;
+  line-height: 1;
+}
+
+.fixe {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+}
+
+@keyframes roule {
+  from {
+    transform: translateY(0);
+  }
+}
