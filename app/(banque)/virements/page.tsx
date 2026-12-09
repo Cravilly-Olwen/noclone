@@ -6,7 +6,7 @@
 // " use client ", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -188,7 +188,7 @@ export default function PageVirements() {
     source !== destination &&
     transfertCents >= 1;
 
-  async function creerVirement(e: FormEvent) {
+  async function creerVirement(e: SubmitEvent) {
     e.preventDefault();
     setEnvoi(true);
     setErreur("");
@@ -207,7 +207,7 @@ export default function PageVirements() {
     recharger();
   }
 
-  async function transferer(e: FormEvent) {
+  async function transferer(e: SubmitEvent) {
     e.preventDefault();
     setEnvoi(true);
     setErreur("");

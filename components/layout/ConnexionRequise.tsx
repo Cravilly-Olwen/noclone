@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { creerClient } from "@/lib/supabase/client";
 
 // Affiche l'espace client seulement avec une session ouverte.
-// Sans session, envoie vers la connexion avec l'adresse actuelle dans « suite »,
+// Sans session, envoie vers la connexion avec l'adresse actuelle dans "suite",
 // pour revenir ici ensuite, par exemple sur le lien d'une demande d'argent.
 // La vraie protection reste le RLS : ceci évite seulement d'afficher des pages vides.
 export function ConnexionRequise({ children }: { children: ReactNode }) {
@@ -22,6 +22,12 @@ export function ConnexionRequise({ children }: { children: ReactNode }) {
         router.replace(`/connexion?suite=${encodeURIComponent(suite)}`);
       });
   }, [router, chemin]);
-
-  return connecte ? children : null;
+  return (
+    <div
+      hidden={!connecte}
+      style={connecte ? { display: "contents" } : undefined}
+    >
+      {children}
+    </div>
+  );
 }

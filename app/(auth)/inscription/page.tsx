@@ -13,11 +13,11 @@
 //      la fiche client et les comptes de démonstration.
 //   3. La session s'ouvre et le client arrive sur la page de connexion, déjà connecté.
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { inscrireAvecPasskey, messageErreur } from "@/lib/webauthn";
 
 export default function PageInscription() {
@@ -26,7 +26,7 @@ export default function PageInscription() {
   const [enCours, setEnCours] = useState(false);
 
   // Ouverture du compte avec les champs du formulaire.
-  async function inscrire(evenement: FormEvent<HTMLFormElement>) {
+  async function inscrire(evenement: SubmitEvent<HTMLFormElement>) {
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
     setEnCours(true);

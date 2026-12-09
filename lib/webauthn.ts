@@ -5,7 +5,7 @@
 // Elles appellent ces fonctions, qui cachent le protocole WebAuthn et les échanges avec le serveur.
 //
 // Chaque opération se fait en trois temps
-//   1. La fonction Edge « passkeys » crée un défi aléatoire.
+//   1. La fonction Edge "passkeys" crée un défi aléatoire.
 //   2. L'appareil demande l'empreinte, le visage ou le NIP, puis crée une passkey ou signe le défi.
 //      La bibliothèque SimpleWebAuthn appelle navigator.credentials et convertit les formats.
 //   3. La fonction Edge vérifie la réponse. La clé privée ne quitte jamais l'appareil.
@@ -47,7 +47,7 @@ export async function connecterAvecPasskey() {
   await ouvrirSession(tokenHash);
 }
 
-// operation est un nom court, par exemple « ouvrir-coffre ». details est facultatif,
+// operation est un nom court, par exemple "ouvrir-coffre". details est facultatif,
 // par exemple le montant d'une demande d'argent, et la passkey le signe aussi.
 // L'identifiant renvoyé doit être transmis à la fonction SQL qui réalise l'opération.
 export async function confirmerAvecPasskey(

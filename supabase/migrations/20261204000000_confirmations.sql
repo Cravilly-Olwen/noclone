@@ -7,7 +7,7 @@
 -- pour cette opération seulement.
 --
 -- Contenu
---   1. Nouveau type de défi « confirmation »
+--   1. Nouveau type de défi "confirmation"
 --   2. confirmations              confirmations obtenues et pas encore utilisées
 --   3. utiliser_confirmation()    à appeler par chaque fonction SQL d'opération sensible
 --
@@ -39,8 +39,8 @@ alter table public.confirmations enable row level security;
 -- Renvoie vrai si la confirmation existe, appartient au client connecté, concerne bien
 -- cette opération et n'a pas expiré. Elle est supprimée dans la même requête,
 -- elle ne peut donc servir qu'une seule fois.
--- « security definer » lui permet de lire la table malgré le RLS.
--- « search_path » vide empêche de la détourner vers d'autres tables.
+-- "security definer" lui permet de lire la table malgré le RLS.
+-- "search_path" vide empêche de la détourner vers d'autres tables.
 create function public.utiliser_confirmation(id_confirmation uuid, nom_operation text)
 returns boolean
 language plpgsql

@@ -34,7 +34,7 @@ create policy "Un client lit les virements de ses comptes"
 -- Le compte doit appartenir au client connecté, et le solde, moins les virements déjà
 -- en attente, doit couvrir le montant. Renvoie l'identifiant du virement.
 -- Le client choisit le délai, de 1 à 30 jours. Le minimum est imposé ici et non dans la page :
--- un fraudeur qui pousse à « envoyer tout de suite » ne peut pas descendre sous 1 jour.
+-- un fraudeur qui pousse à "envoyer tout de suite" ne peut pas descendre sous 1 jour.
 -- Démonstration, 1 minute = 1 jour : un délai de 3 jours dure donc 3 minutes.
 create function public.creer_virement(
     compte uuid,
@@ -52,7 +52,7 @@ declare
     disponible bigint;
     nouveau    uuid;
 begin
-    -- « for update » verrouille le compte : deux virements simultanés ne peuvent pas
+    -- "for update" verrouille le compte : deux virements simultanés ne peuvent pas
     -- dépenser le même argent.
     perform 1 from public.comptes where id = compte and client_id = auth.uid() for update;
     if not found then

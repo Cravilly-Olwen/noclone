@@ -1,4 +1,4 @@
-// Fonction Edge « passkeys », le serveur de Noclone pour les passkeys.
+// Fonction Edge "passkeys", le serveur de Noclone pour les passkeys.
 //
 // Pourquoi une fonction Edge ?
 // Les pages du site s'exécutent dans le navigateur du visiteur, qui peut lire, modifier
@@ -240,7 +240,7 @@ async function confirmationOptions(corps, site, domaine, requete) {
   }
   const details = corps.details ?? {};
   if (typeof details !== 'object' || Array.isArray(details) || JSON.stringify(details).length > 1000) {
-    throw new ErreurUtilisateur('Détails de l’opération invalides.');
+    throw new ErreurUtilisateur('Détails de l\'opération invalides.');
   }
 
   const passkeys = await passkeysDuClient(clientId);
@@ -285,7 +285,7 @@ async function confirmationVerifier(corps, site, domaine, requete) {
     .maybeSingle();
   if (error) throw error;
   if (!passkey) {
-    throw new ErreurUtilisateur('Cette passkey n’appartient pas à votre compte.');
+    throw new ErreurUtilisateur('Cette passkey n\'appartient pas à votre compte.');
   }
 
   await verifierSignature(reponse, defi, site, domaine, passkey);
@@ -319,7 +319,7 @@ async function ajoutOptions(corps, site, domaine, requete) {
 
   const confirmationId = String(corps.confirmationId ?? '');
   if (!FORMAT_UUID.test(confirmationId)) {
-    throw new ErreurUtilisateur('Confirmez d’abord avec une de vos passkeys.');
+    throw new ErreurUtilisateur('Confirmez d\'abord avec une de vos passkeys.');
   }
   const { data: confirmation, error } = await supabase
     .from('confirmations')
@@ -332,7 +332,7 @@ async function ajoutOptions(corps, site, domaine, requete) {
     .maybeSingle();
   if (error) throw error;
   if (!confirmation) {
-    throw new ErreurUtilisateur('Confirmez d’abord avec une de vos passkeys.');
+    throw new ErreurUtilisateur('Confirmez d\'abord avec une de vos passkeys.');
   }
 
   return await preparerNouvellePasskey('ajout', clientId, domaine);
@@ -468,7 +468,7 @@ async function enregistrerPasskey(clientId, defi, passkey) {
 
 function verifierFormatReponse(reponse) {
   if (typeof reponse?.id !== 'string' || typeof reponse?.response !== 'object') {
-    throw new ErreurUtilisateur('Réponse de l’appareil incomplète.');
+    throw new ErreurUtilisateur('Réponse de l\'appareil incomplète.');
   }
   return reponse;
 }

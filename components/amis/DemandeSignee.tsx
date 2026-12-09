@@ -42,8 +42,8 @@ export function DemandeSignee({ demande }: { demande: Demande | null }) {
       <div role="alert">
         <h2>Attention, demande non vérifiée</h2>
         <p>
-          Cette demande n’a pas été signée par un de vos amis checkés.
-          <strong> N’envoyez pas d’argent.</strong>
+          Cette demande n&apos;a pas été signée par un de vos amis checkés.
+          <strong> N&apos;envoyez pas d&apos;argent.</strong>
         </p>
         <p>
           Le compte de votre ami est peut-être piraté. Appelez-le pour vérifier.
@@ -60,12 +60,12 @@ export function DemandeSignee({ demande }: { demande: Demande | null }) {
         {demande.envoyeeParMoi ? (
           <>
             Vous demandez <strong>{montant}</strong> à {demande.destinataire}{" "}
-            pour « {demande.motif} ».
+            pour &quot;{demande.motif}&quot;.
           </>
         ) : (
           <>
-            {demande.auteur} vous demande <strong>{montant}</strong> pour «{" "}
-            {demande.motif} ».
+            {demande.auteur} vous demande <strong>{montant}</strong> pour &quot;
+            {demande.motif}&quot;.
           </>
         )}
       </p>
@@ -76,7 +76,7 @@ export function DemandeSignee({ demande }: { demande: Demande | null }) {
           {demande.auteur}
           {demande.dateCheck &&
             `, ami checké en personne le ${formaterDate(demande.dateCheck)}`}
-          . Le montant et le motif n’ont pas été modifiés.
+          . Le montant et le motif n&apos;ont pas été modifiés.
         </p>
       </div>
     </>

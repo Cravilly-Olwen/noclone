@@ -2,7 +2,7 @@
 
 // Tableau de bord, la page d'arrivée après la connexion.
 // Les soldes des comptes, les virements en cours et des raccourcis vers les autres pages.
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -126,6 +126,9 @@ export default function PageAccueil() {
         <ul>
           <li>
             <Link href="/virements">Faire un virement</Link>
+          </li>
+          <li>
+            <Link href="/cartes">Créer ou bloquer une carte ?</Link>
           </li>
           <li>
             <Link href="/amis/check">Faire un Check avec un ami</Link>

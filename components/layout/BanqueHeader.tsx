@@ -9,13 +9,14 @@ import styles from "./Header.module.css";
 const liens = [
   { href: "/accueil", texte: "Accueil" },
   { href: "/virements", texte: "Virements" },
+  { href: "/cartes", texte: "Cartes" },
   { href: "/amis", texte: "Amis" },
   { href: "/parametres/securite", texte: "Sécurité" },
   { href: "/est-ce-vraiment-nous", texte: "Un appel ?" },
 ];
 
 // En-tête de l'espace client : la marque et les pages de la banque.
-// « use client », car il lit l'adresse pour marquer la page courante.
+// "use client", car il lit l'adresse pour marquer la page courante.
 export function BanqueHeader() {
   const chemin = usePathname();
   const router = useRouter();

@@ -19,7 +19,7 @@
 //   genererCode   fonction SQL creer_code_recuperation, le code n'est affiché qu'une fois
 //                 et seule son empreinte est gardée dans la base
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -115,7 +115,7 @@ export default function PageSecurite() {
     });
     if (error) throw new Error(error.message);
     setMessage(
-      "Passkey supprimée. Retirez-la aussi des réglages de l’appareil.",
+      "Passkey supprimée. Retirez-la aussi des réglages de l'appareil.",
     );
     setVersion((v) => v + 1);
   }
@@ -161,7 +161,7 @@ export default function PageSecurite() {
         <h2>Mes passkeys</h2>
         <p>
           Vos passkeys remplacent le mot de passe. Ajoutez-en une sur un
-          deuxième appareil pour ne jamais perdre l’accès à votre compte.
+          deuxième appareil pour ne jamais perdre l&apos;accès à votre compte.
         </p>
         <ul>
           {passkeys.map((passkey) => (
@@ -169,7 +169,7 @@ export default function PageSecurite() {
               <strong>{typeAppareil(passkey.transports)}</strong>
               <br />
               Ajoutée le {formaterDate(passkey.date_creation)}
-              {" · "}
+              {" - "}
               {passkey.date_derniere_utilisation
                 ? `utilisée le ${formaterDate(passkey.date_derniere_utilisation)}`
                 : "jamais utilisée"}
@@ -189,8 +189,8 @@ export default function PageSecurite() {
         </ul>
         {dernierePasskey && (
           <p>
-            Vous n’avez qu’une passkey. Ajoutez-en une autre avant de la
-            supprimer.
+            Vous n&apos;avez qu&apos;une passkey. Ajoutez-en une autre avant de
+            la supprimer.
           </p>
         )}
         <ConfirmationPasskey
@@ -215,15 +215,15 @@ export default function PageSecurite() {
               Votre code de récupération <strong>{nouveauCode}</strong>
             </p>
             <p>
-              Notez-le maintenant, il ne sera plus affiché. L’ancien code ne
-              fonctionne plus.
+              Notez-le maintenant, il ne sera plus affiché. L&apos;ancien code
+              ne fonctionne plus.
             </p>
           </div>
         ) : (
           <p>
             {dateCode
               ? `Code créé le ${formaterDate(dateCode)}.`
-              : "Vous n’avez pas encore de code de récupération."}
+              : "Vous n'avez pas encore de code de récupération."}
           </p>
         )}
 

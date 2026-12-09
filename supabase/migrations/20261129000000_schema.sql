@@ -8,7 +8,7 @@
 -- Contenu
 --   1. clients    fiche d'identité, une par compte Supabase Auth
 --   2. passkeys   passkeys enregistrées par chaque client
---   3. defis      défis WebAuthn en attente, utilisés par la fonction Edge « passkeys »
+--   3. defis      défis WebAuthn en attente, utilisés par la fonction Edge "passkeys"
 --
 -- Sécurité
 -- RLS activé partout. Un client lit seulement sa fiche et ses passkeys, et rien ne peut être
