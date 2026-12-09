@@ -8,12 +8,12 @@
 // ce qui rend l'hameçonnage inutile.
 //
 // Déroulement
-//   1. Le client clique sur « Se connecter ». Le navigateur propose ses passkeys Noclone,
+//   1. Le client clique sur "Se connecter". Le navigateur propose ses passkeys Noclone,
 //      sans courriel à saisir.
 //   2. L'appareil signe un défi, la fonction Edge le vérifie et la session s'ouvre.
-//   3. La page renvoie vers la page demandée avant la connexion (« suite »), sinon vers l'accueil.
+//   3. La page renvoie vers la page demandée avant la connexion ("suite"), sinon vers l'accueil.
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,7 +37,7 @@ async function lirePrenom(): Promise<string | null> {
   return client?.prenom ?? "";
 }
 
-// Page où revenir après la connexion : l'adresse « suite » si elle est sur ce site, sinon l'accueil.
+// Page où revenir après la connexion : l'adresse "suite" si elle est sur ce site, sinon l'accueil.
 // Une adresse qui commence par // ou /\ mènerait vers un autre site : elle est ignorée.
 function destination(): string {
   const suite = new URLSearchParams(window.location.search).get("suite") ?? "";

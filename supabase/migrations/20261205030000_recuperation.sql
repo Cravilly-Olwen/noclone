@@ -6,7 +6,7 @@
 -- qui contrôle la boîte courriel prendrait le compte.
 --
 -- Contenu
---   1. Nouveau type de défi « recuperation »
+--   1. Nouveau type de défi "recuperation"
 --   2. codes_recuperation et empreinte_code()   un code par client, seule son empreinte est gardée
 --   3. creer_code_recuperation()                après une confirmation par passkey, page Sécurité
 --   4. verifier_code_recuperation()             pour la fonction Edge seulement

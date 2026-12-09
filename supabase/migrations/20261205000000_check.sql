@@ -9,7 +9,7 @@
 -- Contenu
 --   1. codes_check            codes affichés en QR, à usage unique
 --   2. amis                   amis checkés, une ligne dans chaque sens
---   3. creer_code_check()     après une confirmation par passkey (opération « check »)
+--   3. creer_code_check()     après une confirmation par passkey (opération "check")
 --   4. valider_code_check()   après une confirmation par passkey, renvoie le prénom de l'ami
 --
 -- Sécurité

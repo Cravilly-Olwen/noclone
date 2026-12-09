@@ -5,7 +5,7 @@
 -- (téléphone, clé USB) et supprime celle d'un appareil perdu.
 --
 -- Contenu
---   1. Nouveau type de défi « ajout », utilisé par la fonction Edge pour ajouter une passkey
+--   1. Nouveau type de défi "ajout", utilisé par la fonction Edge pour ajouter une passkey
 --   2. supprimer_passkey()   suppression d'une passkey précise
 --
 -- Sécurité

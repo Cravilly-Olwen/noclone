@@ -55,8 +55,8 @@ create policy "Un client lit les opérations de ses comptes"
 -- 3. Données de démonstration
 -- Fonction appelée automatiquement à la création d'une fiche client (voir le déclencheur plus bas).
 -- Elle ouvre un compte chèques et un compte épargne avec un mois d'historique fictif.
--- « security definer » lui permet d'écrire malgré le RLS.
--- « search_path » fixé empêche de la détourner vers d'autres tables.
+-- "security definer" lui permet d'écrire malgré le RLS.
+-- "search_path" fixé empêche de la détourner vers d'autres tables.
 create function public.creer_donnees_demo()
 returns trigger
 language plpgsql

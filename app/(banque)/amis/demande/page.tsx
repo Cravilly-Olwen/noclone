@@ -9,13 +9,13 @@
 // Un lien inventé ou modifié par un pirate ne mène donc à rien, et la page met en garde.
 //
 // Déroulement
-//   1. La page lit l'identifiant de la demande dans l'adresse (?id=…).
+//   1. La page lit l'identifiant de la demande dans l'adresse (?id=...).
 //   2. Elle lit la demande, puis le nom de l'auteur et du destinataire, et la date du Check.
 //      Le RLS ne montre une demande qu'à son auteur et à son destinataire.
 //   3. Le composant DemandeSignee affiche la demande vérifiée, ou l'avertissement.
 //   4. Le destinataire peut payer la demande (virement avec un délai court) ou la refuser.
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState, type SubmitEvent } from "react";
@@ -38,7 +38,7 @@ const FORMAT_UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Lecture de la demande
-// Renvoie « deconnecte » sans session, et null si la demande est introuvable
+// Renvoie "deconnecte" sans session, et null si la demande est introuvable
 // ou n'est pas destinée au client connecté.
 async function lireDemande(): Promise<DemandeLue | null | "deconnecte"> {
   const supabase = creerClient();
@@ -132,7 +132,7 @@ export default function PageDemande() {
 
   return (
     <main>
-      <h1>Demande d’argent</h1>
+      <h1>Demande d&apos;argent</h1>
 
       {demande === "deconnecte" ? (
         <p>

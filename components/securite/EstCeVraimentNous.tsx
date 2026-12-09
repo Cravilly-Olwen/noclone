@@ -4,17 +4,17 @@
 //
 // Pourquoi ce composant ?
 // Dans la fraude au faux conseiller, l'escroc appelle en affichant le vrai numéro de la banque
-// et demande un code ou un virement vers un « compte sécurisé ». Le numéro affiché peut être
+// et demande un code ou un virement vers un "compte sécurisé". Le numéro affiché peut être
 // falsifié, mais pas cette vérification, qui lit la base de Noclone avec la session du client.
 //
 // Déroulement
-//   1. Pendant l'appel, le client clique sur « Vérifier l'appel en cours ».
+//   1. Pendant l'appel, le client clique sur "Vérifier l'appel en cours".
 //   2. S'il existe un appel en cours vers lui, le composant affiche le prénom du conseiller
 //      et un code à 4 chiffres que le conseiller doit lire. Sinon, il dit de raccrocher.
-//   3. « J'ai raccroché » termine l'appel (fonction SQL terminer_appel_banque).
+//   3. "J'ai raccroché" termine l'appel (fonction SQL terminer_appel_banque).
 //
 // Démonstration
-// Noclone n'a pas de vrais conseillers. Le bouton « Simuler un appel de Noclone »
+// Noclone n'a pas de vrais conseillers. Le bouton "Simuler un appel de Noclone"
 // crée un appel de 5 minutes (fonction SQL simuler_appel_banque), pour montrer le cas d'un vrai appel.
 //
 // Le composant suppose que le client est connecté. La page qui l'affiche s'en occupe.
@@ -73,21 +73,21 @@ export function EstCeVraimentNous() {
   return (
     <>
       <p>
-        Quelqu’un vous appelle de la part de Noclone ? Vérifiez ici avant de
-        répondre. Le numéro affiché peut être falsifié, cette page non.
+        Quelqu&apos;un vous appelle de la part de Noclone ? Vérifiez ici avant
+        de répondre. Le numéro affiché peut être falsifié, cette page non.
       </p>
 
       <Button onClick={verifier} disabled={enCours}>
-        Vérifier l’appel en cours
+        Vérifier l&apos;appel en cours
       </Button>
 
       {erreur && <p role="alert">{erreur}</p>}
 
       {appel && (
         <section role="status">
-          <h2>Oui, c’est bien Noclone</h2>
+          <h2>Oui, c&apos;est bien Noclone</h2>
           <p>
-            <strong>{appel.conseiller}</strong>, de l’équipe Noclone, vous
+            <strong>{appel.conseiller}</strong>, de l&apos;équipe Noclone, vous
             appelle.
           </p>
           <p>
@@ -102,7 +102,7 @@ export function EstCeVraimentNous() {
             variant="secondary"
             onClick={() => appelerFonction("terminer_appel_banque")}
           >
-            J’ai raccroché
+            J&apos;ai raccroché
           </Button>
         </section>
       )}
@@ -117,7 +117,7 @@ export function EstCeVraimentNous() {
           <ul>
             <li>Ne donnez aucun code.</li>
             <li>Ne déplacez pas votre argent.</li>
-            <li>N’installez aucune application.</li>
+            <li>N&apos;installez aucune application.</li>
             <li>
               En cas de doute, rappelez-nous au numéro au dos de votre carte.
             </li>
@@ -128,8 +128,8 @@ export function EstCeVraimentNous() {
       <section>
         <h2>Démonstration</h2>
         <p>
-          Noclone est une banque fictive. Ce bouton simule l’appel d’un
-          conseiller pendant 5 minutes.
+          Noclone est une banque fictive. Ce bouton simule l&apos;appel
+          d&apos;un conseiller pendant 5 minutes.
         </p>
         <Button
           variant="secondary"

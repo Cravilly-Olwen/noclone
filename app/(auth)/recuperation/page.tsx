@@ -15,7 +15,7 @@
 //   2. L'appareil crée une nouvelle passkey, la fonction Edge la vérifie et la session s'ouvre.
 //   3. Le client arrive sur la page Sécurité pour supprimer la passkey de l'appareil perdu.
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -84,8 +84,8 @@ export default function PageRecuperation() {
       </form>
 
       <p>
-        Sans code de récupération, votre compte ne peut pas être rouvert. C’est
-        ce qui le protège.
+        Sans code de récupération, votre compte ne peut pas être rouvert.
+        C&apos;est ce qui le protège.
       </p>
       <p>
         <Link href="/connexion">Retour à la connexion</Link>

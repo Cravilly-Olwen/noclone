@@ -18,7 +18,7 @@
 //   creer_code_check     crée le code, après la confirmation par passkey
 //   valider_code_check   lie les deux comptes et renvoie le prénom de l'ami
 //
-// « use client », car la page utilise le navigateur et des états React.
+// "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -156,7 +156,7 @@ export default function PageCheck() {
           <h2>Mon code Check</h2>
           <p>
             À faire une seule fois, en personne. Votre ami scanne votre code
-            avec l’appareil photo de son téléphone.
+            avec l&apos;appareil photo de son téléphone.
           </p>
           {qr ? (
             <QrCheck lien={qr.lien} fin={qr.fin} onFin={() => setQr(null)} />
