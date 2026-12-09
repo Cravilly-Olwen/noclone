@@ -10,6 +10,9 @@ export function Header() {
         Noclone
       </Link>
       <nav aria-label="Navigation principale" className={styles.nav}>
+        <Link href="/billet-quantique" className={styles.link}>
+          Billet quantique
+        </Link>
         <Link href="/connexion" className={styles.link}>
           Se connecter
         </Link>

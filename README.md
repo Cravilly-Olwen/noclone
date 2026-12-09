@@ -19,7 +19,7 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 3. Coffre à retardement pour l'épargne.
 4. Code de détresse permettant d'ouvrir un compte factice.
 5. **Le Check** : deux amis se vérifient une fois en personne, en scannant mutuellement leur code Noclone. Ensuite, toute demande d'argent envoyée sur Instagram ou Snapchat sera signée par le téléphone de son auteur : un compte piraté ne pourra plus rien exiger.
-6. Démonstrateur de billet quantique : détection d'une contrefaçon.
+6. [Démonstrateur de billet quantique](https://noclone-fawn.vercel.app/billet-quantique) : détection d'une contrefaçon.
 
 **Bonus, si le temps le permet**
 
@@ -70,3 +70,8 @@ Le site s'ouvre sur http://localhost:3000. Les valeurs publiques de Supabase son
 ## État du projet
 
 Bêta en ligne depuis le 9 décembre 2026 sur [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app), en mode démonstration (une minute pour un jour). Démonstration le 10 décembre 2026 (séance 14).
+
+## Crédits
+
+- Le style de la page du billet quantique et les images de son héros et de sa carte de fin viennent du modèle Crimson Reach de [Kedhareswer Naidu](https://kedhar.pages.dev), sous licence MIT ([texte de la licence](licences/crimson-reach.txt)).
+- Les polices STIX Two Text et Geist de cette page sont sous licence SIL Open Font License 1.1 ([STIX Two Text](licences/OFL-stix-two-text.txt), [Geist](licences/OFL-geist.txt)). Leurs fichiers viennent des paquets Fontsource 5.3.1, en sous-ensemble latin.

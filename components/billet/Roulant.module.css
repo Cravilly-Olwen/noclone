@@ -1,0 +1,39 @@
+.roulant {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.2;
+  vertical-align: top;
+}
+
+.roulant > span {
+  grid-area: 1 / 1;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roulant > span + span {
+  transform: translateY(105%);
+}
+
+a:focus-visible .roulant > span {
+  transform: translateY(-105%);
+}
+
+a:focus-visible .roulant > span + span {
+  transform: translateY(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover .roulant > span {
+    transform: translateY(-105%);
+  }
+
+  a:hover .roulant > span + span {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roulant > span {
+    transition: none;
+  }
+}

@@ -1,0 +1,122 @@
+/* On laisse le navigateur faire défiler la barre, sans la recaler à chaque image */
+.ancrage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 40;
+}
+
+.fixe {
+  position: fixed;
+}
+
+.menu {
+  position: absolute;
+  left: 50%;
+  top: 32px;
+  transform: translateX(-50%);
+  width: calc(100% - 64px);
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px 0 36px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(rgba(70, 0, 0, 0.35), rgba(70, 0, 0, 0));
+  border: 1px solid transparent;
+  transition:
+    width 0.7s var(--courbe),
+    height 0.7s var(--courbe),
+    top 0.7s var(--courbe),
+    background 0.5s,
+    border-color 0.5s,
+    border-radius 0.7s,
+    box-shadow 0.5s,
+    padding 0.7s var(--courbe);
+}
+
+.pilule {
+  top: 16px;
+  width: min(770px, calc(100% - 32px));
+  height: 52px;
+  padding: 0 10px 0 22px;
+  border-radius: 12px;
+  background: rgba(24, 24, 24, 0.86);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.marque {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  color: var(--encre);
+}
+
+.pilule .marque {
+  font-size: 20px;
+}
+
+.liens {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 30px;
+  font-size: 14px;
+}
+
+.liens a {
+  opacity: 0.82;
+  transition: opacity 0.3s;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.connexion {
+  font-size: 13px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liens a:hover,
+  .connexion:hover {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 860px) {
+  .menu {
+    top: 12px;
+    width: calc(100% - 24px);
+    padding: 0 12px 0 16px;
+    height: 60px;
+  }
+
+  .pilule {
+    top: 12px;
+    height: 52px;
+  }
+
+  .liens {
+    display: none;
+  }
+
+  .marque {
+    font-size: 22px;
+  }
+
+  .actions {
+    gap: 12px;
+  }
+}
