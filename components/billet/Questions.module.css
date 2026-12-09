@@ -1,0 +1,190 @@
+.questions {
+  padding: 60px 0 100px;
+  overflow: hidden;
+}
+
+.scene {
+  position: relative;
+  width: min(980px, 90vw);
+  height: 340px;
+  margin: 56px auto 0;
+}
+
+.question {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 28px;
+  padding: 16px;
+  background: #151515;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  transform: translateX(calc(var(--d) * (100% + 40px))) scale(0.94);
+  opacity: 0.32;
+  transition:
+    transform 0.9s var(--courbe),
+    opacity 0.9s var(--courbe);
+}
+
+.question[data-centre] {
+  transform: none;
+  opacity: 1;
+}
+
+.panneau {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background:
+    radial-gradient(70% 70% at 50% 40%, rgba(255, 90, 60, 0.55), transparent),
+    linear-gradient(160deg, #e3241a, #6b0a06);
+  overflow: hidden;
+}
+
+.panneau span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 150px;
+  line-height: 1;
+  color: #ffe0e0;
+  text-shadow: 0 0 30px rgba(255, 214, 214, 0.6);
+}
+
+.corps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 16px 8px 0;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 1.2px
+  );
+  background-size: 12px 12px;
+  background-position: right bottom;
+}
+
+.corps h3 {
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: var(--lueur);
+}
+
+.corps figcaption {
+  font-size: clamp(15px, 1.3vw, 19.2px);
+  line-height: 1.45;
+}
+
+.marque {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+}
+
+.precedent,
+.suivant {
+  top: 153px;
+}
+
+.precedent {
+  left: -58px;
+}
+
+.suivant {
+  right: -58px;
+}
+
+.points {
+  display: flex;
+  gap: 5px;
+  width: max-content;
+  margin: 28px auto 0;
+  padding: 6px 8px;
+  border-radius: 99px;
+  background: #1a1a1a;
+}
+
+/* On agrandit la zone cliquable de chaque point sans changer son dessin */
+.points button {
+  position: relative;
+  width: 5px;
+  height: 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.3);
+  transition:
+    width 0.4s var(--courbe),
+    background 0.4s;
+}
+
+.points button::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+
+.points button[aria-current="true"] {
+  width: 16px;
+  background: var(--encre);
+}
+
+@media (max-width: 1100px) {
+  .precedent {
+    left: -6px;
+  }
+
+  .suivant {
+    right: -6px;
+  }
+}
+
+@media (max-width: 760px) {
+  .scene {
+    height: auto;
+    min-height: 470px;
+  }
+
+  .question {
+    grid-template-columns: 1fr;
+    grid-template-rows: 120px 1fr;
+    gap: 14px;
+  }
+
+  .panneau span {
+    font-size: 90px;
+  }
+
+  .corps {
+    padding: 0 4px 40px;
+  }
+
+  .marque {
+    right: 4px;
+    font-size: 15px;
+  }
+
+  .precedent,
+  .suivant {
+    top: auto;
+    bottom: -56px;
+  }
+
+  .precedent {
+    left: calc(50% - 90px);
+  }
+
+  .suivant {
+    right: calc(50% - 90px);
+  }
+
+  .points {
+    margin-top: 40px;
+  }
+}
