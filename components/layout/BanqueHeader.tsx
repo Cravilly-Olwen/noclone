@@ -27,7 +27,7 @@ export function BanqueHeader() {
 
   return (
     <header className={`${styles.header} ${styles.espaceClient}`}>
-      <Link href="/" className={styles.brand}>
+      <Link href="/accueil" className={styles.brand}>
         Noclone
       </Link>
       <nav aria-label="Espace client" className={styles.nav}>
