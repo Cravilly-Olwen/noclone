@@ -22,6 +22,7 @@ type Virement = {
   montantCents: number;
   motif: string;
   statut: "en_attente" | "execute" | "annule";
+  approbation: "en_attente" | "approuve" | "refuse" | null;
   dateExecution: string;
 };
 type Transfert = {
@@ -83,7 +84,7 @@ async function lireDonnees(): Promise<Donnees | null> {
     supabase
       .from("virements")
       .select(
-        "id, compte_id, beneficiaire_id, montant_cents, motif, statut, date_execution",
+        "id, compte_id, beneficiaire_id, montant_cents, motif, statut, approbation, date_execution",
       )
       .order("date_creation", { ascending: false })
       .throwOnError(),
@@ -134,6 +135,7 @@ async function lireDonnees(): Promise<Donnees | null> {
       montantCents: v.montant_cents,
       motif: v.motif,
       statut: v.statut,
+      approbation: v.approbation,
       dateExecution: v.date_execution,
     })),
   };
@@ -145,6 +147,7 @@ const delais = [1, 3, 7];
 const libelleStatut = {
   execute: <Badge tone="success">Envoyé</Badge>,
   annule: <Badge>Annulé</Badge>,
+  refuse: <Badge tone="danger">Refusé par votre ange gardien</Badge>,
   transfert: <Badge>Transfert</Badge>,
 };
 
@@ -260,7 +263,10 @@ export default function PageVirements() {
         texte: `Virement à ${nomAmi(v.beneficiaireId)}`,
         montantCents: v.montantCents,
         date: v.dateExecution,
-        statut: v.statut as "execute" | "annule",
+        statut:
+          v.approbation === "refuse"
+            ? ("refuse" as const)
+            : (v.statut as "execute" | "annule"),
       })),
     ...(donnees?.transferts ?? []).map((t) => ({
       cle: `transfert-${t.id}`,
@@ -313,10 +319,19 @@ export default function PageVirements() {
               <li key={v.id}>
                 <strong>{nomAmi(v.beneficiaireId)}</strong>,{" "}
                 {formaterMontant(v.montantCents)}
-                {v.motif && ` pour " ${v.motif} "`}
-                <Badge tone="warning">En attente</Badge>
+                {v.motif && ` pour "${v.motif}"`}
+                {v.approbation === "en_attente" ? (
+                  <Badge tone="warning">Attend votre ange gardien</Badge>
+                ) : (
+                  <Badge tone="warning">En attente</Badge>
+                )}
+                {v.approbation === "approuve" && (
+                  <Badge tone="success">Approuvé par votre ange gardien</Badge>
+                )}
                 <p>
-                  Part dans{" "}
+                  {v.approbation === "en_attente"
+                    ? "Partira après l'accord de votre ange gardien, au plus tôt dans "
+                    : "Part dans "}
                   <Timer
                     end={new Date(v.dateExecution).getTime()}
                     onEnd={recharger}
