@@ -14,6 +14,7 @@ type Donnees = {
   comptes: Compte[];
   envoisEnAttente: number;
   aRecevoir: number;
+  aApprouver: number;
 };
 
 // Montant en dollars canadiens, par exemple 25,00 $.
@@ -34,30 +35,32 @@ async function lireDonnees(): Promise<Donnees> {
   // Les virements échus sont exécutés d'abord, pour que les soldes soient à jour.
   await supabase.rpc("executer_virements_echus").throwOnError();
 
-  const [fiche, comptes, operations, virements, entrants] = await Promise.all([
-    // Le RLS laisse aussi lire la fiche des amis : on filtre sur soi.
-    supabase
-      .from("clients")
-      .select("prenom")
-      .eq("id", session?.user.id ?? "")
-      .single()
-      .throwOnError(),
-    supabase
-      .from("comptes")
-      .select("id, nom")
-      .order("date_creation")
-      .throwOnError(),
-    supabase
-      .from("operations")
-      .select("compte_id, montant_cents")
-      .throwOnError(),
-    supabase
-      .from("virements")
-      .select("id")
-      .eq("statut", "en_attente")
-      .throwOnError(),
-    supabase.rpc("virements_entrants").throwOnError(),
-  ]);
+  const [fiche, comptes, operations, virements, entrants, aApprouver] =
+    await Promise.all([
+      // Le RLS laisse aussi lire la fiche des amis : on filtre sur soi.
+      supabase
+        .from("clients")
+        .select("prenom")
+        .eq("id", session?.user.id ?? "")
+        .single()
+        .throwOnError(),
+      supabase
+        .from("comptes")
+        .select("id, nom")
+        .order("date_creation")
+        .throwOnError(),
+      supabase
+        .from("operations")
+        .select("compte_id, montant_cents")
+        .throwOnError(),
+      supabase
+        .from("virements")
+        .select("id")
+        .eq("statut", "en_attente")
+        .throwOnError(),
+      supabase.rpc("virements_entrants").throwOnError(),
+      supabase.rpc("virements_a_approuver").throwOnError(),
+    ]);
 
   return {
     prenom: fiche.data.prenom,
@@ -70,6 +73,7 @@ async function lireDonnees(): Promise<Donnees> {
     })),
     envoisEnAttente: virements.data.length,
     aRecevoir: (entrants.data as unknown[]).length,
+    aApprouver: (aApprouver.data as unknown[]).length,
   };
 }
 
@@ -91,6 +95,17 @@ export default function PageAccueil() {
       <p>Voici où en sont vos comptes.</p>
 
       {erreur && <p role="alert">{erreur}</p>}
+
+      {donnees && donnees.aApprouver > 0 && (
+        <section role="alert">
+          <h2>Un proche attend votre accord</h2>
+          <p>
+            {donnees.aApprouver} virement(s) attendent votre accord d&apos;ange
+            gardien.
+          </p>
+          <Link href="/parametres/ange-gardien">Voir les virements</Link>
+        </section>
+      )}
 
       <section>
         <h2>Mes comptes</h2>
@@ -140,6 +155,11 @@ export default function PageAccueil() {
           </li>
           <li>
             <Link href="/parametres/securite">Gérer mes passkeys</Link>
+          </li>
+          <li>
+            <Link href="/parametres/ange-gardien">
+              Choisir un ange gardien pour mes gros virements
+            </Link>
           </li>
         </ul>
       </section>

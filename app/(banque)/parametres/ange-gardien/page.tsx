@@ -8,6 +8,9 @@
 // Fonctions SQL utilisées
 //   choisir_ange_gardien   après une confirmation par passkey (opération "choisir-ange-gardien")
 //   retirer_ange_gardien   effectif dans 3 jours (3 minutes en démo), sans passkey
+//   virements_a_approuver  virements de vos proches qui attendent votre accord
+//   approuver_virement     après une confirmation par passkey (opération "approuver-virement")
+//   refuser_virement       sans passkey : refuser est toujours le choix prudent
 //
 // "use client", car la page utilise le navigateur et des états React.
 
@@ -25,9 +28,21 @@ type Protection = {
   seuil_cents: number;
   date_retrait: string | null;
 };
+type AApprouver = {
+  id: string;
+  auteur: string;
+  beneficiaire: string;
+  montant_cents: number;
+  motif: string;
+};
 // active : protection en place (pas de retrait demandé, ou retrait pas encore effectif).
 // Calculé à la lecture, car l'heure ne peut pas être lue pendant l'affichage.
-type Donnees = { amis: Ami[]; protection: Protection | null; active: boolean };
+type Donnees = {
+  amis: Ami[];
+  protection: Protection | null;
+  active: boolean;
+  aApprouver: AApprouver[];
+};
 
 function formaterMontant(cents: number): string {
   return (cents / 100).toLocaleString("fr-CA", {
@@ -42,7 +57,9 @@ async function lireDonnees(): Promise<Donnees> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  const [protection, amis] = await Promise.all([
+  // Les virements échus ou sans réponse depuis 7 jours sont traités d'abord.
+  await supabase.rpc("executer_virements_echus").throwOnError();
+  const [protection, amis, aApprouver] = await Promise.all([
     supabase
       .from("anges_gardiens")
       .select("ange_id, seuil_cents, date_retrait")
@@ -50,6 +67,7 @@ async function lireDonnees(): Promise<Donnees> {
       .maybeSingle()
       .throwOnError(),
     supabase.from("amis").select("ami_id").throwOnError(),
+    supabase.rpc("virements_a_approuver").throwOnError(),
   ]);
   const { data: fiches } = await supabase
     .from("clients")
@@ -64,7 +82,12 @@ async function lireDonnees(): Promise<Donnees> {
     p !== null &&
     (p.date_retrait === null ||
       new Date(p.date_retrait).getTime() > Date.now());
-  return { amis: fiches, protection: p, active };
+  return {
+    amis: fiches,
+    protection: p,
+    active,
+    aApprouver: aApprouver.data as AApprouver[],
+  };
 }
 
 export default function PageAngeGardien() {
@@ -112,6 +135,26 @@ export default function PageAngeGardien() {
     recharger();
   }
 
+  async function approuver(id: string, confirmationId: string) {
+    const { error } = await creerClient().rpc("approuver_virement", {
+      id_virement: id,
+      id_confirmation: confirmationId,
+    });
+    if (error) throw new Error(error.message);
+    setMessage("Virement approuvé. Il partira à la fin de son délai.");
+    recharger();
+  }
+
+  async function refuser(id: string) {
+    setErreur("");
+    const { error } = await creerClient().rpc("refuser_virement", {
+      id_virement: id,
+    });
+    if (error) return setErreur(error.message);
+    setMessage("Virement refusé. Il est annulé.");
+    recharger();
+  }
+
   if (donnees === undefined && !erreur) return null;
 
   const amis = donnees?.amis ?? [];
@@ -136,6 +179,37 @@ export default function PageAngeGardien() {
 
       {erreur && <p role="alert">{erreur}</p>}
       <p role="status">{message}</p>
+
+      {(donnees?.aApprouver.length ?? 0) > 0 && (
+        <section>
+          <h2>Virements à approuver</h2>
+          <p>
+            Vous êtes l&apos;ange gardien de ces proches. En cas de doute,
+            appelez-les vous-même avant de répondre.
+          </p>
+          <ul>
+            {donnees?.aApprouver.map((v) => (
+              <li key={v.id}>
+                <strong>{v.auteur}</strong> veut envoyer{" "}
+                <strong>{formaterMontant(v.montant_cents)}</strong> à{" "}
+                {v.beneficiaire}
+                {v.motif && <> pour &quot;{v.motif}&quot;</>}.
+                <ConfirmationPasskey
+                  operation="approuver-virement"
+                  onConfirmation={(confirmationId) =>
+                    approuver(v.id, confirmationId)
+                  }
+                >
+                  Approuver
+                </ConfirmationPasskey>
+                <Button variant="danger" onClick={() => refuser(v.id)}>
+                  Refuser
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {active && protection && (
         <section>
