@@ -296,7 +296,7 @@ export default function PageVirements() {
               <li key={v.id}>
                 <strong>{v.auteur}</strong> vous envoie{" "}
                 {formaterMontant(v.montant_cents)}
-                {v.motif && ` pour " ${v.motif} "`}
+                {v.motif && ` pour "${v.motif}"`}
                 <Badge tone="warning">En attente</Badge>
                 <p>
                   Arrive dans{" "}

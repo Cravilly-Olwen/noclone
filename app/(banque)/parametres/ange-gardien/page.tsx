@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Timer } from "@/components/ui/Timer";
 import { creerClient } from "@/lib/supabase/client";
+import styles from "./page.module.css";
 
 type Ami = { id: string; prenom: string; nom: string };
 type Protection = {
@@ -194,17 +195,19 @@ export default function PageAngeGardien() {
                 <strong>{formaterMontant(v.montant_cents)}</strong> à{" "}
                 {v.beneficiaire}
                 {v.motif && <> pour &quot;{v.motif}&quot;</>}.
-                <ConfirmationPasskey
-                  operation="approuver-virement"
-                  onConfirmation={(confirmationId) =>
-                    approuver(v.id, confirmationId)
-                  }
-                >
-                  Approuver
-                </ConfirmationPasskey>
-                <Button variant="danger" onClick={() => refuser(v.id)}>
-                  Refuser
-                </Button>
+                <div className={styles.actions}>
+                  <ConfirmationPasskey
+                    operation="approuver-virement"
+                    onConfirmation={(confirmationId) =>
+                      approuver(v.id, confirmationId)
+                    }
+                  >
+                    Approuver
+                  </ConfirmationPasskey>
+                  <Button variant="danger" onClick={() => refuser(v.id)}>
+                    Refuser
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
