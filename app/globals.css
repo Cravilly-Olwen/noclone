@@ -141,6 +141,12 @@ a:active {
   color: var(--text);
 }
 
+/* Un lien dans un texte est souligné pour ne pas dépendre de sa seule couleur */
+p a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 img,
 svg,
 video {
