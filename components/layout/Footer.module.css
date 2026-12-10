@@ -1,14 +1,18 @@
+/* Le pied reprend celui du billet, la mention à gauche et le lien à droite */
 .footer {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  max-width: var(--max-width);
-  margin: auto auto 0; /* le body est en flex colonne : le footer reste en bas des pages courtes */
-  padding: 32px var(--page-margin);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  width: min(100% - 2 * var(--page-margin), var(--max-width));
+  margin: auto auto 0; /* le body est en flex colonne, le footer reste en bas des pages courtes */
+  padding: 24px 0 32px;
   border-top: 1px solid var(--border);
   font-size: 0.875rem;
   color: var(--muted);
 }
 .footer strong {
+  font-weight: 500;
   color: var(--text);
 }

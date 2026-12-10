@@ -1,14 +1,22 @@
+/* Le bandeau se range sous la pilule de l'en-tête, à la même largeur */
 .bandeau {
-  width: 100%;
-  padding-block: 10px;
-  padding-inline: max(var(--page-margin), (100% - var(--max-width)) / 2);
-  background: var(--band);
-  border-bottom: 1px solid var(--border);
+  width: min(100% - 32px, 1000px);
+  margin: 12px auto 0;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 /* On retire la largeur maximale des paragraphes pour que le bandeau tienne sur une ligne */
 .texte {
   max-width: none;
+}
+
+@media (max-width: 40rem) {
+  .bandeau {
+    width: calc(100% - 24px);
+  }
 }

@@ -42,12 +42,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
+  font-weight: 500;
   list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius);
   cursor: pointer;
+  transition: background-color 300ms ease;
 }
 .menu summary::-webkit-details-marker {
   display: none;
@@ -60,11 +61,11 @@
   transform: rotate(180deg);
 }
 .menu summary:hover {
-  border-color: var(--muted);
+  background: rgba(255, 255, 255, 0.08);
 }
 .menu summary:focus-visible {
-  outline: 2px solid var(--cobalt);
-  outline-offset: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 
 .menu menu {
@@ -77,9 +78,9 @@
   padding: 4px;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 12px 32px -12px var(--night);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
 /* sans le panneau des listes de Contenu.module.css */
@@ -102,7 +103,7 @@
 }
 .item:hover,
 .item:focus-visible {
-  background: var(--night);
+  background: var(--surface-haute);
 }
 
 .danger {
@@ -110,6 +111,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .menu summary,
   .menu summary::after {
     transition: none;
   }

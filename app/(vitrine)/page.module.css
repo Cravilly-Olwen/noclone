@@ -3,6 +3,13 @@
 .hero {
   position: relative;
   isolation: isolate;
+  /* une lueur rouge derrière le titre, sous la photo, éteinte avant le bas du hero */
+  background: radial-gradient(
+    70% 50% at 15% 60%,
+    rgba(120, 10, 6, 0.5),
+    rgba(58, 3, 2, 0.2) 50%,
+    transparent 75%
+  );
   display: grid;
   align-items: end;
   min-height: calc(100dvh - var(--header-height));
@@ -39,9 +46,32 @@
   max-width: 40rem;
 }
 
+/* Les titres de la page en STIX Two Text avec la lueur blanche du billet */
+.hero h1,
+.section h2,
+.chapitre h2,
+.final h2 {
+  font-family: var(--font-serif);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-shadow: var(--lueur);
+}
+
+.section h2,
+.chapitre h2,
+.final h2 {
+  font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+}
+
+.etapes h3 {
+  letter-spacing: -0.01em;
+  text-shadow: var(--lueur-douce);
+}
+
 .hero h1 {
-  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
-  letter-spacing: -0.035em;
+  font-size: clamp(3rem, 1.6rem + 5.4vw, 5.75rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
   overflow-wrap: break-word;
   min-width: 0;
 }
@@ -64,46 +94,49 @@
   margin-top: 8px;
 }
 
-/* Chaque section prend toute la largeur pour que son fond aille d'un bord à l'autre */
+/* Les sections laissent voir la trame de points du fond, comme sur la page du billet */
 .section,
 .chapitre {
   display: grid;
   gap: 24px;
-  padding-block: 96px;
-  background: var(--night);
+  padding-block: 112px;
 }
 
-/* une pointe de la couleur de sa carte : on reconnaît la protection sans que la page devienne bariolée */
-.chapitre {
-  background: color-mix(in oklab, var(--accent) 5%, var(--night));
-}
-
+/* un trait fin sépare les chapitres, comme les rangées des notions du billet */
+.chapitre,
 .passkey {
-  background: var(--band);
+  border-top: 1px solid var(--border);
 }
 
-.section h2,
-.chapitre h2 {
-  letter-spacing: -0.035em;
+/* chaque chapitre s'éclaire de rouge derrière son titre */
+.chapitre {
+  background: radial-gradient(
+    900px 560px at 22% 0%,
+    rgba(120, 10, 6, 0.38),
+    rgba(58, 3, 2, 0.12) 50%,
+    transparent 75%
+  );
 }
 
-/* Une couleur de carte par protection, comme dans le PDF.
-   --accent colore les numéros et les détails de l'aperçu, et teinte le fond du chapitre.
+/* On garde les classes de couleur des protections, mais elles prennent toutes
+   le rouge du billet quantique pour que le site parle d'une seule voix.
    --card (le dégradé de la carte) ne sert plus depuis le retrait des mini cartes. */
+.cobalt,
+.emerald,
+.cherry,
+.lavender {
+  --accent: var(--cherry);
+}
 .cobalt {
-  --accent: var(--cobalt);
   --card: var(--card-cobalt);
 }
 .emerald {
-  --accent: var(--emerald);
   --card: var(--card-emerald);
 }
 .cherry {
-  --accent: var(--cherry);
   --card: var(--card-cherry);
 }
 .lavender {
-  --accent: var(--lavender);
   --card: var(--card-lavender);
 }
 
@@ -130,29 +163,41 @@
   transition: background-color 150ms ease;
 }
 
+/* le numéro entre parenthèses, comme (01) dans les notions du billet */
 .sommaire a::before {
-  content: counter(sommaire, decimal-leading-zero);
-  font-family: var(--font-mono);
-  color: var(--accent);
+  content: "(" counter(sommaire, decimal-leading-zero) ")";
+  color: var(--muted);
+  transition: color 300ms ease;
 }
 
 .sommaire a:hover {
   text-decoration: none;
-  background: var(--surface);
+  background: linear-gradient(
+    90deg,
+    rgba(227, 36, 26, 0.16),
+    rgba(227, 36, 26, 0.04) 45%,
+    transparent 80%
+  );
+}
+
+.sommaire a:hover::before {
+  color: var(--accent);
 }
 
 .sommaire a:focus-visible {
-  outline: 2px solid var(--cobalt);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
 .sommaire a:active {
-  background: var(--border);
+  background: rgba(227, 36, 26, 0.2);
 }
 
 .nom {
-  font-size: 1.375rem;
-  font-weight: 600;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-shadow: var(--lueur);
 }
 
 .arnaque {
@@ -172,12 +217,16 @@
   counter-increment: chapitre;
 }
 
+/* le numéro du chapitre se pose au-dessus du titre, en petit et sans lueur */
 .chapitre h2::before {
-  content: counter(chapitre, decimal-leading-zero) "\00a0\00a0";
-  font-family: var(--font-mono);
-  font-size: 0.8em;
-  font-weight: 400;
+  content: "(" counter(chapitre, decimal-leading-zero) ")";
+  display: block;
+  margin-bottom: 16px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  letter-spacing: 0;
   color: var(--accent);
+  text-shadow: none;
 }
 
 .chapitreTexte {
@@ -206,26 +255,28 @@
 }
 
 .etapes li::before {
-  content: counter(etape, decimal-leading-zero);
-  font-family: var(--font-mono);
+  content: "(" counter(etape, decimal-leading-zero) ")";
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
 .etapes h3 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
 }
 
 .etapes p {
   color: var(--muted);
 }
 
-/* Aperçu de l'application : le seul endroit riche en couleur de chaque chapitre */
+/* Aperçu de l'application, sur le fond noir éclairé de rouge des aperçus du billet */
 .apercu {
   display: grid;
   gap: 12px;
   padding: 32px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background:
+    radial-gradient(70% 90% at 50% 40%, rgba(227, 36, 26, 0.22), transparent),
+    #111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
 }
 
@@ -237,16 +288,19 @@
   gap: 8px;
 }
 
-/* tabular-nums : tous les chiffres ont la même largeur, les montants restent alignés */
+/* tabular-nums garde les chiffres à la même largeur, les montants restent alignés.
+   Le montant prend la police et la lueur du 100 imprimé sur le billet. */
 .montant {
-  font-size: 2.5rem;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  text-shadow: var(--lueur);
 }
 
 .apercuLigne .montant {
-  font-size: 2rem;
+  font-size: 2.25rem;
 }
 
 .rebours {
@@ -264,13 +318,29 @@
   margin-top: 8px;
 }
 
+/* La fin de page reprend la carte rouge du billet, posée en retrait des bords */
 .final {
   display: grid;
   justify-items: center;
   gap: 16px;
-  padding-block: 96px;
+  margin: 0 32px 32px;
+  padding-block: 128px;
   text-align: center;
-  background: var(--surface);
+  background: radial-gradient(
+    130% 70% at 50% 0%,
+    var(--vin-clair),
+    var(--vin) 70%
+  );
+  border-radius: 16px;
+}
+
+.final h2 {
+  color: var(--rose);
+  text-shadow: 0 0 14px rgba(255, 214, 214, 0.7);
+}
+
+.final .intro {
+  color: rgba(255, 224, 224, 0.85);
 }
 
 /* Mobile et tablette : tout passe sur une colonne */
@@ -289,9 +359,12 @@
     padding-block: 48px;
   }
   .section,
-  .chapitre,
+  .chapitre {
+    padding-block: 72px;
+  }
   .final {
-    padding-block: 64px;
+    margin: 0 12px 12px;
+    padding-block: 80px;
   }
   .chapitre {
     grid-template-columns: minmax(0, 1fr);
