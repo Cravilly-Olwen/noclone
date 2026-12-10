@@ -11,7 +11,7 @@ const liens = [
   { href: "/virements", texte: "Virements" },
   { href: "/cartes", texte: "Cartes" },
   { href: "/amis", texte: "Amis" },
-  { href: "/parametres/securite", texte: "Sécurité" },
+  { href: "/parametres/securite", texte: "Sécurité", actif: "/parametres" },
   { href: "/est-ce-vraiment-nous", texte: "Un appel ?" },
 ];
 
@@ -38,7 +38,9 @@ export function BanqueHeader() {
             href={lien.href}
             className={styles.link}
             // la page courante et ses sous-pages, par exemple /amis/check
-            aria-current={chemin.startsWith(lien.href) ? "page" : undefined}
+            aria-current={
+              chemin.startsWith(lien.actif ?? lien.href) ? "page" : undefined
+            }
           >
             {lien.texte}
           </Link>
