@@ -72,7 +72,7 @@ npm run test:e2e
 - `tests/rls.spec.ts` ouvre des comptes de test et vérifie qu'aucun client ne lit les données d'un autre, même entre amis checkés.
 - `tests/pages.spec.ts` charge les pages principales à 1 440 et à 390 pixels de large, puis les pages publiques dans WebKit avec l'émulation d'un iPhone.
 
-Chaque exécution crée quelques comptes fictifs en example.com, et c'est pourquoi la CI ne lance pas ces tests. Les tests lisent l'adresse du projet Supabase et la clé publishable dans `.env.local`, jamais la clé secrète. Sous Linux, WebKit demande une seule fois `sudo npx playwright install-deps webkit`.
+Chaque exécution crée quelques comptes fictifs en example.com, et c'est pourquoi la CI ne lance pas ces tests. Les tests lisent l'adresse du projet Supabase et la clé publishable dans `.env.local`, ou à défaut dans `.env`, jamais la clé secrète. Sous Linux, WebKit demande une seule fois `sudo npx playwright install-deps webkit`.
 
 ## Documents
 
