@@ -235,6 +235,15 @@ export default function PageSecurite() {
           {dateCode ? "Générer un nouveau code" : "Générer mon code"}
         </ConfirmationPasskey>
       </section>
+
+      <section>
+        <h2>Ange gardien</h2>
+        <p>
+          Un ami checké donne son accord avant vos gros virements. Un fraudeur
+          au téléphone devra aussi le convaincre.
+        </p>
+        <Link href="/parametres/ange-gardien">Gérer mon ange gardien</Link>
+      </section>
     </main>
   );
 }
