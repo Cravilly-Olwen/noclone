@@ -2,23 +2,27 @@
   display: grid;
   align-content: start;
   gap: 8px;
-  font-size: 1rem;
+  font-size: 0.9375rem;
 }
 
+/* Le champ se creuse dans le noir de la page, son contour s'éclaire au survol */
 .input {
   min-height: 44px;
   padding: 0 12px;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--night);
+  border: 1px solid var(--border-fort);
   border-radius: var(--radius);
-  transition: border-color 150ms ease;
+  transition: border-color 300ms ease;
 }
 .input::placeholder {
   color: var(--muted);
 }
 .input:hover:not(:disabled) {
   border-color: var(--muted);
+}
+.input:focus {
+  border-color: var(--text);
 }
 .input:disabled {
   opacity: 0.5;
