@@ -60,6 +60,20 @@ npm run dev
 
 Le site s'ouvre sur http://localhost:3000. Les valeurs publiques de Supabase sont déjà dans `.env`. Les clés secrètes vont dans un fichier `.env.local`, qui n'est jamais commité. C'est le cas de `ANU_QRNG_API_KEY`, la clé de l'API de l'ANU utilisée par le billet quantique. Sans elle, le site utilise un générateur de secours.
 
+## Tests
+
+Les tests de bout en bout utilisent Playwright et visent le site en ligne. Pour viser une autre adresse, on définit la variable `NOCLONE_URL`.
+
+```bash
+npx playwright install chromium webkit
+npm run test:e2e
+```
+
+- `tests/rls.spec.ts` ouvre des comptes de test et vérifie qu'aucun client ne lit les données d'un autre, même entre amis checkés.
+- `tests/pages.spec.ts` charge les pages principales à 1 440 et à 390 pixels de large, puis les pages publiques dans WebKit avec l'émulation d'un iPhone.
+
+Chaque exécution crée quelques comptes fictifs en example.com, et c'est pourquoi la CI ne lance pas ces tests. Les tests lisent l'adresse du projet Supabase et la clé publishable dans `.env.local`, jamais la clé secrète. Sous Linux, WebKit demande une seule fois `sudo npx playwright install-deps webkit`.
+
 ## Documents
 
 - [Proposition de projet et plan de travail (PDF)](docs/8web101-projet-libre-proposition-noclone.pdf) et sa [source HTML](docs/proposition.html)

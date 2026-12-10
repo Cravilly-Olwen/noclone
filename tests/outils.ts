@@ -1,0 +1,82 @@
+import fs from "node:fs";
+import { createClient } from "@supabase/supabase-js";
+import type { BrowserContext, Page } from "@playwright/test";
+
+// Outils partagés par les tests de bout en bout.
+
+let dernierHorodatage = 0;
+
+// On crée un courriel unique pour chaque compte de test
+export function courrielTest() {
+  dernierHorodatage = Math.max(Date.now(), dernierHorodatage + 1);
+  return `t20-${dernierHorodatage}@example.com`;
+}
+
+// On lit seulement l'adresse du projet et la clé publishable dans .env.local
+function lireEnvironnement() {
+  const contenu = fs.readFileSync(".env.local", "utf8");
+  const valeur = (nom: string) => {
+    const ligne = contenu.match(new RegExp(`^${nom}=(.*)$`, "m"));
+    if (!ligne) throw new Error(`${nom} manque dans .env.local`);
+    return ligne[1].trim().replace(/^["']|["']$/g, "");
+  };
+  return {
+    url: valeur("NEXT_PUBLIC_SUPABASE_URL"),
+    cle: valeur("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+  };
+}
+
+// On branche un authentificateur virtuel qui accepte tout de suite, comme un NIP déjà saisi
+export async function brancherAuthentificateur(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+}
+
+// On ouvre un compte par passkey et on attend l'arrivée sur l'accueil
+export async function ouvrirCompte(page: Page, courriel: string) {
+  await brancherAuthentificateur(page);
+  await page.goto("/inscription");
+  await page.getByLabel("Prénom").fill("Test");
+  await page.getByLabel("Nom", { exact: true }).fill("T20");
+  await page.getByLabel("Courriel").fill(courriel);
+  await page.getByRole("button", { name: "Ouvrir mon compte" }).click();
+  await page.waitForURL("**/accueil", { timeout: 30_000 });
+}
+
+// On relit le jeton d'accès dans le cookie de session de Supabase
+async function jetonAcces(contexte: BrowserContext) {
+  const morceaux = (await contexte.cookies())
+    .filter((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name))
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  if (morceaux.length === 0)
+    throw new Error("Aucune session dans le navigateur");
+  let valeur = decodeURIComponent(morceaux.map((c) => c.value).join(""));
+  if (valeur.startsWith("base64-")) {
+    valeur = Buffer.from(valeur.slice(7), "base64url").toString("utf8");
+  }
+  return JSON.parse(valeur).access_token as string;
+}
+
+// On crée un client Supabase qui agit avec la session du navigateur
+export async function clientSupabase(contexte: BrowserContext) {
+  const { url, cle } = lireEnvironnement();
+  const jeton = await jetonAcces(contexte);
+  const client = createClient(url, cle, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${jeton}` } },
+  });
+  const { sub } = JSON.parse(
+    Buffer.from(jeton.split(".")[1], "base64url").toString("utf8"),
+  );
+  return { client, id: sub as string };
+}
