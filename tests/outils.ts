@@ -12,13 +12,18 @@ export function courrielTest() {
   return `t20-${dernierHorodatage}@example.com`;
 }
 
-// On lit seulement l'adresse du projet et la clé publishable dans .env.local
+// On lit seulement l'adresse du projet et la clé publishable
+// Comme Next.js on prend .env.local en priorité puis .env
 function lireEnvironnement() {
-  const contenu = fs.readFileSync(".env.local", "utf8");
+  const fichiers = [".env.local", ".env"]
+    .filter((fichier) => fs.existsSync(fichier))
+    .map((fichier) => fs.readFileSync(fichier, "utf8"));
   const valeur = (nom: string) => {
-    const ligne = contenu.match(new RegExp(`^${nom}=(.*)$`, "m"));
-    if (!ligne) throw new Error(`${nom} manque dans .env.local`);
-    return ligne[1].trim().replace(/^["']|["']$/g, "");
+    for (const contenu of fichiers) {
+      const ligne = contenu.match(new RegExp(`^${nom}=(.*)$`, "m"));
+      if (ligne) return ligne[1].trim().replace(/^["']|["']$/g, "");
+    }
+    throw new Error(`${nom} manque dans .env.local et dans .env`);
   };
   return {
     url: valeur("NEXT_PUBLIC_SUPABASE_URL"),
