@@ -1,37 +1,79 @@
-import { expect, test, type Browser } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { clientSupabase, courrielTest, ouvrirCompte } from "./outils";
 
 // Les règles RLS doivent empêcher un client de voir les données d'un autre.
-// On ouvre deux comptes A et B sans les checker.
+// On ouvre trois comptes A, B et C. Seuls B et C font le Check.
 // A essaie ensuite de lire et de modifier les données de B.
+// C peut lire la fiche de B, mais rien d'autre.
 
 type Ligne = Record<string, unknown>;
+type Session = {
+  client: SupabaseClient;
+  id: string;
+  page: Page;
+  contexte: BrowserContext;
+};
 
-let a: { client: SupabaseClient; id: string };
-let b: { client: SupabaseClient; id: string };
+let a: Session;
+let b: Session;
+let c: Session;
 let comptesB: string[] = [];
 let carteB = "";
 
-async function ouvrirSession(browser: Browser) {
+async function ouvrirSession(browser: Browser): Promise<Session> {
   const contexte = await browser.newContext();
   const page = await contexte.newPage();
   const courriel = courrielTest();
   await ouvrirCompte(page, courriel);
   console.log(`Compte de test ouvert ${courriel}`);
-  const session = await clientSupabase(contexte);
-  await contexte.close();
-  return session;
+  return { ...(await clientSupabase(contexte)), page, contexte };
 }
 
 test.beforeAll(async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   a = await ouvrirSession(browser);
   b = await ouvrirSession(browser);
+  c = await ouvrirSession(browser);
 
-  // On relève les comptes et la carte de B avec sa propre session
-  const comptes = await b.client.from("comptes").select("id");
-  comptesB = (comptes.data ?? []).map((c) => c.id);
+  // B affiche son code Check et on le lit dans la réponse de creer_code_check
+  await b.page.goto("/amis/check");
+  const reponseCode = b.page.waitForResponse("**/rpc/creer_code_check");
+  await b.page.getByRole("button", { name: "Afficher mon code" }).click();
+  const code = (await (await reponseCode).json()) as string;
+
+  // C ouvre le lien du code et valide le Check avec sa passkey
+  await c.page.goto(`/amis/check?code=${code}`);
+  await c.page.getByRole("button", { name: "Valider le Check" }).click();
+  await expect(c.page.getByText("Check réussi")).toBeVisible();
+
+  // B signe une demande d'argent pour C
+  await b.page.goto("/amis");
+  await b.page.getByLabel("Ami", { exact: true }).selectOption(c.id);
+  await b.page.getByLabel("Montant ($)").fill("12,34");
+  await b.page.getByLabel("Motif").fill("Test T20");
+  await b.page.getByRole("button", { name: "Signer la demande" }).click();
+  await expect(b.page.getByText("Demande signée")).toBeVisible();
+
+  // B envoie aussi un virement à C avec le plus long délai
+  const comptes = await b.client.from("comptes").select("id, type");
+  comptesB = (comptes.data ?? []).map((compte) => compte.id);
+  const cheque = comptes.data?.find((compte) => compte.type === "cheque");
+  const virement = await b.client.rpc("creer_virement", {
+    compte: cheque?.id,
+    beneficiaire_virement: c.id,
+    montant: 100,
+    motif_virement: "Test T20",
+    delai_jours: 30,
+  });
+  expect(virement.error).toBeNull();
+
   const cartes = await b.client.from("cartes").select("id");
   carteB = cartes.data?.[0]?.id ?? "";
 
@@ -39,11 +81,24 @@ test.beforeAll(async ({ browser }) => {
   await b.client.rpc("simuler_appel_banque");
 });
 
-test("B voit bien ses propres données", async () => {
+test.afterAll(async () => {
+  for (const session of [a, b, c]) await session?.contexte.close();
+});
+
+// La table comptes_demandes n'est lisible par personne, pas même par B
+test("B voit bien ses nouvelles lignes", async () => {
   expect(comptesB.length).toBeGreaterThan(0);
   expect(carteB).not.toBe("");
-  const appels = await b.client.from("appels_banque").select("id");
-  expect(appels.data?.length).toBe(1);
+  for (const table of [
+    "amis",
+    "demandes_argent",
+    "virements",
+    "appels_banque",
+  ]) {
+    const lignes = await b.client.from(table).select("*");
+    console.log(`${table} ${lignes.data?.length} ligne(s) pour B`);
+    expect(lignes.data?.length).toBeGreaterThan(0);
+  }
 });
 
 // Pour chaque table on dit comment reconnaître et demander une ligne de B
@@ -75,7 +130,14 @@ const tables: {
     deB: (l) => l.auteur_id === b.id || l.destinataire_id === b.id,
     filtreB: () => `auteur_id.eq.${b.id},destinataire_id.eq.${b.id}`,
   },
-  ...["operations", "virements", "comptes_demandes", "cartes"].map((nom) => ({
+  {
+    nom: "virements",
+    deB: (l) =>
+      comptesB.includes(l.compte_id as string) || l.beneficiaire_id === b.id,
+    filtreB: () =>
+      `compte_id.in.(${comptesB.join(",")}),beneficiaire_id.eq.${b.id}`,
+  },
+  ...["operations", "comptes_demandes", "cartes"].map((nom) => ({
     nom,
     deB: (l: Ligne) => comptesB.includes(l.compte_id as string),
     filtreB: () => `compte_id.in.(${comptesB.join(",")})`,
@@ -107,6 +169,32 @@ for (const table of tables) {
     }
   });
 }
+
+test("C lit la fiche de B, son ami checké", async () => {
+  const fiche = await c.client
+    .from("clients")
+    .select("id, prenom")
+    .eq("id", b.id);
+  expect(fiche.error).toBeNull();
+  expect(fiche.data?.length).toBe(1);
+});
+
+test("C ne lit ni les comptes, ni les opérations, ni les cartes, ni les passkeys de B", async () => {
+  const lectures = {
+    comptes: await c.client.from("comptes").select("*").eq("client_id", b.id),
+    operations: await c.client
+      .from("operations")
+      .select("*")
+      .in("compte_id", comptesB),
+    cartes: await c.client.from("cartes").select("*").in("compte_id", comptesB),
+    passkeys: await c.client.from("passkeys").select("*").eq("client_id", b.id),
+  };
+  for (const [table, lecture] of Object.entries(lectures)) {
+    console.log(`${table} ${lecture.data?.length ?? 0} ligne(s) de B pour C`);
+    expect(lecture.error).toBeNull();
+    expect(lecture.data).toEqual([]);
+  }
+});
 
 test("A ne peut pas écrire directement dans une table", async () => {
   // On tente de se créditer de l'argent sans passer par une fonction du serveur
