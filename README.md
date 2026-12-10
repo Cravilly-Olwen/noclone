@@ -12,17 +12,22 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 
 ## Fonctionnalités
 
-**Essentiel, démontré à la séance 14**
+**En place dans la bêta**
 
 1. Connexion par passkey, sans mot de passe.
-2. Délai de sécurité annulable pour les virements vers un nouveau bénéficiaire.
-3. Coffre à retardement pour l'épargne.
-4. Code de détresse permettant d'ouvrir un compte factice.
-5. **Le Check** : deux amis se vérifient une fois en personne, en scannant mutuellement leur code Noclone. Ensuite, toute demande d'argent envoyée sur Instagram ou Snapchat sera signée par le téléphone de son auteur : un compte piraté ne pourra plus rien exiger.
-6. [Démonstrateur de billet quantique](https://noclone-fawn.vercel.app/billet-quantique) : détection d'une contrefaçon.
+2. Virements à délai, annulables, uniquement vers un ami checké.
+3. **Le Check** : deux amis se vérifient une fois en personne, en scannant mutuellement leur code Noclone. Ensuite, toute demande d'argent envoyée sur Instagram ou Snapchat sera signée par le téléphone de son auteur : un compte piraté ne pourra plus rien exiger.
+4. Demandes d'argent signées par la passkey de leur auteur.
+5. Cartes : blocage en un clic, déblocage avec la passkey.
+6. "Un appel ?" : vérification des appels bancaires.
+7. Ange gardien : un proche co-valide les virements inhabituels.
+8. Code de récupération, pour remplacer des passkeys perdues.
+9. [Démonstrateur de billet quantique](https://noclone-fawn.vercel.app/billet-quantique) : détection d'une contrefaçon.
 
-**Bonus, si le temps le permet**
+**Prévu, pas encore en place**
 
+- Coffre à retardement pour l'épargne.
+- Code de détresse permettant d'ouvrir un compte factice.
 - **Quittes** : les dépenses entre amis vérifiées se règlent d'elles-mêmes, sans virement ni relance.
   - Les deux amis décident ensemble de la fréquence du Check : chaque semaine (par défaut), chaque jour, ou dès que le solde atteint le montant convenu.
   - À chaque date d'échéance, Noclone additionne les dettes dans les deux sens et ne transfère que la différence.
@@ -30,9 +35,7 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
   - Chaque dette est validée par le téléphone de la personne qui doit, dans la limite fixée lors du Check.
   - Seules les dettes de plus de 24 heures sont réglées, chacune pouvant être contestée dans ce délai.
   - Les amis situés à proximité sont détectés par Bluetooth (simulation lors de la démonstration).
-- Ange gardien : un proche co-valide les virements inhabituels.
 - Journal d'accès : qui a vu votre dossier.
-- "Est-ce vraiment nous ?" : vérification des appels bancaires.
 
 ## Équipe
 
