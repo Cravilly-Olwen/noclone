@@ -104,17 +104,25 @@
 
 .points {
   display: flex;
-  gap: 5px;
   width: max-content;
   margin: 28px auto 0;
-  padding: 6px 8px;
+  padding: 0 4px;
   border-radius: 99px;
   background: #1a1a1a;
 }
 
-/* On agrandit la zone cliquable de chaque point sans changer son dessin */
+/* Chaque bouton fait 24 px de côté et le point visible est dessiné au centre */
 .points button {
-  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  background: transparent;
+}
+
+.points button::before {
+  content: "";
   width: 5px;
   height: 5px;
   border-radius: 5px;
@@ -124,13 +132,7 @@
     background 0.4s;
 }
 
-.points button::after {
-  content: "";
-  position: absolute;
-  inset: -10px -4px;
-}
-
-.points button[aria-current="true"] {
+.points button[aria-current="true"]::before {
   width: 16px;
   background: var(--encre);
 }
