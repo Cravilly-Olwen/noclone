@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <title>Noclone, charte graphique, version 2</title>
+    <link rel="stylesheet" href="charte.css" />
+  </head>
+  <body>
+    <!-- 1. Couverture -->
+    <section class="page couverture">
+      <p class="signature">
+        Proposée par Olwen Cravilly-Mitaine, mise à jour par Jeremy Girard<br />
+        Version 2, décembre 2026
+      </p>
+      <p class="marque">Noclone</p>
+      <h1>Charte graphique</h1>
+      <p class="slogan">Copiez-nous. Vous n'y arriverez pas.</p>
+      <img
+        class="photo"
+        src="../../../public/img/cartes-noclone.jpg"
+        alt="Les cartes Noclone alignées en diagonale sur fond noir"
+      />
+      <div class="bas">
+        <p>
+          Projet libre de 8WEB101<br />
+          Université du Québec à Chicoutimi
+        </p>
+        <p>Noclone est une banque fictive.</p>
+      </div>
+    </section>
+
+    <!-- 2. Principes -->
+    <section class="page">
+      <h2 class="titre">Trois principes.<span>Le reste en découle.</span></h2>
+      <p class="sous-titre">
+        Cette version décrit le site livré sur noclone-fawn.vercel.app. Chaque
+        valeur citée vient de son code, surtout de app/globals.css.
+      </p>
+      <div class="corps">
+        <img
+          class="apercu"
+          src="captures/vitrine-ordinateur.jpg"
+          alt="La vitrine de Noclone sur ordinateur"
+        />
+        <div class="grille-3 principes">
+          <div class="colonne">
+            <h3>Le fond noir</h3>
+            <p>
+              Toutes les pages sont noires, <code>#000</code>, avec une lumière
+              rouge sombre en haut et en bas. Les tuiles passent au gris
+              <code>#141414</code> pour se détacher.
+            </p>
+          </div>
+          <div class="colonne">
+            <h3>Un seul rouge</h3>
+            <p>
+              Le rouge <code>#e3241a</code> porte le bouton principal et les
+              alertes. Il fonce en <code>#c81d14</code> au survol. Sa variante
+              claire <code>#ec6a63</code> garde un petit texte lisible sur le
+              gris.
+            </p>
+          </div>
+          <div class="colonne">
+            <h3>Chaque état en toutes lettres</h3>
+            <p>
+              Un état porte toujours un mot, comme En attente, Envoyé ou
+              Bloquée. La couleur du badge le souligne mais ne le remplace
+              jamais.
+            </p>
+          </div>
+        </div>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">2 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 3. Logo -->
+    <section class="page">
+      <h2 class="titre">Le logo.<span>Un nom en italique.</span></h2>
+      <p class="sous-titre">
+        Le site n'a pas de symbole. Le nom s'écrit en STIX Two Text italique,
+        avec une majuscule, et l'onglet du navigateur montre une icône en Space
+        Mono.
+      </p>
+      <div class="corps">
+        <p class="logo-grand">Noclone</p>
+        <div class="logo-scene">
+          <div class="tuile">
+            <h3>Dans l'en-tête</h3>
+            <img
+              class="capture"
+              src="captures/entete-public-ordinateur.png"
+              alt="L'en-tête du site avec le nom Noclone à gauche"
+            />
+            <p>
+              Le nom fait <code>1.375rem</code>, soit 22 px, en
+              <code>--text</code> <code>#eae7e0</code>, avec un interlettrage de
+              <code>-0.03em</code>. Il ne change pas de couleur au survol.
+            </p>
+          </div>
+          <div class="tuile">
+            <h3>Dans l'onglet</h3>
+            <div class="icones">
+              <img src="../../../public/icon.svg" width="96" height="96" alt="L'icône d'onglet de Noclone" />
+              <img src="../../../public/icon.svg" width="48" height="48" alt="" />
+              <img src="../../../public/icon.svg" width="24" height="24" alt="" />
+            </div>
+            <p>
+              Un carré de 64 unités aux coins de 12, fond <code>#0f1014</code>,
+              avec noclone en Space Mono gras de 13 unités et en
+              <code>#eef0f4</code>. Contraste de 16,7 pour 1.
+            </p>
+          </div>
+          <div class="tuile">
+            <h3>Espace libre</h3>
+            <p>
+              Dans l'en-tête, 22 px séparent le nom du bord gauche et 24 px le
+              séparent des liens. Rien d'autre ne se pose dans cet espace.
+            </p>
+          </div>
+          <div class="tuile">
+            <h3>Tailles minimales</h3>
+            <p>
+              Le nom fait 26 px dans le grand menu du billet quantique et descend
+              à 20 px dans son menu en pilule. L'icône est dessinée sur 64 unités
+              et le navigateur la réduit pour l'onglet.
+            </p>
+          </div>
+        </div>
+        <p class="interdits">
+          Ne pas écrire le nom en romain, en gras ni en majuscules. Ne pas le
+          colorer en rouge, lui ajouter un halo ni le déformer. Sur les cartes
+          bancaires, il passe en Space Mono gras.
+        </p>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">3 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 4. Couleurs -->
+    <section class="page">
+      <h2 class="titre">Peu de couleurs.<span>Chacune a un rôle.</span></h2>
+      <p class="sous-titre">
+        Les variables viennent de app/globals.css. Le contraste suit les WCAG et
+        se calcule sur le fond où la couleur apparaît vraiment.
+      </p>
+      <div class="corps">
+        <table class="couleurs">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Code</th>
+              <th>Rôle</th>
+              <th>Contraste sur son fond</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="groupe"><td colspan="4">Fonds et encre</td></tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #000"></span><code>--night</code></td>
+              <td><code>#000</code></td>
+              <td>Fond de toutes les pages</td>
+              <td class="contraste">17,0 pour 1 avec <code>--text</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #141414"></span><code>--surface</code></td>
+              <td><code>#141414</code></td>
+              <td>Tuiles, formulaires et fenêtre</td>
+              <td class="contraste">14,9 pour 1 avec <code>--text</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #1d1d1d"></span><code>--surface-haute</code></td>
+              <td><code>#1d1d1d</code></td>
+              <td>Survol des choix du menu Options des cartes</td>
+              <td class="contraste">13,7 pour 1 avec <code>--text</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #242424"></span><code>--border</code></td>
+              <td><code>#242424</code></td>
+              <td>Filets entre les sections, décor</td>
+              <td class="contraste">1,35 pour 1 sur <code>--night</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #3a3a3a"></span><code>--border-fort</code></td>
+              <td><code>#3a3a3a</code></td>
+              <td>Contour des champs au repos</td>
+              <td class="contraste">1,85 pour 1 sur <code>--night</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #eae7e0"></span><code>--text</code></td>
+              <td><code>#eae7e0</code></td>
+              <td>Texte, encre crème</td>
+              <td class="contraste">17,0 sur <code>--night</code>, 14,9 sur <code>--surface</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #9c9a94"></span><code>--muted</code></td>
+              <td><code>#9c9a94</code></td>
+              <td>Texte secondaire et aides</td>
+              <td class="contraste">7,46 sur <code>--night</code>, 6,55 sur <code>--surface</code></td>
+            </tr>
+            <tr class="groupe"><td colspan="4">Le rouge et ses tons</td></tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #e3241a"></span><code>--rouge</code></td>
+              <td><code>#e3241a</code></td>
+              <td>Bouton principal, contour d'alerte, trait de la page courante</td>
+              <td class="contraste">4,63 pour 1 avec le blanc dessus</td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #c81d14"></span><code>--rouge-hover</code></td>
+              <td><code>#c81d14</code></td>
+              <td>Bouton principal au survol</td>
+              <td class="contraste">5,77 pour 1 avec le blanc dessus</td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #ec6a63"></span><code>--rouge-clair</code></td>
+              <td><code>#ec6a63</code></td>
+              <td>Petit texte rouge, erreurs, badge d'alerte, action risquée</td>
+              <td class="contraste">5,97 sur <code>--surface</code>, 6,81 sur <code>--night</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #3a0302"></span><code>--vin</code></td>
+              <td><code>#3a0302</code></td>
+              <td>Fonds dégradés, bas du bandeau final de la vitrine</td>
+              <td class="contraste">14,2 pour 1 avec <code>--rose</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #6b0a06"></span><code>--vin-clair</code></td>
+              <td><code>#6b0a06</code></td>
+              <td>Fonds dégradés, haut du bandeau final</td>
+              <td class="contraste">10,2 pour 1 avec <code>--rose</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #ffe0e0"></span><code>--rose</code></td>
+              <td><code>#ffe0e0</code></td>
+              <td>Titre du bandeau final de la vitrine</td>
+              <td class="contraste">10,2 sur <code>--vin-clair</code></td>
+            </tr>
+            <tr class="groupe"><td colspan="4">États</td></tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #5fe3ac"></span><code>--emerald</code></td>
+              <td><code>#5fe3ac</code></td>
+              <td>Succès, comme Envoyé ou Verrouillé</td>
+              <td class="contraste">11,5 sur <code>--surface</code>, 13,1 sur <code>--night</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #ffc163"></span><code>--amber</code></td>
+              <td><code>#ffc163</code></td>
+              <td>Attente, comme En attente</td>
+              <td class="contraste">11,5 sur <code>--surface</code>, 13,1 sur <code>--night</code></td>
+            </tr>
+            <tr>
+              <td class="nom"><span class="pastille" style="background: #fff"></span><code>--action-texte</code></td>
+              <td><code>#fff</code></td>
+              <td>Texte du bouton principal</td>
+              <td class="contraste">4,63 sur <code>--rouge</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="petit" style="margin-top: 14px">
+          Trois alias gardent les composants lisibles. <code>--action</code> vaut
+          <code>--rouge</code>, <code>--action-hover</code> vaut
+          <code>--rouge-hover</code> et <code>--accent</code> vaut
+          <code>--rouge-clair</code>. Le contour d'un champ reste discret, et le
+          champ se repère par son fond noir dans une tuile grise, par son libellé
+          et par un contour crème au focus.
+        </p>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">4 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 5. Typographie -->
+    <section class="page">
+      <h2 class="titre">Trois polices.<span>Chacune son rôle.</span></h2>
+      <p class="sous-titre">
+        STIX Two Text pour les titres et les montants, Geist pour lire, Space
+        Mono pour les chiffres et les codes. Les trois sont sous licence SIL OFL
+        et servies par le site lui-même.
+      </p>
+      <div class="corps">
+        <div class="familles">
+          <div>
+            <p class="aa" style="font-family: var(--serif)">Aa</p>
+            <p class="petit">STIX Two Text 400, droit et italique</p>
+          </div>
+          <div>
+            <p class="aa" style="font-family: var(--sans)">Aa</p>
+            <p class="petit">Geist 400 et 500</p>
+          </div>
+          <div>
+            <p class="aa" style="font-family: var(--mono)">01</p>
+            <p class="petit">Space Mono 400 et 700</p>
+          </div>
+        </div>
+        <div class="specimens">
+          <div class="specimen">
+            <p class="etiquette">Titre de la vitrine, STIX Two Text, jusqu'à 5,75 rem, soit 92 px</p>
+            <p class="exemple" style="font-family: var(--serif); font-size: 92px; line-height: 1; letter-spacing: -0.045em">Copiez-nous.</p>
+          </div>
+          <div class="specimen">
+            <p class="etiquette">Titre de page, STIX Two Text, jusqu'à 3,75 rem, soit 60 px</p>
+            <p class="exemple" style="font-family: var(--serif); font-size: 60px; line-height: 1.05; letter-spacing: -0.04em">Bonjour Julie</p>
+          </div>
+          <div class="specimen">
+            <p class="etiquette">Montant, STIX Two Text, 3 rem, soit 48 px, chiffres de même largeur</p>
+            <p class="exemple" style="font-family: var(--serif); font-size: 48px; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">2 445,37 $</p>
+          </div>
+          <div class="specimen">
+            <p class="etiquette">Sous-titre, STIX Two Text, jusqu'à 2 rem, soit 32 px</p>
+            <p class="exemple" style="font-family: var(--serif); font-size: 32px; line-height: 1.05; letter-spacing: -0.03em">Nouveau virement</p>
+          </div>
+          <div class="specimen">
+            <p class="etiquette">Texte, Geist 400, 1 rem, soit 16 px, interligne 1,6</p>
+            <p class="exemple" style="font-size: 16px; line-height: 1.6">Chaque virement part après le délai que vous choisissez.</p>
+          </div>
+          <div class="specimen">
+            <p class="etiquette">Bouton, Geist 500, 0,9375 rem, soit 15 px</p>
+            <p class="exemple" style="font-size: 15px; font-weight: 500">Ouvrir un compte</p>
+          </div>
+          <div class="specimen">
+            <p class="etiquette">Aide, Geist 400, 0,8125 rem, soit 13 px, en <code>--muted</code></p>
+            <p class="exemple" style="font-size: 13px; color: var(--muted)">Facultatif</p>
+          </div>
+          <div class="specimen">
+            <p class="etiquette">Chiffres, Space Mono 400, 1,5 rem au plus, soit 24 px</p>
+            <p class="exemple" style="font-family: var(--mono); font-size: 24px; letter-spacing: 0.08em">**** 6314</p>
+          </div>
+        </div>
+        <p class="petit" style="margin-top: 14px">
+          Les titres gardent un interlettrage serré, de -0,03 à -0,045 em, et une
+          graisse normale. Geist n'a que les graisses 400 et 500, et le gras du
+          site s'arrête donc à 500. Les licences sont dans licences/ pour STIX Two
+          Text et Geist, et dans public/fonts/ pour Space Mono.
+        </p>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">5 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 6. Composants -->
+    <section class="page">
+      <h2 class="titre">Les composants.<span>Familiers, sans surprise.</span></h2>
+      <p class="sous-titre">
+        Captures du site en ligne le 18 décembre 2026. Les composants vivent dans
+        components/ui et components/layout.
+      </p>
+      <div class="corps composants">
+        <div class="tuile">
+          <h3>Bouton principal et bouton secondaire</h3>
+          <div class="rangee">
+            <img src="captures/bouton-principal.png" height="41" alt="Bouton principal rouge Ouvrir mon compte" />
+            <img src="captures/bouton-secondaire.png" height="34" alt="Bouton secondaire Ouvrir un compte" />
+          </div>
+          <p>
+            Hauteur de 40 px, coins de 8 px, Geist 500 de 15 px. Un seul bouton
+            plein rouge par écran, les autres gardent un contour
+            <code>rgba(255, 255, 255, 0.22)</code>.
+          </p>
+        </div>
+        <div class="tuile">
+          <h3>Champ</h3>
+          <img class="capture" src="captures/champ-repos.png" style="width: 220px" alt="Un champ au repos" />
+          <img class="capture" src="captures/champ-focus.png" style="width: 220px" alt="Un champ au focus" />
+          <p>
+            Hauteur de 44 px, fond <code>--night</code>, contour
+            <code>--border-fort</code>. Au focus, le contour passe en
+            <code>--text</code> avec un anneau de 3 px. Une erreur le colore en
+            <code>--rouge</code>.
+          </p>
+        </div>
+        <div class="tuile">
+          <h3>Badges d'état</h3>
+          <div class="rangee">
+            <img src="captures/badge-succes.png" height="25" alt="Badge Verrouillé" />
+            <img src="captures/badge-attente.png" height="24" alt="Badge En attente" />
+            <img src="captures/badge-alerte.png" height="24" alt="Badge Non signée" />
+          </div>
+          <p>
+            Pilule de 0,78 rem au contour de la couleur du texte.
+            <code>--emerald</code> pour un succès, <code>--amber</code> pour une
+            attente, <code>--rouge-clair</code> pour une alerte et
+            <code>--muted</code> sinon.
+          </p>
+        </div>
+        <div class="tuile">
+          <h3>Fenêtre</h3>
+          <img class="capture" src="captures/fenetre.png" alt="La fenêtre Supprimer la carte" />
+          <p>
+            32 rem au plus, coins de 16 px, fond <code>--surface</code> éclairé
+            d'un rouge à 14 %. Une action risquée garde un contour rouge.
+          </p>
+        </div>
+        <div class="tuile large">
+          <h3>En-tête sur ordinateur et sur téléphone</h3>
+          <div class="entetes">
+            <div class="rangee" style="flex-direction: column; align-items: start">
+              <img class="capture" src="captures/entete-public-ordinateur.png" style="width: 380px" alt="En-tête des pages publiques sur ordinateur" />
+              <img class="capture" src="captures/entete-client-ordinateur.png" style="width: 440px" alt="En-tête de l'espace client sur ordinateur" />
+            </div>
+            <img class="capture" src="captures/entete-public-telephone.png" style="width: 92px" alt="En-tête des pages publiques sur téléphone" />
+            <img class="capture" src="captures/entete-client-telephone.png" style="width: 92px" alt="En-tête de l'espace client sur téléphone" />
+          </div>
+          <p>
+            Une pilule collante de 820 px au plus, aux coins de 12 px, sur un fond
+            <code>rgba(24, 24, 24, 0.86)</code> flouté de 14 px. Sur ordinateur,
+            tout tient sur une ligne et la page courante est soulignée en rouge.
+            Dans l'espace client, les six liens se partagent la largeur sous
+            780 px, puis passent en deux lignes de trois sous 600 px, avec une
+            zone de clic de 44 px de haut.
+          </p>
+        </div>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">6 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 7. Cartes -->
+    <section class="page">
+      <h2 class="titre">Les cartes.<span>Quatre couleurs au choix.</span></h2>
+      <p class="sous-titre">
+        Le client choisit la couleur de chaque carte sur la page Cartes. La photo
+        de la vitrine montre plus de finitions, mais seules ces quatre sont
+        proposées.
+      </p>
+      <div class="corps">
+        <div class="cartes">
+          <div>
+            <div class="carte" style="background: var(--card-cobalt)">
+              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
+            </div>
+            <div class="legende">
+              <h3>Cobalt</h3>
+              <p class="petit"><code>--card-cobalt</code>, de <code>#3a63f0</code> à <code>#1630a8</code> puis <code>#2a4fd6</code>. Texte <code>--text</code>, de 4,0 à 8,4 pour 1.</p>
+            </div>
+          </div>
+          <div>
+            <div class="carte" style="background: var(--card-emerald)">
+              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
+            </div>
+            <div class="legende">
+              <h3>Émeraude</h3>
+              <p class="petit"><code>--card-emerald</code>, de <code>#17a06d</code> à <code>#0a5a3d</code> puis <code>#138a5e</code>. Texte <code>--text</code>, de 2,7 à 6,7 pour 1.</p>
+            </div>
+          </div>
+          <div>
+            <div class="carte" style="background: var(--card-cherry)">
+              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
+            </div>
+            <div class="legende">
+              <h3>Cerise</h3>
+              <p class="petit"><code>--card-cherry</code>, de <code>#ff4d6d</code> à <code>#a3112f</code> puis <code>#e0294b</code>. Texte <code>--text</code>, de 2,6 à 6,4 pour 1.</p>
+            </div>
+          </div>
+          <div>
+            <div class="carte" style="background: var(--card-lavender); color: var(--night)">
+              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
+            </div>
+            <div class="legende">
+              <h3>Lavande</h3>
+              <p class="petit"><code>--card-lavender</code>, de <code>#cdbcff</code> à <code>#8f78e0</code> puis <code>#b8a5ff</code>. Texte <code>--night</code>, de 5,9 à 12,2 pour 1.</p>
+            </div>
+          </div>
+        </div>
+        <p class="petit" style="margin-top: 22px">
+          Une carte suit le format bancaire de 85,6 sur 54 mm, avec des coins de
+          16 px. Le nom est en Space Mono gras et le numéro en Space Mono. Une
+          carte bloquée passe au gris <code>--surface</code> avec un contour
+          pointillé et le badge Bloquée. Sur le coin clair des cartes Émeraude et
+          Cerise, le texte crème passe sous 4,5 pour 1.
+        </p>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">7 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 8. Effets et mouvement -->
+    <section class="page">
+      <h2 class="titre">Effets et mouvement.<span>Le halo reste sur le billet.</span></h2>
+      <p class="sous-titre">
+        Le site bouge peu et toujours pour une raison. Le halo est réservé à la
+        page du billet quantique.
+      </p>
+      <div class="corps grille-2 effets">
+        <div class="tuile large">
+          <h3>Le halo du billet quantique</h3>
+          <div class="halo-scene">
+            <img class="capture" src="captures/billet-halo.jpg" alt="Le titre du billet quantique éclairé par son halo, sur le site en ligne" />
+            <div>
+              <p class="halo">Billet quantique</p>
+              <p class="sans-halo">Virements</p>
+              <p>
+                La lueur <code>--lueur</code>, <code>0 0 12px rgba(255, 255, 255,
+                0.71)</code>, éclaire les titres de la page du billet. Partout
+                ailleurs, comme sur la page Virements, les titres restent nets.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="tuile">
+          <h3>La lumière de fond</h3>
+          <div class="lumiere" style="margin: 14px 0"></div>
+          <p>
+            Chaque page porte une lumière rouge sombre,
+            <code>rgba(120, 10, 6, 0.6)</code> en haut et
+            <code>rgba(120, 10, 6, 0.45)</code> en bas, sur une trame de points
+            tous les 22 px.
+          </p>
+        </div>
+        <div class="tuile">
+          <h3>Les animations</h3>
+          <ul class="liste">
+            <li>Le bouton monte de 1 px au survol et passe à 0,98 à l'appui, en 300 ms.</li>
+            <li>La fenêtre monte de 8 px en 300 ms sur la courbe <code>cubic-bezier(0.22, 1, 0.36, 1)</code>.</li>
+            <li>Le contour d'un champ s'éclaire en 300 ms.</li>
+            <li>Une carte change de couleur en 200 ms.</li>
+            <li>Sur le billet, le reflet, le compteur et la démonstration s'animent.</li>
+          </ul>
+        </div>
+        <div class="tuile large">
+          <h3>Moins d'animations</h3>
+          <p>
+            Quand le système demande moins d'animations, la requête
+            <code>prefers-reduced-motion</code> coupe le mouvement du bouton, de
+            la fenêtre, des cartes et du menu Options. Sur le billet quantique,
+            toutes les animations s'arrêtent, les transitions durent
+            <code>0.01ms</code> et le défilement n'est plus animé.
+          </p>
+        </div>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">8 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 9. Ton -->
+    <section class="page">
+      <h2 class="titre">Simple. Direct.<span>Calme.</span></h2>
+      <p class="sous-titre">
+        Noclone vouvoie, parle français du Québec et dit les choses en deux
+        phrases au plus, ce qui se passe puis quoi faire.
+      </p>
+      <div class="corps">
+        <table class="ton">
+          <thead>
+            <tr>
+              <th>Plutôt pas</th>
+              <th>Noclone, tel qu'affiché sur le site</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>La passkey n'a pas pu être vérifiée. Recommencez l'opération depuis le début.</td>
+              <td>Passkey refusée. Réessayez.</td>
+            </tr>
+            <tr>
+              <td>Erreur 401, jeton JWT invalide ou expiré.</td>
+              <td>Session expirée. Reconnectez-vous.</td>
+            </tr>
+            <tr>
+              <td>Il est possible que cette demande ne provienne pas de votre ami.</td>
+              <td>Cette demande n'a pas été signée par un de vos amis checkés. <strong style="font-weight: 500">N'envoyez pas d'argent.</strong></td>
+            </tr>
+            <tr>
+              <td>Veuillez procéder à l'authentification biométrique sur votre périphérique.</td>
+              <td>Confirmez sur votre appareil.</td>
+            </tr>
+            <tr>
+              <td>Félicitations ! Votre transaction a été traitée avec succès !</td>
+              <td>Virement approuvé. Il partira à la fin de son délai.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="petit" style="margin-top: 12px">
+          Chaque phrase de la colonne Noclone est reprise du site. La version 1
+          citait deux phrases qu'il n'affiche pas. On les remplace par ses
+          messages réels.
+        </p>
+        <div class="bandeau">
+          <p>Noclone ne vous demandera jamais votre code de récupération, ni de déplacer votre argent.</p>
+          <p>La phrase se lit sur la page « Est-ce vraiment nous ? » de l'espace client.</p>
+        </div>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">9 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 10. Écrans -->
+    <section class="page">
+      <h2 class="titre">Sur ordinateur.<span>Et dans la poche.</span></h2>
+      <p class="sous-titre">
+        Captures du site en ligne à 1440 et 390 px de large, avec un compte de
+        test et un virement programmé.
+      </p>
+      <div class="corps ecrans">
+        <div class="ecran">
+          <div><h3>Vitrine</h3><p class="petit">Le titre à gauche, la photo des cartes à droite. Sur téléphone, la photo passe au-dessus.</p></div>
+          <img class="capture ordinateur" src="captures/vitrine-ordinateur.jpg" alt="La vitrine sur ordinateur" />
+          <img class="capture telephone" src="captures/vitrine-telephone.jpg" alt="La vitrine sur téléphone" />
+        </div>
+        <div class="ecran">
+          <div><h3>Accueil</h3><p class="petit">Les comptes, les virements en cours et les raccourcis, sous le bandeau du mode démonstration.</p></div>
+          <img class="capture ordinateur" src="captures/accueil-ordinateur.jpg" alt="L'accueil de l'espace client sur ordinateur" />
+          <img class="capture telephone" src="captures/accueil-telephone.jpg" alt="L'accueil de l'espace client sur téléphone" />
+        </div>
+        <div class="ecran">
+          <div><h3>Virement</h3><p class="petit">Un virement de 25,50 $ en attente, encore annulable, au-dessus du formulaire.</p></div>
+          <img class="capture ordinateur" src="captures/virements-ordinateur.jpg" alt="La page Virements sur ordinateur" />
+          <img class="capture telephone" src="captures/virements-telephone.jpg" alt="La page Virements sur téléphone" />
+        </div>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">10 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 11. Ce qui a changé -->
+    <section class="page">
+      <h2 class="titre">Ce qui a changé.<span>Depuis la version 1.</span></h2>
+      <p class="sous-titre">
+        La version 1 proposait une direction. La version 2 décrit ce que l'équipe
+        a construit, point par point.
+      </p>
+      <div class="corps">
+        <table class="tableau">
+          <thead>
+            <tr><th>Point</th><th>Version 1</th><th>Version 2, le site livré</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Fond</td>
+              <td>Pages noires <code>#000000</code> et pages claires <code>#F5F5F7</code> en alternance.</td>
+              <td>Noir partout, <code>#000</code>, avec une lumière rouge sombre en haut et en bas et une trame de points de 22 px. Tuiles en <code>#141414</code>.</td>
+            </tr>
+            <tr>
+              <td>Couleur d'action</td>
+              <td>Cobalt <code>#2A4FD6</code> pour les boutons et les liens.</td>
+              <td>Un seul rouge, <code>#e3241a</code>, plus foncé au survol en <code>#c81d14</code>, avec une variante claire <code>#ec6a63</code> pour le petit texte.</td>
+            </tr>
+            <tr>
+              <td>Polices</td>
+              <td>Inter de 300 à 700 pour tout, Space Mono pour les codes.</td>
+              <td>STIX Two Text pour les titres et les montants, Geist 400 et 500 pour le texte, Space Mono pour les chiffres et les codes.</td>
+            </tr>
+            <tr>
+              <td>Logo</td>
+              <td>Symbole aux deux cartes et nom en Inter semi-gras, en minuscules.</td>
+              <td>Le nom Noclone seul, en STIX Two Text italique. L'onglet montre noclone en Space Mono gras.</td>
+            </tr>
+            <tr>
+              <td>Douze finitions</td>
+              <td>Une carte par fonction, de l'onyx au givre.</td>
+              <td>La photo des cartes reste sur la vitrine. Le client choisit parmi quatre couleurs, cobalt, émeraude, cerise et lavande.</td>
+            </tr>
+            <tr>
+              <td>Sceau gravé</td>
+              <td>Une rosace calculée à partir de la passkey, affichée à chaque visite.</td>
+              <td>Non construit. Il n'apparaît nulle part sur le site.</td>
+            </tr>
+            <tr>
+              <td>Halo</td>
+              <td>Aucun halo, un seul effet par écran avec la carte qui apparaît.</td>
+              <td>Halo réservé aux titres de la page du billet quantique. Ailleurs, les titres restent nets.</td>
+            </tr>
+            <tr>
+              <td>En-tête</td>
+              <td>Logo à gauche, liens en dessous et sceau en haut à droite une fois connecté.</td>
+              <td>Pilule collante sur une ligne. Dans l'espace client, les liens passent en grille sous 780 px, puis en deux lignes de trois sous 600 px.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">11 / 12</span>
+      </footer>
+    </section>
+
+    <!-- 12. Historique -->
+    <section class="page">
+      <h2 class="titre">Historique.<span>Deux versions.</span></h2>
+      <p class="sous-titre">
+        La version 1 reste dans le dépôt, dans docs/conception/historique.
+      </p>
+      <div class="corps">
+        <table class="tableau">
+          <thead>
+            <tr><th>Version</th><th>Date</th><th>Auteur</th><th>Contenu</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Version 1</td>
+              <td>9 décembre 2026</td>
+              <td>Olwen Cravilly-Mitaine</td>
+              <td>Première charte, en 12 pages, qui fixe la direction du projet.</td>
+            </tr>
+            <tr>
+              <td>Version 2</td>
+              <td>18 décembre 2026</td>
+              <td>Jeremy Girard</td>
+              <td>Charte du site livré, sur le plan et la mise en page de la version 1.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="equipe">
+          <p class="marque">Noclone</p>
+          <p>Conçu par l'équipe Noclone à Chicoutimi.</p>
+          <p>Gabriel Lessard, Adam Benahmed, Olwen Cravilly-Mitaine, Jeremy Girard</p>
+        </div>
+      </div>
+      <footer class="pied">
+        <span class="marque">Noclone</span><span>Charte graphique</span
+        ><span class="numero">12 / 12</span>
+      </footer>
+    </section>
+  </body>
+</html>
