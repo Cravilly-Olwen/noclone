@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { Vitrine } from "@/components/billet/Vitrine";
 import { Badge } from "@/components/ui/Badge";
 import button from "@/components/ui/Button.module.css";
@@ -13,8 +12,8 @@ import styles from "./page.module.css";
 export default function Accueil() {
   return (
     <>
-      {/* Hero : la photo des cartes en fond, comme la couverture du PDF de proposition.
-          data-bleed le laisse prendre toute la largeur (voir layout.module.css). */}
+      {/* Le héros pose le texte à gauche et la photo des cartes à droite, sans texte sur la photo */}
+      {/* data-bleed laisse son fond rouge prendre toute la largeur */}
       <section
         className={styles.hero}
         aria-labelledby="titre-accueil"
@@ -27,7 +26,7 @@ export default function Accueil() {
             alt="Les cartes Noclone alignées en diagonale sur fond noir, de la carte noire à la carte en verre givré."
             fill
             priority
-            sizes="(max-width: 960px) 100vw, 65vw"
+            sizes="(max-width: 960px) 100vw, 540px"
             className={styles.heroImage}
           />
         </div>
@@ -100,8 +99,7 @@ export default function Accueil() {
               </span>
             </a>
           </li>
-          {/* On colore le numéro avec le rouge de la page du billet */}
-          <li style={{ "--accent": "#e3241a" } as CSSProperties}>
+          <li>
             <Link href="/billet-quantique">
               <span className={styles.nom}>Billet quantique</span>
               <span className={styles.arnaque}>

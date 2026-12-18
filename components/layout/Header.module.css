@@ -5,10 +5,8 @@
   top: 16px;
   z-index: 10; /* au-dessus du contenu qui défile dessous */
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
+  gap: 24px;
   width: min(100% - 32px, 820px);
   min-height: 52px;
   margin: 16px auto 0;
@@ -23,6 +21,7 @@
 
 /* La marque en italique, comme sur le billet */
 .brand {
+  flex: none;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 1.375rem;
@@ -34,20 +33,23 @@
   text-decoration: none;
 }
 
+/* Sur une ligne, les liens et le bouton se rangent à droite */
 .nav {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 28px;
+  gap: 28px;
+  margin-left: auto;
   font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 /* bouton plus compact que dans la page, pour garder le header fin */
-.nav .cta,
 .compact {
+  flex: none;
   min-height: 34px;
   padding-inline: 14px;
   font-size: 0.8125rem;
+  white-space: nowrap;
 }
 .link {
   color: var(--text);
@@ -60,7 +62,7 @@
 }
 .link:focus-visible,
 .brand:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 3px solid var(--text);
   outline-offset: 4px;
 }
 .link:active {
@@ -81,37 +83,53 @@
   width: min(100% - 32px, 1000px);
 }
 
-/* Espace client, les liens collés au bouton de déconnexion, à droite */
-.espaceClient .nav {
-  margin-left: auto;
+/* Quand tout ne tient plus sur une ligne, la marque et le bouton restent en haut
+   et les liens passent dessous sur toute la largeur.
+   Tout tient sur une ligne à partir de 537 px pour la vitrine et de 757 px pour l'espace client.
+   On garde une marge d'environ 20 px au-dessus de ces mesures. */
+@media (max-width: 780px) {
+  .espaceClient {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 6px;
+    padding-block: 10px 6px;
+  }
+  /* Les liens se partagent toute la largeur, sans défilement ni coupure */
+  .espaceClient .nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 4px;
+    margin-left: 0;
+  }
+  /* Chaque lien offre une zone de clic d'au moins 44 px de haut */
+  .espaceClient .link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+  }
 }
 
-/* En mobile, le hero affiche le même bouton juste en dessous, on le retire du header */
-@media (max-width: 40rem) {
-  .header {
-    top: 12px;
-    width: calc(100% - 24px);
-    margin-top: 12px;
-    padding-left: 16px;
+/* Sous 600 px, les six liens passent en deux lignes de trois */
+@media (max-width: 600px) {
+  .espaceClient .nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .nav {
-    gap: 16px;
-  }
-  .cta {
-    display: none;
-  }
-  /* Espace client, la marque et la déconnexion en haut, les liens répartis en dessous,
-     pour que le header collant ne prenne que deux lignes */
-  .espaceClient {
+}
+
+@media (max-width: 560px) {
+  .header:not(.espaceClient) {
     display: grid;
     grid-template-columns: 1fr auto;
     row-gap: 10px;
     padding-block: 10px;
   }
-  .espaceClient .nav {
+  .header:not(.espaceClient) .nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    flex-wrap: nowrap;
     gap: 12px;
     justify-content: space-between;
     margin-left: 0;
@@ -119,7 +137,14 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .espaceClient .link {
-    white-space: nowrap;
+}
+
+/* Sur un petit écran, la pilule se rapproche des bords */
+@media (max-width: 40rem) {
+  .header {
+    top: 12px;
+    width: calc(100% - 24px);
+    margin-top: 12px;
+    padding-left: 16px;
   }
 }

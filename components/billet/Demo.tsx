@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { BILLET_DE_VITRINE, type Filtre } from "@/lib/billet";
+import button from "@/components/ui/Button.module.css";
 import {
   cadreDemo,
   ecrire,
@@ -132,7 +133,7 @@ export function Demo({ demo, actions }: Props) {
           <div className={styles.commandes}>
             <button
               type="button"
-              className={commun.bouton}
+              className={`${button.button} ${button.primary}`}
               onClick={actions.emettre}
               disabled={demo.enCours || billet !== null}
             >
@@ -207,7 +208,7 @@ export function Demo({ demo, actions }: Props) {
           <div className={styles.commandes}>
             <button
               type="button"
-              className={commun.boutonSecondaire}
+              className={`${button.button} ${button.secondary}`}
               onClick={actions.deviner}
               disabled={copie !== null}
             >
@@ -215,7 +216,7 @@ export function Demo({ demo, actions }: Props) {
             </button>
             <button
               type="button"
-              className={commun.bouton}
+              className={`${button.button} ${button.primary}`}
               onClick={actions.copier}
               disabled={copie !== null || !billet}
             >
@@ -270,7 +271,7 @@ export function Demo({ demo, actions }: Props) {
           {resultats ? (
             <button
               type="button"
-              className={commun.bouton}
+              className={`${button.button} ${button.primary}`}
               onClick={actions.rejouer}
             >
               Rejouer
@@ -278,7 +279,7 @@ export function Demo({ demo, actions }: Props) {
           ) : (
             <button
               type="button"
-              className={commun.bouton}
+              className={`${button.button} ${button.primary}`}
               onClick={actions.verifier}
               disabled={!copie}
             >

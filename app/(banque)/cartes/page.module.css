@@ -107,7 +107,7 @@
 }
 
 .danger {
-  color: var(--cherry);
+  color: var(--rouge-clair);
 }
 
 @media (prefers-reduced-motion: reduce) {

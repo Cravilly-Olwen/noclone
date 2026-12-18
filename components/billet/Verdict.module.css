@@ -96,7 +96,7 @@
 }
 
 .faux strong {
-  color: #ff5a4f;
+  color: var(--rouge-clair);
 }
 
 .note {

@@ -1,9 +1,7 @@
-/* Hero : la photo en fond, le texte posé en bas à gauche sur sa partie sombre.
-   isolation crée un contexte d'empilement : le z-index négatif de la photo reste dans le hero. */
+/* Le héros a deux colonnes, le texte à gauche et la photo à droite.
+   Il prend toute la largeur pour son fond, son contenu garde la largeur du site. */
 .hero {
-  position: relative;
-  isolation: isolate;
-  /* une lueur rouge derrière le titre, sous la photo, éteinte avant le bas du hero */
+  /* une lueur rouge derrière le titre, éteinte avant le bas du hero */
   background: radial-gradient(
     70% 50% at 15% 60%,
     rgba(120, 10, 6, 0.5),
@@ -11,20 +9,26 @@
     transparent 75%
   );
   display: grid;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "texte photo";
+  align-items: center;
+  column-gap: 48px;
+  row-gap: 32px;
   min-height: calc(100dvh - var(--header-height));
+  padding: 48px max(var(--page-margin), (100% - var(--max-width)) / 2) 64px;
   overflow: clip;
 }
 
+/* La photo garde ses proportions et ses bords se fondent dans le noir de la page */
 .heroFond {
-  position: absolute;
-  inset: 0 0 0 auto;
-  z-index: -1;
-  width: min(68%, 1100px);
-  /* la photo n'a pas tout à fait le même noir que la page : on fond ses bords gauche et bas */
+  grid-area: photo;
+  position: relative;
+  justify-self: end;
+  width: min(100%, 540px);
+  aspect-ratio: 1020 / 1320;
   mask-image:
-    linear-gradient(to right, transparent, var(--night) 35%),
-    linear-gradient(to top, transparent, var(--night) 25%);
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 82%, transparent);
   mask-composite: intersect;
 }
 
@@ -33,20 +37,17 @@
   object-position: 50% 35%;
 }
 
-/* le hero est pleine largeur, son texte reprend la largeur du site */
 .heroTexte {
+  grid-area: texte;
   display: grid;
   gap: 24px;
-  width: min(100% - 2 * var(--page-margin), var(--max-width));
-  margin-inline: auto;
-  padding-block: 64px 96px;
 }
 
 .heroTexte > * {
   max-width: 40rem;
 }
 
-/* Les titres de la page en STIX Two Text avec la lueur blanche du billet */
+/* Les titres de la page en STIX Two Text, sans lueur */
 .hero h1,
 .section h2,
 .chapitre h2,
@@ -54,7 +55,6 @@
   font-family: var(--font-serif);
   line-height: 1.05;
   letter-spacing: -0.04em;
-  text-shadow: var(--lueur);
 }
 
 .section h2,
@@ -65,7 +65,6 @@
 
 .etapes h3 {
   letter-spacing: -0.01em;
-  text-shadow: var(--lueur-douce);
 }
 
 .hero h1 {
@@ -125,7 +124,7 @@
 .emerald,
 .cherry,
 .lavender {
-  --accent: var(--cherry);
+  --accent: var(--rouge-clair);
 }
 .cobalt {
   --card: var(--card-cobalt);
@@ -197,7 +196,6 @@
   font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
-  text-shadow: var(--lueur);
 }
 
 .arnaque {
@@ -217,7 +215,7 @@
   counter-increment: chapitre;
 }
 
-/* le numéro du chapitre se pose au-dessus du titre, en petit et sans lueur */
+/* le numéro du chapitre se pose au-dessus du titre, en petit */
 .chapitre h2::before {
   content: "(" counter(chapitre, decimal-leading-zero) ")";
   display: block;
@@ -226,7 +224,6 @@
   font-size: 1rem;
   letter-spacing: 0;
   color: var(--accent);
-  text-shadow: none;
 }
 
 .chapitreTexte {
@@ -289,14 +286,13 @@
 }
 
 /* tabular-nums garde les chiffres à la même largeur, les montants restent alignés.
-   Le montant prend la police et la lueur du 100 imprimé sur le billet. */
+   Le montant prend la police du 100 imprimé sur le billet. */
 .montant {
   font-family: var(--font-serif);
   font-size: 3rem;
   line-height: 1.05;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  text-shadow: var(--lueur);
 }
 
 .apercuLigne .montant {
@@ -336,7 +332,6 @@
 
 .final h2 {
   color: var(--rose);
-  text-shadow: 0 0 14px rgba(255, 214, 214, 0.7);
 }
 
 .final .intro {
@@ -345,18 +340,21 @@
 
 /* Mobile et tablette : tout passe sur une colonne */
 @media (max-width: 60rem) {
+  /* Sur téléphone la photo passe au-dessus du titre, recadrée moins haut */
   .hero {
-    min-height: calc(100dvh - var(--header-height));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "photo"
+      "texte";
+    align-content: start;
+    min-height: 0;
+    padding-block: 24px 64px;
   }
-  /* la photo garde le haut de l'écran et s'efface avant le texte, pour qu'il reste lisible */
   .heroFond {
-    inset: 0 0 auto;
+    justify-self: stretch;
     width: 100%;
-    height: 62%;
-    mask-image: linear-gradient(to top, transparent, var(--night) 45%);
-  }
-  .heroTexte {
-    padding-block: 48px;
+    aspect-ratio: auto;
+    height: clamp(240px, 62vw, 460px);
   }
   .section,
   .chapitre {

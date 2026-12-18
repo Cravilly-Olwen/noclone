@@ -135,7 +135,12 @@
 
 .rouge {
   color: #fff;
-  background: linear-gradient(180deg, #e2281d, #a3110b 70%, #7a0c08);
+  background: linear-gradient(
+    180deg,
+    var(--rouge),
+    var(--rouge-hover) 70%,
+    var(--vin-clair)
+  );
 }
 
 .anthracite {

@@ -36,7 +36,6 @@
   font-size: 1.625rem;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  text-shadow: var(--lueur);
 }
 
 .close {

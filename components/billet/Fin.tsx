@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import button from "@/components/ui/Button.module.css";
 import {
   borner,
   ecranTactile,
@@ -78,11 +79,15 @@ export function Fin({ onRejouer }: { onRejouer: () => void }) {
             Ce qui est à vous <em>ne se copie pas.</em>
           </h2>
           <div className={styles.boutons}>
-            <Link className={commun.bouton} href="/inscription">
+            {/* Le bouton plein reste celui des chiffres, le fond rouge le rendrait peu visible ici */}
+            <Link
+              className={`${button.button} ${button.secondary} ${styles.clair}`}
+              href="/inscription"
+            >
               <Roulant>Ouvrir un compte</Roulant>
             </Link>
             <a
-              className={`${commun.boutonSecondaire} ${styles.clair}`}
+              className={`${button.button} ${button.secondary} ${styles.clair}`}
               href="#demo"
               onClick={onRejouer}
             >
