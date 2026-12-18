@@ -1,0 +1,712 @@
+<!doctype html>
+<!--
+  Noclone, fiche d'analyse des besoins et persona
+  8WEB101 Conception et programmation de sites Web, UQAC, automne 2026
+
+  On régénère le PDF avec node docs/conception/fiche-analyse/generer-pdf.mjs
+-->
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fiche d’analyse Noclone</title>
+    <link rel="icon" href="../../img/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="fiche.css" />
+  </head>
+  <body>
+    <header class="entete">
+      <p class="marque">
+        <img src="../../img/logo.svg" width="46" height="46" alt="" />
+        <span>noclone<span class="marque__point">.</span></span>
+      </p>
+    </header>
+
+    <main>
+      <!-- ============================ PAGE 1 ============================ -->
+      <img
+        class="pastille"
+        src="../../img/logo.svg"
+        width="22"
+        height="22"
+        alt=""
+      />
+      <h1>Fiche d’analyse</h1>
+      <p class="infos">
+        Gabriel Lessard, Adam Benahmed, Olwen Cravilly-Mitaine &amp; Jeremy
+        Girard<br />
+        8WEB101, groupe 11, Université du Québec à Chicoutimi<br />
+        <em>18/12/2026 - Version 1.1</em>
+      </p>
+
+      <aside class="objectif">
+        <img src="img/ampoule.svg" width="18" height="18" alt="" />
+        <div>
+          <h2>Objectif principal</h2>
+          <p>
+            Permettre à Marc de payer ses employés et ses fournisseurs, et de
+            gérer l’argent de son entreprise, sans qu’un fraudeur puisse
+            détourner un virement ou se faire passer pour lui, pour un proche ou
+            pour sa banque.
+          </p>
+        </div>
+      </aside>
+
+      <hr />
+
+      <section aria-labelledby="titre-public">
+        <h2 id="titre-public">Public cible</h2>
+        <div class="encadre">
+          <ul>
+            <li>
+              <strong>Public principal</strong>&nbsp;: les adultes qui gèrent
+              seuls leur argent ou celui d’une petite entreprise, surtout sur
+              leur téléphone, et qui ont déjà été visés par une arnaque, comme
+              Marc.
+            </li>
+            <li>
+              <strong>Public secondaire</strong>&nbsp;: leurs proches, que
+              Noclone protège aussi, comme les parents âgés que visent les faux
+              conseillers et les adolescents qui échangent de l’argent avec
+              leurs amis sur les réseaux sociaux.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============================ PERSONA ============================ -->
+      <section class="persona" aria-labelledby="titre-persona">
+        <h2 id="titre-persona">Persona type</h2>
+        <div class="persona__entete">
+          <img
+            class="persona__avatar"
+            src="img/marc.svg"
+            width="84"
+            height="84"
+            alt="Illustration de Marc, un homme barbu en chandail orange."
+          />
+          <div>
+            <p class="persona__nom">Marc</p>
+            <p class="persona__resume">
+              46 ans, entrepreneur en rénovation à Chicoutimi
+            </p>
+          </div>
+        </div>
+
+        <div class="persona__cartes">
+          <div class="carte">
+            <h3>Identité</h3>
+            <p>
+              Marc, 46 ans. Propriétaire d’une petite entreprise de rénovation à
+              Chicoutimi, avec huit employés. Il fait lui-même la paie aux deux
+              semaines et paie ses fournisseurs par virement. Il garde dans un
+              compte épargne l’argent des impôts et celui d’un nouveau camion.
+              Marié, deux adolescents.
+            </p>
+          </div>
+
+          <div class="carte">
+            <h3>Compétence numérique</h3>
+            <p>
+              Utilisateur pratique, pas passionné. Il fait tout sur son
+              téléphone entre deux chantiers&nbsp;: courriels, factures et
+              banque en ligne. Il utilise le même mot de passe presque partout,
+              noté dans un carnet rangé dans son camion. Sa limite&nbsp;: un
+              outil qui l’oblige à apprendre quelque chose de nouveau, ou une
+              étape qui l’empêche de payer un fournisseur à temps. Dans ce cas,
+              il remet ça à plus tard ou il appelle sa comptable.
+            </p>
+          </div>
+
+          <div class="carte">
+            <h3>Objectifs</h3>
+            <p>
+              Payer ses employés et ses fournisseurs à temps, sans erreur.
+              Protéger la trésorerie de l’entreprise et l’argent mis de côté
+              pour les impôts. Passer le moins de temps possible sur sa banque.
+              Protéger aussi sa famille, ses parents âgés comme ses adolescents.
+            </p>
+          </div>
+
+          <div class="carte">
+            <h3>Frustrations</h3>
+            <p>
+              Au printemps, il a reçu le courriel d’un fournisseur habituel
+              annonçant de nouvelles coordonnées bancaires. C’était une fausse
+              facture&nbsp;: le compte du fournisseur avait été piraté. Il a
+              payé 8&nbsp;400&nbsp;$ et ne les a jamais revus, car le virement
+              était déjà parti. Son père a reçu l’appel d’un faux conseiller du
+              «&nbsp;service des fraudes&nbsp;» qui voulait lui faire déplacer
+              son argent vers un «&nbsp;compte sécurisé&nbsp;». Sur les
+              chantiers, le réseau est faible et les codes SMS arrivent en
+              retard.
+            </p>
+          </div>
+
+          <div class="carte">
+            <h3>Comportements</h3>
+            <p>
+              Il ouvre son application bancaire une ou deux fois par jour,
+              souvent assis dans son camion. Il fait ses virements vite, entre
+              deux appels, et paie une facture dès qu’elle arrive. Il fait
+              confiance à un appel qui affiche le nom de sa banque. Avant un
+              gros paiement, il appelle parfois sa comptable. Ses adolescents
+              lui demandent de l’argent par Messenger.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= ANALYSE DES BESOINS ======================= -->
+      <section class="nouvelle-page" aria-labelledby="titre-besoins">
+        <h2 id="titre-besoins">Analyse des besoins</h2>
+        <p>
+          Chaque besoin de Marc correspond à une arnaque précise et à une
+          fonctionnalité de Noclone. Les besoins essentiels étaient prévus pour
+          la démonstration du 10 décembre, et les bonus pour après la bêta.
+        </p>
+        <table class="tableau tableau--besoins">
+          <thead>
+            <tr>
+              <th scope="col">Besoin de Marc</th>
+              <th scope="col">Arnaque visée</th>
+              <th scope="col">Réponse de Noclone</th>
+              <th scope="col">Priorité</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Se connecter vite, sans mot de passe à retenir ni code SMS à
+                attendre
+              </td>
+              <td>Vol du mot de passe sur un faux site</td>
+              <td>Connexion par passkey</td>
+              <td>Essentiel</td>
+            </tr>
+            <tr>
+              <td>Pouvoir annuler un paiement fait trop vite</td>
+              <td>Fausse facture, faux conseiller pressant</td>
+              <td>
+                Virements seulement vers un ami checké, avec un délai de
+                sécurité annulable
+              </td>
+              <td>Essentiel</td>
+            </tr>
+            <tr>
+              <td>Mettre l’argent des impôts à l’abri</td>
+              <td>Piratage du compte</td>
+              <td>Coffre d’épargne à retardement</td>
+              <td>Essentiel</td>
+            </tr>
+            <tr>
+              <td>Se protéger s’il est forcé d’ouvrir son application</td>
+              <td>Vol avec menace, contrainte</td>
+              <td>
+                Code de détresse, qui ouvre un compte factice presque vide
+              </td>
+              <td>Essentiel</td>
+            </tr>
+            <tr>
+              <td>
+                Savoir si une demande d’argent vient vraiment de ses enfants ou
+                d’un ami
+              </td>
+              <td>Compte Messenger ou Instagram piraté</td>
+              <td>Le Check et les demandes d’argent signées</td>
+              <td>Essentiel</td>
+            </tr>
+            <tr>
+              <td>Vérifier qu’un appel vient bien de sa banque</td>
+              <td>Faux conseiller</td>
+              <td>«&nbsp;Est-ce vraiment nous&nbsp;?&nbsp;»</td>
+              <td>Bonus</td>
+            </tr>
+            <tr>
+              <td>
+                Faire approuver les virements inhabituels par sa conjointe
+              </td>
+              <td>Manipulation, faux conseiller</td>
+              <td>Ange gardien</td>
+              <td>Bonus</td>
+            </tr>
+            <tr>
+              <td>Savoir qui a consulté son dossier</td>
+              <td>Accès non autorisé au compte</td>
+              <td>Journal d’accès</td>
+              <td>Bonus</td>
+            </tr>
+            <tr>
+              <td>Régler les dépenses partagées sans relancer personne</td>
+              <td>Aucune, c’est du confort</td>
+              <td>Quittes, entre amis checkés</td>
+              <td>Bonus</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="encadre">
+          <h3>Besoins transversaux</h3>
+          <ul>
+            <li>
+              <strong>Rapidité</strong>&nbsp;: une connexion ou une confirmation
+              en moins de 10 secondes, sinon Marc abandonne.
+            </li>
+            <li>
+              <strong>Téléphone d’abord</strong>&nbsp;: tout doit se faire sur
+              un petit écran, d’une main, dans un camion.
+            </li>
+            <li>
+              <strong>Messages clairs</strong>&nbsp;: deux phrases au plus, ce
+              qui se passe puis quoi faire, sans jargon.
+            </li>
+            <li>
+              <strong>Accessibilité AA</strong>&nbsp;: contrastes suffisants,
+              navigation au clavier, états écrits en toutes lettres.
+            </li>
+          </ul>
+          <p>
+            Le billet quantique ne répond pas à un besoin direct de Marc&nbsp;:
+            c’est le démonstrateur pédagogique du projet, qui montre comment la
+            physique rendra un jour la monnaie impossible à contrefaire.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-objectifs">
+        <h2 id="titre-objectifs">Objectifs secondaires</h2>
+        <ul class="liste">
+          <li>
+            Permettre à Marc de se connecter et de confirmer un paiement en
+            moins de 10 secondes, sans mot de passe ni code SMS à attendre.
+          </li>
+          <li>
+            Permettre à Marc d’annuler un virement tant que le délai de sécurité
+            n’est pas écoulé.
+          </li>
+          <li>
+            Permettre à Marc de savoir d’un coup d’œil si une demande d’argent
+            vient vraiment d’un proche.
+          </li>
+          <li>
+            Permettre à Marc de vérifier, pendant un appel, que c’est bien
+            Noclone qui l’appelle.
+          </li>
+        </ul>
+      </section>
+
+      <!-- ======================= RÉSULTATS ATTENDUS ======================= -->
+      <section class="nouvelle-page" aria-labelledby="titre-resultats">
+        <h2 id="titre-resultats">Résultats attendus</h2>
+        <p>
+          Les cinq indicateurs sont mesurés pendant les tests (T20) et vérifiés
+          avant la démonstration.
+        </p>
+        <table class="tableau tableau--resultats">
+          <thead>
+            <tr>
+              <th scope="col">Indicateur</th>
+              <th scope="col">Cible</th>
+              <th scope="col">Méthode de mesure</th>
+              <th scope="col">Échéance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Temps pour se connecter par passkey, du clic sur «&nbsp;Se
+                connecter&nbsp;» à l’accueil
+              </td>
+              <td>Moins de 10 s pour 4 testeurs sur 5</td>
+              <td>
+                Chronométrage manuel, sur ordinateur et sur téléphone, par la
+                personne chargée des tests
+              </td>
+              <td>10/12/2026</td>
+            </tr>
+            <tr>
+              <td>
+                Test de compréhension d’une demande d’argent&nbsp;: 4 personnes
+                extérieures au projet voient une demande vérifiée, puis une
+                demande non vérifiée, et répondent à «&nbsp;Enverriez-vous
+                l’argent&nbsp;?&nbsp;»
+              </td>
+              <td>
+                4 sur 4 refusent la demande non vérifiée&nbsp;; 3 sur 4
+                acceptent la vérifiée en moins de 5 s
+              </td>
+              <td>Relevé manuel des réponses et du temps, chronométré</td>
+              <td>10/12/2026</td>
+            </tr>
+            <tr>
+              <td>
+                Scénario de la fausse facture&nbsp;: le testeur paie un ami
+                checké, apprend que c’est une fraude, puis doit annuler le
+                virement
+              </td>
+              <td>
+                3 testeurs sur 4 retrouvent et annulent le virement en moins de
+                30 s
+              </td>
+              <td>Relevé manuel, scénario guidé (T09)</td>
+              <td>10/12/2026</td>
+            </tr>
+            <tr>
+              <td>
+                Données d’un autre client visibles malgré les règles d’accès
+                (RLS)
+              </td>
+              <td>0</td>
+              <td>
+                Requêtes avec deux comptes de démonstration et tests de bout en
+                bout automatisés
+              </td>
+              <td>10/12/2026</td>
+            </tr>
+            <tr>
+              <td>Score d’accessibilité des pages principales</td>
+              <td>90 sur 100 ou plus</td>
+              <td>
+                Audit Lighthouse sur l’accueil, la connexion, les virements et
+                les amis
+              </td>
+              <td>10/12/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ====================== CONTRAINTES TECHNIQUES ====================== -->
+      <section aria-labelledby="titre-techniques">
+        <h2 id="titre-techniques">Contraintes techniques</h2>
+        <table class="tableau tableau--techniques">
+          <thead>
+            <tr>
+              <th scope="col">Couche</th>
+              <th scope="col">Choix</th>
+              <th scope="col">Justification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Interface</td>
+              <td>Next.js (App Router) et TypeScript</td>
+              <td>
+                Gabarits communs à toute l’équipe&nbsp;; le typage évite les
+                erreurs entre les parties de chacun.
+              </td>
+            </tr>
+            <tr>
+              <td>Style</td>
+              <td>CSS Modules et variables CSS, mise en page adaptative</td>
+              <td>
+                Marc fait tout sur son téléphone, entre deux chantiers&nbsp;;
+                les composants communs partagent les mêmes couleurs.
+              </td>
+            </tr>
+            <tr>
+              <td>Authentification</td>
+              <td>WebAuthn (passkeys) avec la bibliothèque SimpleWebAuthn</td>
+              <td>
+                Technologie explorée du projet. Pas de mot de passe à voler, et
+                un faux site ne peut rien obtenir.
+              </td>
+            </tr>
+            <tr>
+              <td>Serveur</td>
+              <td>Fonction Edge Supabase (Deno)</td>
+              <td>
+                Vérifie les signatures des passkeys côté serveur. Seul endroit
+                où se trouve la clé secrète.
+              </td>
+            </tr>
+            <tr>
+              <td>Données</td>
+              <td>
+                Supabase (PostgreSQL), RLS sur chaque table, écritures par
+                fonctions SQL
+              </td>
+              <td>
+                Un client ne lit que ses propres données, et rien ne s’écrit
+                directement depuis le navigateur.
+              </td>
+            </tr>
+            <tr>
+              <td>Hasard quantique</td>
+              <td>API QRNG de l’ANU</td>
+              <td>
+                Nombres aléatoires du billet quantique&nbsp;; repli sur
+                crypto.getRandomValues si l’API ne répond pas.
+              </td>
+            </tr>
+            <tr>
+              <td>Hébergement</td>
+              <td>Vercel</td>
+              <td>Publication du site à chaque fusion sur la branche main.</td>
+            </tr>
+            <tr>
+              <td>Versionnement</td>
+              <td>
+                Git et GitHub&nbsp;: branche par tâche, pull request vers dev
+                puis de dev vers main, vérification automatique (Prettier,
+                ESLint, TypeScript, build) avant chaque fusion
+              </td>
+              <td>
+                Imposé par le cours&nbsp;; la vérification automatique repère
+                les erreurs avant la fusion.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="encadre">
+          <h3>Limites</h3>
+          <ul>
+            <li>
+              Une passkey est liée au domaine du site&nbsp;: celles créées sur
+              localhost ne fonctionnent pas sur le site en ligne, et les
+              téléphones refusent localhost. Les tests sur téléphone se font
+              donc sur le site Vercel.
+            </li>
+            <li>
+              Le projet Supabase gratuit se met en pause après une période
+              d’inactivité&nbsp;; il faut le réveiller la veille de la
+              démonstration.
+            </li>
+            <li>
+              Les vrais délais (24 heures, 30 jours) sont trop longs pour une
+              démonstration&nbsp;: un mode démonstration accélère le temps, et
+              c’est indiqué à l’écran.
+            </li>
+            <li>
+              Un site Web ne peut pas détecter les amis à proximité par
+              Bluetooth&nbsp;: Quittes simule cette détection.
+            </li>
+            <li>
+              Aucun vrai conseiller ni vrai argent&nbsp;: «&nbsp;Est-ce vraiment
+              nous&nbsp;?&nbsp;» et les virements sont simulés.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== CONTRAINTES RÉGLEMENTAIRES ==================== -->
+      <section aria-labelledby="titre-reglementaires">
+        <h2 id="titre-reglementaires">Contraintes réglementaires</h2>
+        <table class="tableau tableau--reglementaires">
+          <thead>
+            <tr>
+              <th scope="col">Contrainte</th>
+              <th scope="col">Origine</th>
+              <th scope="col">Conséquence pour Noclone</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Banque fictive</td>
+              <td>
+                Un site qui ressemble à une banque peut être confondu avec une
+                vraie, ou servir à de l’hameçonnage.
+              </td>
+              <td>
+                Mention «&nbsp;banque fictive&nbsp;» sur chaque page. Aucune
+                vraie donnée bancaire n’est demandée&nbsp;; tous les comptes et
+                montants sont des données de démonstration.
+              </td>
+            </tr>
+            <tr>
+              <td>Loi 25</td>
+              <td>
+                Loi québécoise sur la protection des renseignements
+                personnels&nbsp;; elle s’applique puisque le projet est réalisé
+                au Québec.
+              </td>
+              <td>
+                Collecter le minimum (prénom, nom, courriel), dire ce qui est
+                collecté et pourquoi, et permettre de supprimer son compte.
+              </td>
+            </tr>
+            <tr>
+              <td>Données biométriques</td>
+              <td>
+                L’empreinte, le visage ou le NIP servent à déverrouiller la
+                passkey.
+              </td>
+              <td>
+                Ils ne quittent jamais l’appareil&nbsp;: le serveur ne garde que
+                la clé publique de chaque passkey, et aucun mot de passe.
+              </td>
+            </tr>
+            <tr>
+              <td>Hébergement hors du Québec</td>
+              <td>
+                Supabase et Vercel peuvent héberger les données à l’extérieur du
+                Québec.
+              </td>
+              <td>
+                Seules des données fictives y sont stockées. Une vraie banque
+                devrait d’abord évaluer les risques pour la vie privée.
+              </td>
+            </tr>
+            <tr>
+              <td>Accessibilité AA</td>
+              <td>Au programme du cours (WCAG).</td>
+              <td>
+                Contrastes suffisants, navigation au clavier, et un état jamais
+                donné par la couleur seule&nbsp;: «&nbsp;Vérifié&nbsp;»,
+                «&nbsp;En attente&nbsp;» et «&nbsp;Non vérifié&nbsp;» sont
+                toujours écrits.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="encadre">
+          <h3>Sécurité des données</h3>
+          <p>
+            La clé secrète de Supabase contourne les règles d’accès&nbsp;: elle
+            n’existe que dans la fonction Edge, jamais dans le site, et le
+            fichier .env.local n’est jamais versionné. Chaque table est créée
+            avec ses règles d’accès, relues puis testées avec deux comptes de
+            démonstration.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= CONTRAINTES DE TEMPS ET DE BUDGET ================= -->
+      <section aria-labelledby="titre-temps">
+        <h2 id="titre-temps">Contraintes de temps et de budget</h2>
+        <table class="tableau tableau--valeurs">
+          <thead>
+            <tr>
+              <th scope="col">Contrainte</th>
+              <th scope="col">Valeur</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Budget</td>
+              <td>
+                Aucun. Le site n’utilise que des offres gratuites, Vercel (offre
+                Hobby), Supabase (projet gratuit, mis en pause après une période
+                d’inactivité) et l’API QRNG de l’ANU (100 requêtes par mois,
+                d’où une réserve d’octets côté serveur et un générateur de
+                secours).
+              </td>
+            </tr>
+            <tr>
+              <td>Temps</td>
+              <td>
+                Une dizaine de semaines entre la validation du projet et la
+                démonstration de la séance 14, en parallèle des autres cours.
+              </td>
+            </tr>
+            <tr>
+              <td>Conséquence</td>
+              <td>
+                Les fonctionnalités essentielles passent avant les bonus, comme
+                le précisent les priorités.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================== CONTRAINTES ORGANISATIONNELLES ================== -->
+      <section aria-labelledby="titre-organisation">
+        <h2 id="titre-organisation">Contraintes organisationnelles</h2>
+        <table class="tableau tableau--valeurs">
+          <thead>
+            <tr>
+              <th scope="col">Contrainte</th>
+              <th scope="col">Valeur</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Composition de l’équipe</td>
+              <td>
+                4 personnes&nbsp;: Gabriel Lessard (coordination et
+                documentation), Adam Benahmed (référent technique), Olwen
+                Cravilly-Mitaine (conception et expérience utilisateur), Jeremy
+                Girard (intégration et qualité)
+              </td>
+            </tr>
+            <tr>
+              <td>Répartition</td>
+              <td>
+                34 tâches suivies par une issue GitHub chacune&nbsp;: 9 pour
+                Gabriel, 8 pour Adam, 8 pour Olwen, 9 pour Jeremy. Chacun
+                réalise au moins trois parties du site de bout en bout, puis un
+                bonus.
+              </td>
+            </tr>
+            <tr>
+              <td>Démonstration</td>
+              <td>10 décembre 2026, séance 14</td>
+            </tr>
+            <tr>
+              <td>Livrables finaux</td>
+              <td>
+                Affiche format Lettre et vidéo de 10 minutes, le 20 décembre
+                2026
+              </td>
+            </tr>
+            <tr>
+              <td>Rythme</td>
+              <td>
+                Une étape par séance du jeudi&nbsp;; point de 15 minutes après
+                le cours et au TD du lundi
+              </td>
+            </tr>
+            <tr>
+              <td>Outils</td>
+              <td>
+                Discord, GitHub Projects, Wiki du dépôt pour le journal
+                d’apprentissage
+              </td>
+            </tr>
+            <tr>
+              <td>Règles de travail</td>
+              <td>
+                Chacun dans ses propres dossiers, jamais deux personnes sur le
+                même fichier. Commits courts qui citent leur issue.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="encadre">
+          <h3>Priorités</h3>
+          <p>
+            L’essentiel passe avant les bonus. Les six fonctionnalités
+            prioritaires passent en premier&nbsp;: connexion par passkey, délai
+            de sécurité sur les virements, coffre à retardement, code de
+            détresse, le Check et le billet quantique. Les bonus viennent
+            ensuite, après la bêta&nbsp;: Quittes, ange gardien, journal d’accès
+            et «&nbsp;Est-ce vraiment nous&nbsp;?&nbsp;».
+          </p>
+          <p>
+            La semaine du fil-rouge (29 octobre) et de l’examen partiel (5
+            novembre) reçoit peu de tâches. Une vidéo de secours de la
+            démonstration est prévue, avec une répétition complète la veille.
+          </p>
+        </div>
+
+        <div class="encadre">
+          <h3>Historique des versions</h3>
+          <ul>
+            <li>
+              <strong>Version 1.0</strong>, 09/12/2026&nbsp;: première version.
+            </li>
+            <li>
+              <strong>Version 1.1</strong>, 18/12/2026&nbsp;: ajout du public
+              cible et des contraintes de temps et de budget, et analyse alignée
+              sur le site livré (virements vers un ami checké, vérification
+              automatique avant chaque fusion).
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
