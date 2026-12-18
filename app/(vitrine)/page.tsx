@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { Vitrine } from "@/components/billet/Vitrine";
 import { Badge } from "@/components/ui/Badge";
 import button from "@/components/ui/Button.module.css";
@@ -100,8 +99,7 @@ export default function Accueil() {
               </span>
             </a>
           </li>
-          {/* On colore le numéro avec le rouge de la page du billet */}
-          <li style={{ "--accent": "#e3241a" } as CSSProperties}>
+          <li>
             <Link href="/billet-quantique">
               <span className={styles.nom}>Billet quantique</span>
               <span className={styles.arnaque}>

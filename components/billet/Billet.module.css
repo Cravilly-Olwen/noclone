@@ -1,7 +1,6 @@
 /* On garde les proportions d'un vrai billet, et tout le contenu suit sa largeur */
 .billet {
   --encre: #151515;
-  --rouge: #e3241a;
   --incl-x: 0;
   --incl-y: 0;
   position: relative;
@@ -30,7 +29,7 @@
 /* On rend la copie en anthracite, plus terne que l'original */
 .copie {
   --encre: #d8d5ce;
-  --rouge: #a3110b;
+  --rouge: var(--rouge-hover);
   background: linear-gradient(165deg, #2c2c2c, #161616);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -86,12 +85,12 @@
   width: 3.4cqw;
   background: linear-gradient(
     180deg,
-    #ff4d6d,
+    var(--rouge),
     #ffd166,
     #3ddc84,
     #4cc9f0,
     #b388ff,
-    #ff4d6d,
+    var(--rouge),
     #ffd166
   );
   background-size: 100% 300%;
@@ -233,12 +232,12 @@
 }
 
 .faux {
-  color: #ff3b30;
+  color: var(--rouge-clair);
 }
 
 .faux::before {
-  background: #ff3b30;
-  box-shadow: 0 0 1.4cqw rgba(255, 59, 48, 0.9);
+  background: var(--rouge);
+  box-shadow: 0 0 1.4cqw color-mix(in srgb, var(--rouge) 90%, transparent);
 }
 
 @keyframes reflet {

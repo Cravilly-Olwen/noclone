@@ -293,7 +293,7 @@
 }
 
 .rouge {
-  color: #ff5a4f;
+  color: var(--rouge-clair);
   text-shadow: 0 0 14px rgba(227, 36, 26, 0.6);
 }
 

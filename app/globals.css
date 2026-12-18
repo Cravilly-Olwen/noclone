@@ -26,8 +26,12 @@
   --text: #eae7e0;
   --muted: #9c9a94;
 
+  /* Le seul rouge du site, plus foncé au survol */
   --rouge: #e3241a;
   --rouge-hover: #c81d14;
+  /* Variante claire du même rouge pour un petit texte sur un fond gris */
+  --rouge-clair: #ec6a63;
+  /* Les tons vin servent seulement aux fonds dégradés */
   --vin: #3a0302;
   --vin-clair: #6b0a06;
   --rose: #ffe0e0;
@@ -41,16 +45,13 @@
   --orange: #ff9a5c;
   --emerald: #5fe3ac;
   --lavender: #cbb8ff;
-  --coral: #ff9a7e;
   --amber: #ffc163;
-  --cherry: #ff5b4d;
   --lagoon: #6fe0e6;
 
   /* Les boutons principaux sont crème avec un texte presque noir, comme sur le billet */
   --action: #eae7e0;
   --action-hover: #fff;
   --action-texte: #111;
-  --cherry-hover: #ff7a6e;
 
   --card-cobalt: linear-gradient(140deg, #3a63f0, #1630a8 55%, #2a4fd6);
   --card-orange: linear-gradient(140deg, #ff7a33, #c94412 55%, #ef6420);
@@ -68,7 +69,7 @@
   --max-width: 1200px;
   --page-margin: clamp(16px, 4vw, 40px);
   --header-height: 68px;
-  --accent: var(--cherry);
+  --accent: var(--rouge-clair);
 }
 
 *,

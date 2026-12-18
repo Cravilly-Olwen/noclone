@@ -37,8 +37,12 @@
   place-items: center;
   border-radius: 6px;
   background:
-    radial-gradient(70% 70% at 50% 40%, rgba(255, 90, 60, 0.55), transparent),
-    linear-gradient(160deg, #e3241a, #6b0a06);
+    radial-gradient(
+      70% 70% at 50% 40%,
+      color-mix(in srgb, var(--rouge-clair) 55%, transparent),
+      transparent
+    ),
+    linear-gradient(160deg, var(--rouge), var(--vin-clair));
   overflow: hidden;
 }
 

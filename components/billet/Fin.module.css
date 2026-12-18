@@ -7,7 +7,7 @@
   height: max(560px, calc(var(--hauteur-ecran, 100lvh) * 0.92));
   border-radius: 16px;
   overflow: hidden;
-  background: #5a0705;
+  background: var(--vin);
   transform-origin: 50% 100%;
   will-change: transform;
 }

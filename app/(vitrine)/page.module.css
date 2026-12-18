@@ -125,7 +125,7 @@
 .emerald,
 .cherry,
 .lavender {
-  --accent: var(--cherry);
+  --accent: var(--rouge-clair);
 }
 .cobalt {
   --card: var(--card-cobalt);
