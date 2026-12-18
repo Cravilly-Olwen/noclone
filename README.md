@@ -81,6 +81,7 @@ Chaque exécution crée quelques comptes fictifs en example.com, et c'est pourqu
 
 - [Proposition de projet et plan de travail (PDF)](docs/8web101-projet-libre-proposition-noclone.pdf) et sa [source HTML](docs/proposition.html)
 - [Fiche d'analyse des besoins et persona (PDF)](docs/conception/8web101-fiche-analyse-persona-noclone.pdf) et sa [source HTML](docs/conception/fiche-analyse/index.html)
+- [Maquettes fil de fer (PDF)](docs/conception/8web101-maquettes-fil-de-fer-noclone.pdf) et la [source des annexes](docs/conception/maquettes-annexes/index.html)
 - [Wiki](https://github.com/Cravilly-Olwen/noclone/wiki) : journal d'apprentissage et décisions
 - [Tableau des tâches](https://github.com/users/Jerem-ctrl/projects/2) : une carte par tâche (T01 à T34), avec son responsable, son échéance et sa phase
 - [Issues](https://github.com/Cravilly-Olwen/noclone/issues) : le détail de chaque tâche
