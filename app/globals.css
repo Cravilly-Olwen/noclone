@@ -50,11 +50,12 @@
   --action-hover: var(--rouge-hover);
   --action-texte: #fff;
 
-  --card-cobalt: linear-gradient(140deg, #3a63f0, #1630a8 55%, #2a4fd6);
+  /* Chaque point des cartes proposées garde au moins 4,5 pour 1 avec le texte crème */
+  --card-cobalt: linear-gradient(140deg, #2a56ef, #1630a8 55%, #2a4fd6);
   --card-orange: linear-gradient(140deg, #ff7a33, #c94412 55%, #ef6420);
-  --card-emerald: linear-gradient(140deg, #17a06d, #0a5a3d 55%, #138a5e);
+  --card-emerald: linear-gradient(140deg, #117550, #0a5a3d 55%, #107550);
   --card-lavender: linear-gradient(140deg, #cdbcff, #8f78e0 55%, #b8a5ff);
-  --card-cherry: linear-gradient(140deg, #ff4d6d, #a3112f 55%, #e0294b);
+  --card-cherry: linear-gradient(140deg, #cf0025, #a3112f 55%, #c71d3d);
   --card-lagoon: linear-gradient(140deg, #2fd3d9, #0b7c8f 55%, #22b3c0);
 
   --font-body: var(--police-sans), ui-sans-serif, system-ui, sans-serif;
