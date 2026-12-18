@@ -46,7 +46,7 @@
   --surface: #141414;
   --surface-haute: #1d1d1d;
   --border: #242424;
-  --border-fort: #3a3a3a;
+  --border-fort: #6b6b6b;
   --text: #eae7e0;
   --muted: #9c9a94;
   --rouge: #e3241a;
@@ -57,10 +57,10 @@
   --rose: #ffe0e0;
   --emerald: #5fe3ac;
   --amber: #ffc163;
-  --card-cobalt: linear-gradient(140deg, #3a63f0, #1630a8 55%, #2a4fd6);
-  --card-emerald: linear-gradient(140deg, #17a06d, #0a5a3d 55%, #138a5e);
+  --card-cobalt: linear-gradient(140deg, #2a56ef, #1630a8 55%, #2a4fd6);
+  --card-emerald: linear-gradient(140deg, #117550, #0a5a3d 55%, #107550);
   --card-lavender: linear-gradient(140deg, #cdbcff, #8f78e0 55%, #b8a5ff);
-  --card-cherry: linear-gradient(140deg, #ff4d6d, #a3112f 55%, #e0294b);
+  --card-cherry: linear-gradient(140deg, #cf0025, #a3112f 55%, #c71d3d);
   --serif: "STIX Two Text", "Times New Roman", serif;
   --sans: "Geist", ui-sans-serif, sans-serif;
   --mono: "Space Mono", "Courier New", monospace;
