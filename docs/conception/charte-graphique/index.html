@@ -95,9 +95,9 @@
               alt="L'en-tête du site avec le nom Noclone à gauche"
             />
             <p>
-              Le nom fait <code>1.375rem</code>, soit 22 px, en
+              Le nom fait 1,375 rem, soit 22 px, en
               <code>--text</code> <code>#eae7e0</code>, avec un interlettrage de
-              <code>-0.03em</code>. Il ne change pas de couleur au survol.
+              -0,03 em. Il ne change pas de couleur au survol.
             </p>
           </div>
           <div class="tuile">
@@ -182,13 +182,13 @@
               <td class="nom"><span class="pastille" style="background: #242424"></span><code>--border</code></td>
               <td><code>#242424</code></td>
               <td>Filets entre les sections, décor</td>
-              <td class="contraste">1,35 pour 1 sur <code>--night</code></td>
+              <td class="contraste">1,35 sur <code>--night</code>, sans seuil pour un décor</td>
             </tr>
             <tr>
-              <td class="nom"><span class="pastille" style="background: #3a3a3a"></span><code>--border-fort</code></td>
-              <td><code>#3a3a3a</code></td>
+              <td class="nom"><span class="pastille" style="background: #6b6b6b"></span><code>--border-fort</code></td>
+              <td><code>#6b6b6b</code></td>
               <td>Contour des champs au repos</td>
-              <td class="contraste">1,85 pour 1 sur <code>--night</code></td>
+              <td class="contraste">3,94 sur <code>--night</code>, 3,46 sur <code>--surface</code></td>
             </tr>
             <tr>
               <td class="nom"><span class="pastille" style="background: #eae7e0"></span><code>--text</code></td>
@@ -264,9 +264,8 @@
           Trois alias gardent les composants lisibles. <code>--action</code> vaut
           <code>--rouge</code>, <code>--action-hover</code> vaut
           <code>--rouge-hover</code> et <code>--accent</code> vaut
-          <code>--rouge-clair</code>. Le contour d'un champ reste discret, et le
-          champ se repère par son fond noir dans une tuile grise, par son libellé
-          et par un contour crème au focus.
+          <code>--rouge-clair</code>. Le contour d'un champ dépasse 3 pour 1, le
+          seuil d'un élément d'interface, et passe en crème au focus.
         </p>
       </div>
       <footer class="pied">
@@ -329,7 +328,7 @@
           </div>
           <div class="specimen">
             <p class="etiquette">Chiffres, Space Mono 400, 1,5 rem au plus, soit 24 px</p>
-            <p class="exemple" style="font-family: var(--mono); font-size: 24px; letter-spacing: 0.08em">**** 6314</p>
+            <p class="exemple" style="font-family: var(--mono); font-size: 24px; letter-spacing: 0.08em">**** 6216</p>
           </div>
         </div>
         <p class="petit" style="margin-top: 14px">
@@ -361,8 +360,8 @@
           </div>
           <p>
             Hauteur de 40 px, coins de 8 px, Geist 500 de 15 px. Un seul bouton
-            plein rouge par écran, les autres gardent un contour
-            <code>rgba(255, 255, 255, 0.22)</code>.
+            plein rouge par écran, les autres gardent un contour blanc à 22 %
+            d'opacité.
           </p>
         </div>
         <div class="tuile">
@@ -371,7 +370,8 @@
           <img class="capture" src="captures/champ-focus.png" style="width: 220px" alt="Un champ au focus" />
           <p>
             Hauteur de 44 px, fond <code>--night</code>, contour
-            <code>--border-fort</code>. Au focus, le contour passe en
+            <code>--border-fort</code> <code>#6b6b6b</code>, à 3,94 pour 1 sur le noir
+            et 3,46 sur la tuile. Au focus, le contour passe en
             <code>--text</code> avec un anneau de 3 px. Une erreur le colore en
             <code>--rouge</code>.
           </p>
@@ -410,7 +410,7 @@
           </div>
           <p>
             Une pilule collante de 820 px au plus, aux coins de 12 px, sur un fond
-            <code>rgba(24, 24, 24, 0.86)</code> flouté de 14 px. Sur ordinateur,
+            gris presque noir à 86 % d'opacité, flouté de 14 px. Sur ordinateur,
             tout tient sur une ligne et la page courante est soulignée en rouge.
             Dans l'espace client, les six liens se partagent la largeur sous
             780 px, puis passent en deux lignes de trois sous 600 px, avec une
@@ -436,42 +436,42 @@
         <div class="cartes">
           <div>
             <div class="carte" style="background: var(--card-cobalt)">
-              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <span class="marque">Noclone</span><span class="numero">**** 6216</span>
               <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
             </div>
             <div class="legende">
               <h3>Cobalt</h3>
-              <p class="petit"><code>--card-cobalt</code>, de <code>#3a63f0</code> à <code>#1630a8</code> puis <code>#2a4fd6</code>. Texte <code>--text</code>, de 4,0 à 8,4 pour 1.</p>
+              <p class="petit"><code>--card-cobalt</code>, de <code>#2a56ef</code> à <code>#1630a8</code> puis <code>#2a4fd6</code>. Texte <code>--text</code>, de 4,63 à 8,41 pour 1.</p>
             </div>
           </div>
           <div>
             <div class="carte" style="background: var(--card-emerald)">
-              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <span class="marque">Noclone</span><span class="numero">**** 6216</span>
               <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
             </div>
             <div class="legende">
               <h3>Émeraude</h3>
-              <p class="petit"><code>--card-emerald</code>, de <code>#17a06d</code> à <code>#0a5a3d</code> puis <code>#138a5e</code>. Texte <code>--text</code>, de 2,7 à 6,7 pour 1.</p>
+              <p class="petit"><code>--card-emerald</code>, de <code>#117550</code> à <code>#0a5a3d</code> puis <code>#107550</code>. Texte <code>--text</code>, de 4,62 à 6,69 pour 1.</p>
             </div>
           </div>
           <div>
             <div class="carte" style="background: var(--card-cherry)">
-              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <span class="marque">Noclone</span><span class="numero">**** 6216</span>
               <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
             </div>
             <div class="legende">
               <h3>Cerise</h3>
-              <p class="petit"><code>--card-cherry</code>, de <code>#ff4d6d</code> à <code>#a3112f</code> puis <code>#e0294b</code>. Texte <code>--text</code>, de 2,6 à 6,4 pour 1.</p>
+              <p class="petit"><code>--card-cherry</code>, de <code>#cf0025</code> à <code>#a3112f</code> puis <code>#c71d3d</code>. Texte <code>--text</code>, de 4,62 à 6,35 pour 1.</p>
             </div>
           </div>
           <div>
             <div class="carte" style="background: var(--card-lavender); color: var(--night)">
-              <span class="marque">Noclone</span><span class="numero">**** 6314</span>
+              <span class="marque">Noclone</span><span class="numero">**** 6216</span>
               <div class="bas"><span>Compte chèques</span><span class="code"><span>12/30</span><span>CVV ***</span></span></div>
             </div>
             <div class="legende">
               <h3>Lavande</h3>
-              <p class="petit"><code>--card-lavender</code>, de <code>#cdbcff</code> à <code>#8f78e0</code> puis <code>#b8a5ff</code>. Texte <code>--night</code>, de 5,9 à 12,2 pour 1.</p>
+              <p class="petit"><code>--card-lavender</code>, de <code>#cdbcff</code> à <code>#8f78e0</code> puis <code>#b8a5ff</code>. Texte <code>--night</code>, de 5,93 à 12,23 pour 1.</p>
             </div>
           </div>
         </div>
@@ -479,8 +479,7 @@
           Une carte suit le format bancaire de 85,6 sur 54 mm, avec des coins de
           16 px. Le nom est en Space Mono gras et le numéro en Space Mono. Une
           carte bloquée passe au gris <code>--surface</code> avec un contour
-          pointillé et le badge Bloquée. Sur le coin clair des cartes Émeraude et
-          Cerise, le texte crème passe sous 4,5 pour 1.
+          pointillé et le badge Bloquée.
         </p>
       </div>
       <footer class="pied">
@@ -505,8 +504,8 @@
               <p class="halo">Billet quantique</p>
               <p class="sans-halo">Virements</p>
               <p>
-                La lueur <code>--lueur</code>, <code>0 0 12px rgba(255, 255, 255,
-                0.71)</code>, éclaire les titres de la page du billet. Partout
+                La lueur <code>--lueur</code>, un flou blanc de 12 px à 71 %
+                d'opacité, éclaire les titres de la page du billet. Partout
                 ailleurs, comme sur la page Virements, les titres restent nets.
               </p>
             </div>
@@ -516,9 +515,8 @@
           <h3>La lumière de fond</h3>
           <div class="lumiere" style="margin: 14px 0"></div>
           <p>
-            Chaque page porte une lumière rouge sombre,
-            <code>rgba(120, 10, 6, 0.6)</code> en haut et
-            <code>rgba(120, 10, 6, 0.45)</code> en bas, sur une trame de points
+            Chaque page porte une lumière rouge sombre, à 60 % d'opacité en haut
+            et à 45 % en bas, sur une trame de points
             tous les 22 px.
           </p>
         </div>
@@ -526,7 +524,7 @@
           <h3>Les animations</h3>
           <ul class="liste">
             <li>Le bouton monte de 1 px au survol et passe à 0,98 à l'appui, en 300 ms.</li>
-            <li>La fenêtre monte de 8 px en 300 ms sur la courbe <code>cubic-bezier(0.22, 1, 0.36, 1)</code>.</li>
+            <li>La fenêtre monte de 8 px en 300 ms sur la courbe <code>--courbe</code>, rapide au départ et douce à l'arrivée.</li>
             <li>Le contour d'un champ s'éclaire en 300 ms.</li>
             <li>Une carte change de couleur en 200 ms.</li>
             <li>Sur le billet, le reflet, le compteur et la démonstration s'animent.</li>
@@ -539,7 +537,7 @@
             <code>prefers-reduced-motion</code> coupe le mouvement du bouton, de
             la fenêtre, des cartes et du menu Options. Sur le billet quantique,
             toutes les animations s'arrêtent, les transitions durent
-            <code>0.01ms</code> et le défilement n'est plus animé.
+            0,01 ms et le défilement n'est plus animé.
           </p>
         </div>
       </div>
