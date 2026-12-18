@@ -46,7 +46,7 @@
   max-width: 40rem;
 }
 
-/* Les titres de la page en STIX Two Text avec la lueur blanche du billet */
+/* Les titres de la page en STIX Two Text, sans lueur */
 .hero h1,
 .section h2,
 .chapitre h2,
@@ -54,7 +54,6 @@
   font-family: var(--font-serif);
   line-height: 1.05;
   letter-spacing: -0.04em;
-  text-shadow: var(--lueur);
 }
 
 .section h2,
@@ -65,7 +64,6 @@
 
 .etapes h3 {
   letter-spacing: -0.01em;
-  text-shadow: var(--lueur-douce);
 }
 
 .hero h1 {
@@ -197,7 +195,6 @@
   font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
-  text-shadow: var(--lueur);
 }
 
 .arnaque {
@@ -217,7 +214,7 @@
   counter-increment: chapitre;
 }
 
-/* le numéro du chapitre se pose au-dessus du titre, en petit et sans lueur */
+/* le numéro du chapitre se pose au-dessus du titre, en petit */
 .chapitre h2::before {
   content: "(" counter(chapitre, decimal-leading-zero) ")";
   display: block;
@@ -226,7 +223,6 @@
   font-size: 1rem;
   letter-spacing: 0;
   color: var(--accent);
-  text-shadow: none;
 }
 
 .chapitreTexte {
@@ -289,14 +285,13 @@
 }
 
 /* tabular-nums garde les chiffres à la même largeur, les montants restent alignés.
-   Le montant prend la police et la lueur du 100 imprimé sur le billet. */
+   Le montant prend la police du 100 imprimé sur le billet. */
 .montant {
   font-family: var(--font-serif);
   font-size: 3rem;
   line-height: 1.05;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  text-shadow: var(--lueur);
 }
 
 .apercuLigne .montant {
@@ -336,7 +331,6 @@
 
 .final h2 {
   color: var(--rose);
-  text-shadow: 0 0 14px rgba(255, 214, 214, 0.7);
 }
 
 .final .intro {

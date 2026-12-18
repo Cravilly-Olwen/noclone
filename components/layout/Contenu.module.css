@@ -35,13 +35,12 @@
   gap: 32px;
 }
 
-/* Les titres en STIX Two Text avec la lueur blanche du billet */
+/* Les titres en STIX Two Text, sans lueur */
 .contenu h1,
 .contenu h2 {
   font-family: var(--font-serif);
   line-height: 1.05;
   letter-spacing: -0.04em;
-  text-shadow: var(--lueur);
 }
 
 .contenu h1 {
@@ -55,7 +54,6 @@
 
 .contenu h3 {
   letter-spacing: -0.01em;
-  text-shadow: var(--lueur-douce);
 }
 
 .contenu section {

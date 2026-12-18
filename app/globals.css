@@ -36,9 +36,6 @@
   --vin-clair: #6b0a06;
   --rose: #ffe0e0;
 
-  /* La lueur blanche des titres du billet */
-  --lueur: 0 0 12px rgba(255, 255, 255, 0.71);
-  --lueur-douce: 0 0 10px rgba(255, 255, 255, 0.3);
   --courbe: cubic-bezier(0.22, 1, 0.36, 1);
 
   --cobalt: #8fb0ff;
@@ -124,7 +121,7 @@ body {
 }
 
 /* Les titres en graisse normale, comme sur le billet.
-   La police STIX Two Text et la lueur sont posées par Contenu, Modal et la page d'accueil,
+   La police STIX Two Text est posée par Contenu, Modal et la page d'accueil,
    pour ne pas toucher aux titres de la page du billet quantique. */
 h1,
 h2,
