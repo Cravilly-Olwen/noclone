@@ -22,7 +22,8 @@
   --surface: #141414;
   --surface-haute: #1d1d1d;
   --border: #242424;
-  --border-fort: #3a3a3a;
+  /* Le contour des champs garde au moins 3 pour 1 sur le noir comme sur les tuiles */
+  --border-fort: #6b6b6b;
   --text: #eae7e0;
   --muted: #9c9a94;
 
