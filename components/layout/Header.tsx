@@ -17,9 +17,10 @@ export function Header() {
           Se connecter
         </Link>
         {/* un lien habillé en bouton : il change de page, il ne déclenche pas d'action */}
+        {/* On garde le contour ici, le bouton rouge reste celui de la page */}
         <Link
           href="/inscription"
-          className={`${button.button} ${button.primary} ${styles.cta}`}
+          className={`${button.button} ${button.secondary} ${styles.cta}`}
         >
           Ouvrir un compte
         </Link>

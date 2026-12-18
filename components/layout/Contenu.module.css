@@ -140,14 +140,11 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* le bouton d'envoi d'un formulaire est l'action principale, il prend l'allure du bouton crème */
+/* Le bouton d'envoi d'un formulaire est l'action principale, il prend l'allure du bouton rouge */
 .contenu form > button[type="submit"]:not([class]) {
   color: var(--action-texte);
   background: var(--action);
   border-color: transparent;
-  box-shadow:
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .contenu form > button[type="submit"]:not([class]):hover:not(:disabled) {

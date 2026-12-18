@@ -48,10 +48,10 @@
   --amber: #ffc163;
   --lagoon: #6fe0e6;
 
-  /* Les boutons principaux sont crème avec un texte presque noir, comme sur le billet */
-  --action: #eae7e0;
-  --action-hover: #fff;
-  --action-texte: #111;
+  /* Le bouton principal est rouge avec un texte blanc */
+  --action: var(--rouge);
+  --action-hover: var(--rouge-hover);
+  --action-texte: #fff;
 
   --card-cobalt: linear-gradient(140deg, #3a63f0, #1630a8 55%, #2a4fd6);
   --card-orange: linear-gradient(140deg, #ff7a33, #c94412 55%, #ef6420);
@@ -213,7 +213,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 3px solid var(--text);
   outline-offset: 3px;
 }
 

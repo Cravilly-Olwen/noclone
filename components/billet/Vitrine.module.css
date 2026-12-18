@@ -120,7 +120,7 @@
   color: rgba(255, 224, 224, 0.9);
 }
 
-/* On garde le bouton clair du modèle, en plus grand pour qu'il se voie bien */
+/* Le bouton prend le rouge du bouton principal, en plus grand pour qu'il se voie bien */
 .bouton {
   display: inline-flex;
   align-items: center;
@@ -128,27 +128,24 @@
   margin-top: 6px;
   padding: 0 24px;
   border-radius: 10px;
-  background: var(--encre);
-  color: #111;
+  background: var(--action);
+  color: var(--action-texte);
   font-size: 16px;
   font-weight: 500;
-  box-shadow:
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 8px 24px rgba(0, 0, 0, 0.35);
   transition:
     transform 0.3s var(--courbe),
     background 0.3s;
 }
 
 .bouton:hover {
-  background: #fff;
-  color: #111;
+  background: var(--action-hover);
+  color: var(--action-texte);
   text-decoration: none;
   transform: translateY(-1px);
 }
 
 .bouton:focus-visible {
-  outline: 2px solid var(--encre);
+  outline: 3px solid var(--encre);
   outline-offset: 3px;
 }
 

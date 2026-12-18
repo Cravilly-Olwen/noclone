@@ -465,7 +465,12 @@ export default function PageVirements() {
             onChange={(e) => setMontantTransfert(e.target.value)}
           />
 
-          <Button type="submit" disabled={!transfertValide || envoi}>
+          {/* On garde un seul bouton rouge par écran, le transfert a un contour */}
+          <Button
+            type="submit"
+            variant="secondary"
+            disabled={!transfertValide || envoi}
+          >
             Transférer
           </Button>
         </form>
