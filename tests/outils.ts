@@ -1,6 +1,11 @@
 import fs from "node:fs";
-import { createClient } from "@supabase/supabase-js";
-import type { BrowserContext, Page } from "@playwright/test";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+  expect,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
 
 // Outils partagés par les tests de bout en bout.
 
@@ -84,4 +89,34 @@ export async function clientSupabase(contexte: BrowserContext) {
     Buffer.from(jeton.split(".")[1], "base64url").toString("utf8"),
   );
   return { client, id: sub as string };
+}
+
+// Un compte de test avec son navigateur et son client Supabase
+export type Session = {
+  client: SupabaseClient;
+  id: string;
+  page: Page;
+  contexte: BrowserContext;
+};
+
+// On ouvre un compte dans un nouveau contexte et on affiche son courriel
+export async function ouvrirSession(browser: Browser): Promise<Session> {
+  const contexte = await browser.newContext();
+  const page = await contexte.newPage();
+  const courriel = courrielTest();
+  await ouvrirCompte(page, courriel);
+  console.log(`Compte de test ouvert ${courriel}`);
+  return { ...(await clientSupabase(contexte)), page, contexte };
+}
+
+// Le premier affiche son code Check et le second le valide avec sa passkey
+export async function faireCheck(premier: Session, second: Session) {
+  await premier.page.goto("/amis/check");
+  const reponseCode = premier.page.waitForResponse("**/rpc/creer_code_check");
+  await premier.page.getByRole("button", { name: "Afficher mon code" }).click();
+  const code = (await (await reponseCode).json()) as string;
+
+  await second.page.goto(`/amis/check?code=${code}`);
+  await second.page.getByRole("button", { name: "Valider le Check" }).click();
+  await expect(second.page.getByText("Check réussi")).toBeVisible();
 }
