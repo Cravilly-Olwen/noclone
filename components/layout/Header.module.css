@@ -91,29 +91,43 @@
   .espaceClient {
     display: grid;
     grid-template-columns: 1fr auto;
-    row-gap: 10px;
-    padding-block: 10px;
+    row-gap: 6px;
+    padding-block: 10px 6px;
   }
+  /* Les liens se partagent toute la largeur, sans défilement ni coupure */
   .espaceClient .nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    gap: 12px;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 4px;
     margin-left: 0;
-    padding-bottom: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
+  }
+  /* Chaque lien offre une zone de clic d'au moins 44 px de haut */
+  .espaceClient .link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+  }
+}
+
+/* Sous 600 px, les six liens passent en deux lignes de trois */
+@media (max-width: 600px) {
+  .espaceClient .nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 560px) {
-  .header {
+  .header:not(.espaceClient) {
     display: grid;
     grid-template-columns: 1fr auto;
     row-gap: 10px;
     padding-block: 10px;
   }
-  .nav {
+  .header:not(.espaceClient) .nav {
     grid-column: 1 / -1;
     grid-row: 2;
     gap: 12px;
