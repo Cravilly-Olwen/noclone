@@ -1,0 +1,445 @@
+<!doctype html>
+<!--
+  Noclone, annexes des maquettes fil de fer (T10)
+  On les ajoute à la fin du PDF avec node docs/conception/maquettes-annexes/ajouter-annexes.mjs
+-->
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Annexes des maquettes fil de fer de Noclone</title>
+    <link rel="icon" href="../../img/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="annexes.css" />
+  </head>
+  <body>
+    <!-- ============================ ANNEXE A ============================ -->
+    <section class="planche" aria-labelledby="titre-a">
+      <p class="surtitre">Annexe A, ajoutée le 18/12/2026, route /cartes</p>
+      <h1 id="titre-a">Cartes</h1>
+      <p class="chapeau">
+        La liste des cartes, avec leur état, puis la fenêtre de
+        personnalisation. Bloquer est immédiat, débloquer demande une passkey.
+        Affichage téléphone, 360 px de large.
+      </p>
+
+      <div class="ecrans">
+        <!-- Haut de la page -->
+        <div class="colonne">
+          <h2 class="colonne__titre">Mes cartes</h2>
+          <span class="mono">/cartes</span>
+          <div class="telephone">
+            <div class="telephone__barre">
+              <strong>Noclone</strong>
+              <span class="pilule">Se déconnecter</span>
+            </div>
+            <ul class="menu">
+              <li>Accueil</li>
+              <li>Virements</li>
+              <li class="actif">Cartes</li>
+              <li>Amis</li>
+              <li>Sécurité</li>
+              <li>Un appel&nbsp;?</li>
+            </ul>
+            <p class="bandeau">
+              <strong>Bêta</strong> Mode démonstration&nbsp;: une minute pour un
+              jour.
+            </p>
+            <div class="contenu">
+              <h2>Mes cartes</h2>
+              <p>
+                Carte perdue ou volée&nbsp;? Bloquez-la en un clic. Pour la
+                débloquer, votre passkey vous sera demandée.
+              </p>
+              <div class="carte">
+                <div class="carte__haut"><strong>Noclone</strong></div>
+                <p class="carte__numero">**** 4821</p>
+                <div class="carte__bas">
+                  <span>Compte chèques</span><span>08/29 CVV ***</span>
+                </div>
+              </div>
+              <p class="debite">Débite&nbsp;: Compte chèques</p>
+              <div class="actions">
+                <span class="bouton bouton--risque repere-ancre"
+                  >Bloquer<span class="repere repere--coin">1</span></span
+                >
+                <span class="bouton">Options</span>
+              </div>
+              <div class="repere-ancre">
+                <ul class="deroulant">
+                  <li>Afficher le numéro et le CVV</li>
+                  <li>Personnaliser</li>
+                  <li>Supprimer</li>
+                </ul>
+                <span class="repere repere--coin">2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bas de la page -->
+        <div class="colonne">
+          <h2 class="colonne__titre">Carte bloquée et ajout</h2>
+          <span class="mono">même page, plus bas</span>
+          <div class="telephone">
+            <div class="contenu">
+              <div class="carte carte--bloquee">
+                <div class="carte__haut">
+                  <strong>Noclone</strong
+                  ><span class="badge badge--plein">Bloquée</span>
+                </div>
+                <p class="carte__numero">**** 7310</p>
+                <div class="carte__bas">
+                  <span>Voyages</span><span>11/29 CVV ***</span>
+                </div>
+              </div>
+              <p class="debite">Débite&nbsp;: Compte épargne</p>
+              <div class="actions">
+                <span class="bouton repere-ancre"
+                  >Débloquer<span class="repere repere--coin">3</span></span
+                >
+                <span class="bouton">Options</span>
+              </div>
+              <h3>Ajouter une carte</h3>
+              <p>
+                Une nouvelle carte est un nouveau moyen de payer&nbsp;: votre
+                passkey vous sera demandée.
+              </p>
+              <p class="champ champ--liste">
+                Compte débité<span>Compte chèques</span>
+              </p>
+              <p class="champ champ--liste">Couleur<span>Cobalt</span></p>
+              <p class="champ">
+                Surnom (facultatif)<span class="vide">Courses, voyages...</span>
+              </p>
+              <span class="bouton bouton--principal bouton--large repere-ancre"
+                >Créer la carte<span class="repere repere--coin">4</span></span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Fenêtre de personnalisation -->
+        <div class="colonne">
+          <h2 class="colonne__titre">Personnaliser la carte</h2>
+          <span class="mono">même page, fenêtre ouverte</span>
+          <div class="telephone">
+            <div class="flou" aria-hidden="true">
+              <div class="telephone__barre">
+                <strong>Noclone</strong>
+                <span class="pilule">Se déconnecter</span>
+              </div>
+              <ul class="menu">
+                <li>Accueil</li>
+                <li>Virements</li>
+                <li class="actif">Cartes</li>
+                <li>Amis</li>
+                <li>Sécurité</li>
+                <li>Un appel&nbsp;?</li>
+              </ul>
+              <div class="contenu">
+                <h2>Mes cartes</h2>
+                <div class="carte"></div>
+              </div>
+            </div>
+            <div class="voile"></div>
+            <div class="fenetre">
+              <span class="repere repere--coin">5</span>
+              <div class="fenetre__titre">
+                <h2>Personnaliser la carte</h2>
+                <span class="fermer">x</span>
+              </div>
+              <p class="champ champ--liste">
+                Compte débité<span>Compte chèques</span>
+              </p>
+              <p class="champ champ--liste">Couleur<span>Émeraude</span></p>
+              <p class="champ">Surnom (facultatif)<span>Courses</span></p>
+              <span class="bouton bouton--principal bouton--large"
+                >Enregistrer</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="annotations">
+        <h2>Annotations</h2>
+        <ol>
+          <li>
+            <span class="repere">1</span>
+            <span
+              ><strong>Bloquer.</strong> Un seul clic, sans passkey. Une carte
+              perdue ou volée est bloquée tout de suite.</span
+            >
+          </li>
+          <li>
+            <span class="repere">2</span>
+            <span
+              ><strong>Options.</strong> Afficher le numéro et le CVV,
+              personnaliser ou supprimer la carte. La suppression demande une
+              confirmation.</span
+            >
+          </li>
+          <li>
+            <span class="repere">3</span>
+            <span
+              ><strong>Débloquer.</strong> La carte bloquée est grisée et
+              marquée «&nbsp;Bloquée&nbsp;». La débloquer demande une passkey,
+              pour qu'un voleur ne puisse pas la réactiver.</span
+            >
+          </li>
+          <li>
+            <span class="repere">4</span>
+            <span
+              ><strong>Ajouter une carte.</strong> Créer la carte demande aussi
+              une passkey, car c'est un nouveau moyen de payer.</span
+            >
+          </li>
+          <li>
+            <span class="repere">5</span>
+            <span
+              ><strong>Personnaliser.</strong> La fenêtre garde le focus tant
+              qu'elle est ouverte. Échap ou le bouton x la ferme.</span
+            >
+          </li>
+        </ol>
+        <p class="note">
+          Les numéros, dates et surnoms sont des exemples. Le lien Cartes du
+          menu est décrit dans l'Annexe C.
+        </p>
+      </aside>
+    </section>
+
+    <!-- ============================ ANNEXE B ============================ -->
+    <section class="planche" aria-labelledby="titre-b">
+      <p class="surtitre">Annexe B, ajoutée le 18/12/2026</p>
+      <h1 id="titre-b">Arborescence et flux</h1>
+      <p class="chapeau">
+        Toutes les pages du site, avec la planche qui montre chacune, puis deux
+        parcours du client.
+      </p>
+
+      <div class="arbre">
+        <span class="racine">noclone-fawn.vercel.app</span>
+        <div class="groupes">
+          <div class="groupe">
+            <h2>Pages publiques</h2>
+            <ul>
+              <li class="page">
+                <span class="mono">/</span><strong>Vitrine</strong
+                ><span class="page__planche">Maquette 1</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="groupe">
+            <h2>Accès</h2>
+            <ul>
+              <li class="page">
+                <span class="mono">/connexion</span><strong>Connexion</strong
+                ><span class="page__planche">Maquette 2</span>
+              </li>
+              <li class="page">
+                <span class="mono">/inscription</span
+                ><strong>Ouvrir un compte</strong
+                ><span class="page__planche">Maquette 2</span>
+              </li>
+              <li class="page">
+                <span class="mono">/recuperation</span
+                ><strong>Récupérer mon compte</strong
+                ><span class="page__planche">Maquette 2</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="groupe groupe--deux">
+            <h2>Espace client</h2>
+            <ul>
+              <li class="page">
+                <span class="mono">/accueil</span><strong>Accueil</strong
+                ><span class="page__planche">Maquette 3</span>
+              </li>
+              <li class="page">
+                <span class="mono">/virements</span><strong>Virements</strong
+                ><span class="page__planche">Maquette 4</span>
+              </li>
+              <li class="page">
+                <span class="mono">/cartes</span><strong>Mes cartes</strong
+                ><span class="page__planche">Annexe A</span>
+              </li>
+              <li class="page">
+                <span class="mono">/amis</span><strong>Mes amis</strong
+                ><span class="page__planche">Maquette 5</span>
+              </li>
+              <li class="page">
+                <span class="mono">/amis/check</span><strong>Le Check</strong
+                ><span class="page__planche">Maquette 5</span>
+              </li>
+              <li class="page">
+                <span class="mono">/amis/demande</span
+                ><strong>Demande d'argent</strong
+                ><span class="page__planche">Maquette 5</span>
+              </li>
+              <li class="page">
+                <span class="mono">/parametres/securite</span
+                ><strong>Sécurité</strong
+                ><span class="page__planche">Maquette 6</span>
+              </li>
+              <li class="page">
+                <span class="mono">/est-ce-vraiment-nous</span
+                ><strong>Est-ce vraiment nous&nbsp;?</strong
+                ><span class="page__planche">Maquette 6</span>
+              </li>
+              <li class="page">
+                <span class="mono">/parametres/ange-gardien</span
+                ><strong>Ange gardien</strong
+                ><span class="page__planche page__planche--sans"
+                  >bonus, sans maquette</span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="groupe">
+            <h2>Démonstrateur</h2>
+            <ul>
+              <li class="page">
+                <span class="mono">/billet-quantique</span
+                ><strong>Billet quantique</strong
+                ><span class="page__planche page__planche--sans"
+                  >page en haute fidélité</span
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <section class="flux" aria-labelledby="titre-flux-compte">
+        <h2 id="titre-flux-compte">
+          Ouvrir un compte, puis arriver sur l'accueil
+        </h2>
+        <ol>
+          <li>
+            <span class="mono">/</span>Le client clique sur «&nbsp;Ouvrir un
+            compte&nbsp;».
+          </li>
+          <li>
+            <span class="mono">/inscription</span>Il entre son prénom, son nom
+            et son courriel.
+          </li>
+          <li>
+            <span class="mono">/inscription</span>«&nbsp;Ouvrir mon
+            compte&nbsp;» crée la passkey sur son appareil.
+          </li>
+          <li>
+            <span class="mono">/accueil</span>Il arrive sur
+            «&nbsp;Bonjour&nbsp;», avec ses comptes.
+          </li>
+        </ol>
+      </section>
+
+      <section class="flux" aria-labelledby="titre-flux-virement">
+        <h2 id="titre-flux-virement">
+          Faire un virement, puis l'annuler pendant le délai
+        </h2>
+        <ol>
+          <li>
+            <span class="mono">/virements</span>Il choisit un ami checké, un
+            montant et un délai.
+          </li>
+          <li>
+            <span class="mono">/virements</span>«&nbsp;Envoyer dans 3
+            jours&nbsp;» met le virement en attente.
+          </li>
+          <li>
+            <span class="mono">/virements</span>Un compte à rebours s'affiche à
+            côté de «&nbsp;Annuler le virement&nbsp;».
+          </li>
+          <li>
+            <span class="mono">/virements</span>Il annule, et l'historique
+            affiche «&nbsp;Annulé&nbsp;».
+          </li>
+        </ol>
+      </section>
+    </section>
+
+    <!-- ============================ ANNEXE C ============================ -->
+    <section class="planche" aria-labelledby="titre-c">
+      <p class="surtitre">Annexe C, ajoutée le 18/12/2026</p>
+      <h1 id="titre-c">Écarts avec le site livré</h1>
+      <p class="chapeau">
+        Les maquettes 1 à 6 montrent le site du 9 décembre 2026. Depuis, le site
+        a changé sur les points suivants, relevés dans le code actuel.
+      </p>
+
+      <ul class="ecarts">
+        <li>
+          <strong>Menu public</strong>
+          <span
+            >Un lien «&nbsp;Billet quantique&nbsp;» s'ajoute avant «&nbsp;Se
+            connecter&nbsp;» et «&nbsp;Ouvrir un compte&nbsp;».</span
+          >
+          <span class="tache mono">T18</span>
+        </li>
+        <li>
+          <strong>Vitrine</strong>
+          <span
+            >La section du billet, «&nbsp;Un billet fait de lumière&nbsp;», suit
+            le haut de la page. Le sommaire des protections a une 5e ligne,
+            «&nbsp;Billet quantique&nbsp;», face à l'arnaque du faussaire qui
+            copie un billet.</span
+          >
+          <span class="tache mono">T18</span>
+        </li>
+        <li>
+          <strong>Menu de l'espace client</strong>
+          <span
+            >Un lien «&nbsp;Cartes&nbsp;» s'ajoute entre «&nbsp;Virements&nbsp;»
+            et «&nbsp;Amis&nbsp;». La page est décrite dans l'Annexe A.</span
+          >
+          <span class="tache mono">T29</span>
+        </li>
+        <li>
+          <strong>Virements et Accueil</strong>
+          <span
+            >Au-dessus du seuil choisi, un virement affiche «&nbsp;Attend votre
+            ange gardien&nbsp;», puis «&nbsp;Approuvé par votre ange
+            gardien&nbsp;» ou «&nbsp;Refusé par votre ange gardien&nbsp;».
+            L'accueil prévient l'ange gardien avec «&nbsp;Un proche attend votre
+            accord&nbsp;» et ajoute le raccourci «&nbsp;Choisir un ange gardien
+            pour mes gros virements&nbsp;».</span
+          >
+          <span class="tache mono">T32</span>
+        </li>
+        <li>
+          <strong>Nouvelles pages</strong>
+          <span
+            >/parametres/ange-gardien s'ajoute le 10 décembre, comme bonus sans
+            maquette. /cartes est décrite dans l'Annexe A, et /billet-quantique
+            reste une page en haute fidélité.</span
+          >
+          <span class="tache mono">T32, T29</span>
+        </li>
+        <li>
+          <strong>Nouveau style</strong>
+          <span
+            >Depuis le 10 décembre, tout le site reprend les polices et les
+            couleurs du billet quantique. L'en-tête devient une pilule, et les
+            boutons, champs, badges et fenêtres changent d'allure. Le bandeau de
+            démonstration passe sous l'en-tête.</span
+          >
+          <span class="tache mono">T12, T19, T26 à T29</span>
+        </li>
+        <li>
+          <strong>Basse fidélité</strong>
+          <span
+            >Les maquettes restent en basse fidélité. Elles montrent la
+            structure, les textes et les comportements, pas le style du site
+            livré.</span
+          >
+          <span class="tache mono">T10</span>
+        </li>
+      </ul>
+    </section>
+  </body>
+</html>
