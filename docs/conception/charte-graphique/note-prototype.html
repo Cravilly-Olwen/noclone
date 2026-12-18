@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <title>Note sur le prototype interactif</title>
+    <style>
+      /* On reprend les polices et les couleurs du prototype */
+      @font-face {
+        font-family: "Inter";
+        src: url("../../../public/fonts/inter-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("../../../public/fonts/inter-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: "Space Mono";
+        src: url("../../../public/fonts/space-mono-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+
+      /* Le format des pages du prototype */
+      @page {
+        size: 293.04pt 633.12pt;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .page {
+        width: 293.04pt;
+        height: 633.12pt;
+        padding: 39px 28px 0;
+        overflow: hidden;
+        font-family: "Inter", sans-serif;
+        color: #1d1d1f;
+        background: #f5f5f7;
+      }
+      .surtitre {
+        font-family: "Space Mono", monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.02em;
+        color: #6e6e73;
+      }
+      h1 {
+        margin-top: 12px;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+      }
+      p.texte {
+        margin-top: 16px;
+        font-size: 14px;
+        line-height: 1.43;
+        color: #6e6e73;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page">
+      <p class="surtitre">8WEB101, groupe 11, tâche T12</p>
+      <h1>À propos<br />de la charte</h1>
+      <p class="texte">
+        Ce prototype montre la première version de la charte graphique. La
+        version 2 de la charte décrit le site livré.
+      </p>
+    </section>
+  </body>
+</html>
