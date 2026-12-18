@@ -16,7 +16,6 @@ import {
   sortieDouce,
   suivreDefilement,
 } from "./animation";
-import commun from "./commun.module.css";
 import { Roulant } from "./Roulant";
 import styles from "./Fin.module.css";
 
