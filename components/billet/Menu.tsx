@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
 import button from "@/components/ui/Button.module.css";
 import { suivreDefilement } from "./animation";
-import commun from "./commun.module.css";
 import { Roulant } from "./Roulant";
 import styles from "./Menu.module.css";
 
