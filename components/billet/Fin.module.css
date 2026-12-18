@@ -64,7 +64,8 @@
   gap: 10px;
 }
 
-.clair {
+/* On éclaircit le contour du bouton commun sur le fond rouge */
+.boutons .clair {
   border-color: rgba(255, 219, 219, 0.45);
   color: #ffe0e0;
 }

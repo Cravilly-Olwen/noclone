@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CHANCE_QU_UN_FAUX_PASSE, NOMBRE_PHOTONS } from "@/lib/billet";
+import button from "@/components/ui/Button.module.css";
 import {
   borner,
   hauteurEcran,
@@ -93,10 +94,17 @@ export function Chiffres({ onRejouer }: { onRejouer: () => void }) {
         </div>
       </div>
       <div className={styles.liens}>
-        <Link className={commun.bouton} href="/inscription">
+        <Link
+          className={`${button.button} ${button.primary}`}
+          href="/inscription"
+        >
           <Roulant>Ouvrir un compte</Roulant>
         </Link>
-        <a className={commun.boutonSecondaire} href="#demo" onClick={onRejouer}>
+        <a
+          className={`${button.button} ${button.secondary}`}
+          href="#demo"
+          onClick={onRejouer}
+        >
           <Roulant>Rejouer la démo</Roulant>
         </a>
       </div>

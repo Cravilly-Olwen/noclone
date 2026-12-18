@@ -197,6 +197,13 @@
   transform: none;
 }
 
+/* Seule l'étape au centre garde un bouton plein, les étapes de côté passent en contour */
+.carte:not([data-place="centre"]) .commandes button {
+  color: var(--text);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
 .badge {
   font-size: 12px;
   padding: 5px 10px;

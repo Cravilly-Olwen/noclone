@@ -188,7 +188,8 @@
   animation: balaye 3s ease-in-out infinite;
 }
 
-.essayer {
+/* On passe devant l'affichage du bouton commun pour le centrer */
+a.essayer {
   display: flex;
   width: max-content;
   margin: 48px auto 0;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
+import button from "@/components/ui/Button.module.css";
 import { suivreDefilement } from "./animation";
 import commun from "./commun.module.css";
 import { Roulant } from "./Roulant";
@@ -52,7 +53,11 @@ export function Menu({ racine, hero }: Props) {
           <Link className={styles.connexion} href="/connexion">
             <Roulant>Se connecter</Roulant>
           </Link>
-          <Link className={commun.bouton} href="/inscription">
+          {/* On garde le contour ici, le bouton plein reste celui de chaque écran */}
+          <Link
+            className={`${button.button} ${button.secondary} ${styles.compact}`}
+            href="/inscription"
+          >
             <Roulant>Ouvrir un compte</Roulant>
           </Link>
         </div>

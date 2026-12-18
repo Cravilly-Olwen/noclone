@@ -50,7 +50,7 @@
 }
 
 .racine :focus-visible {
-  outline: 2px solid var(--encre);
+  outline: 3px solid var(--encre);
   outline-offset: 3px;
 }
 
@@ -82,40 +82,10 @@
   text-align: center;
 }
 
-.bouton {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 8px;
-  background: var(--encre);
-  color: #111;
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  box-shadow:
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 2px 8px rgba(0, 0, 0, 0.25);
-  transition:
-    transform 0.3s var(--courbe),
-    background 0.3s;
-}
-
-.racine .bouton {
-  color: #111;
-}
-
 .laurier {
   width: 13px;
   height: 30px;
   color: rgba(234, 231, 224, 0.75);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .racine .bouton:hover {
-    background: #fff;
-    transform: translateY(-1px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -165,21 +135,6 @@
   opacity: 0.9;
 }
 
-.boutonSecondaire {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition:
-    transform 0.3s var(--courbe),
-    background 0.3s;
-}
-
 .fleche {
   position: absolute;
   z-index: 3;
@@ -203,11 +158,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .racine .boutonSecondaire:hover {
-    background: rgba(255, 255, 255, 0.08);
-    transform: translateY(-1px);
-  }
-
   .fleche:not(:disabled):hover {
     background: rgba(70, 70, 70, 0.95);
     transform: scale(1.08);

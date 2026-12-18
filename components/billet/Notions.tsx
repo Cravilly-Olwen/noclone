@@ -1,3 +1,4 @@
+import button from "@/components/ui/Button.module.css";
 import commun from "./commun.module.css";
 import { Roulant } from "./Roulant";
 import styles from "./Notions.module.css";
@@ -91,7 +92,10 @@ export function Notions() {
           </article>
         ))}
       </div>
-      <a className={`${commun.bouton} ${styles.essayer}`} href="#demo">
+      <a
+        className={`${button.button} ${button.primary} ${styles.essayer}`}
+        href="#demo"
+      >
         <Roulant>Essayer la démo</Roulant>
       </a>
     </section>
