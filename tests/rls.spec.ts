@@ -1,12 +1,5 @@
-import {
-  expect,
-  test,
-  type Browser,
-  type BrowserContext,
-  type Page,
-} from "@playwright/test";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { clientSupabase, courrielTest, ouvrirCompte } from "./outils";
+import { expect, test } from "@playwright/test";
+import { faireCheck, ouvrirSession, type Session } from "./outils";
 
 // Les règles RLS doivent empêcher un client de voir les données d'un autre.
 // On ouvre trois comptes A, B et C. Seuls B et C font le Check.
@@ -14,12 +7,6 @@ import { clientSupabase, courrielTest, ouvrirCompte } from "./outils";
 // C peut lire la fiche de B, mais rien d'autre.
 
 type Ligne = Record<string, unknown>;
-type Session = {
-  client: SupabaseClient;
-  id: string;
-  page: Page;
-  contexte: BrowserContext;
-};
 
 let a: Session;
 let b: Session;
@@ -27,31 +14,14 @@ let c: Session;
 let comptesB: string[] = [];
 let carteB = "";
 
-async function ouvrirSession(browser: Browser): Promise<Session> {
-  const contexte = await browser.newContext();
-  const page = await contexte.newPage();
-  const courriel = courrielTest();
-  await ouvrirCompte(page, courriel);
-  console.log(`Compte de test ouvert ${courriel}`);
-  return { ...(await clientSupabase(contexte)), page, contexte };
-}
-
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
   a = await ouvrirSession(browser);
   b = await ouvrirSession(browser);
   c = await ouvrirSession(browser);
 
-  // B affiche son code Check et on le lit dans la réponse de creer_code_check
-  await b.page.goto("/amis/check");
-  const reponseCode = b.page.waitForResponse("**/rpc/creer_code_check");
-  await b.page.getByRole("button", { name: "Afficher mon code" }).click();
-  const code = (await (await reponseCode).json()) as string;
-
-  // C ouvre le lien du code et valide le Check avec sa passkey
-  await c.page.goto(`/amis/check?code=${code}`);
-  await c.page.getByRole("button", { name: "Valider le Check" }).click();
-  await expect(c.page.getByText("Check réussi")).toBeVisible();
+  // B affiche son code Check et C le valide avec sa passkey
+  await faireCheck(b, c);
 
   // B signe une demande d'argent pour C
   await b.page.goto("/amis");
