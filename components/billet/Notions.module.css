@@ -85,7 +85,7 @@
   background: #fff;
   box-shadow:
     0 0 14px rgba(255, 255, 255, 0.9),
-    0 0 40px rgba(255, 140, 120, 0.7);
+    0 0 40px color-mix(in srgb, var(--rouge-clair) 70%, transparent);
 }
 
 .photon .trait {
@@ -188,7 +188,8 @@
   animation: balaye 3s ease-in-out infinite;
 }
 
-.essayer {
+/* On passe devant l'affichage du bouton commun pour le centrer */
+a.essayer {
   display: flex;
   width: max-content;
   margin: 48px auto 0;

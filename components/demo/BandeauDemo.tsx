@@ -7,7 +7,7 @@ export function BandeauDemo() {
   return (
     <aside aria-label="Mode démonstration" className={styles.bandeau}>
       <p className={styles.texte}>
-        <Badge tone="warning">Bêta</Badge> Mode démonstration&nbsp;: une minute
+        <Badge tone="danger">Bêta</Badge> Mode démonstration&nbsp;: une minute
         pour un jour. Un virement envoyé dans 3 jours part 3 minutes plus tard.
       </p>
     </aside>

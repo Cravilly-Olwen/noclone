@@ -82,6 +82,13 @@
   gap: 16px;
 }
 
+/* Le bouton garde la taille compacte de l'en-tête du site pour laisser la place aux liens */
+.actions .compact {
+  min-height: 34px;
+  padding-inline: 14px;
+  font-size: 0.8125rem;
+}
+
 .connexion {
   font-size: 13px;
   opacity: 0.85;

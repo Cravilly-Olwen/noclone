@@ -10,7 +10,11 @@
   height: 100%;
   border-radius: 16px;
   overflow: hidden;
-  background: radial-gradient(130% 55% at 50% 0%, #6b0a06, #3a0302 70%);
+  background: radial-gradient(
+    130% 55% at 50% 0%,
+    var(--vin-clair),
+    var(--vin) 70%
+  );
   container-type: size;
 }
 
@@ -35,7 +39,7 @@
   height: 60%;
   background: radial-gradient(
     closest-side,
-    rgba(255, 110, 40, 0.35),
+    color-mix(in srgb, var(--rouge) 35%, transparent),
     transparent
   );
   animation: respire 7s ease-in-out infinite alternate;

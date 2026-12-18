@@ -35,13 +35,12 @@
   gap: 32px;
 }
 
-/* Les titres en STIX Two Text avec la lueur blanche du billet */
+/* Les titres en STIX Two Text, sans lueur */
 .contenu h1,
 .contenu h2 {
   font-family: var(--font-serif);
   line-height: 1.05;
   letter-spacing: -0.04em;
-  text-shadow: var(--lueur);
 }
 
 .contenu h1 {
@@ -55,7 +54,6 @@
 
 .contenu h3 {
   letter-spacing: -0.01em;
-  text-shadow: var(--lueur-douce);
 }
 
 .contenu section {
@@ -140,14 +138,11 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* le bouton d'envoi d'un formulaire est l'action principale, il prend l'allure du bouton crème */
+/* Le bouton d'envoi d'un formulaire est l'action principale, il prend l'allure du bouton rouge */
 .contenu form > button[type="submit"]:not([class]) {
   color: var(--action-texte);
   background: var(--action);
   border-color: transparent;
-  box-shadow:
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .contenu form > button[type="submit"]:not([class]):hover:not(:disabled) {
@@ -199,7 +194,7 @@
 }
 
 .contenu p[role="alert"] {
-  color: var(--cherry);
+  color: var(--rouge-clair);
 }
 
 /* Réponse de "Est-ce vraiment nous ?", un panneau vert si l'appel est vrai, rouge sinon */
