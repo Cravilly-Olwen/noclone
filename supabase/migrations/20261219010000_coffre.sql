@@ -27,9 +27,11 @@ alter table public.comptes drop constraint comptes_type_check;
 alter table public.comptes add constraint comptes_type_check
     check (type in ('cheque', 'epargne', 'coffre'));
 
--- Cette règle vient d'une branche jamais fusionnée et a pu être appliquée à la main
 -- Un client ne crée un compte que par les fonctions SQL, jamais directement
+-- Cette règle vient de la branche dashboard, jamais fusionnée, et a pu être appliquée à la main
 drop policy if exists "Un client ouvre ses propres comptes" on public.comptes;
+-- Cette règle a été ajoutée à la main sur la base en ligne et n'est dans aucune migration
+drop policy if exists "Un client peut s'ouvrir des comptes" on public.comptes;
 
 -- 2. Demandes de retrait d'un coffre
 -- Montant en cents, toujours positif. appareil garde l'en-tête user-agent de la demande,
