@@ -7,11 +7,12 @@ import { creerClient } from "@/lib/supabase/client";
 import styles from "./Header.module.css";
 
 const liens = [
-  { href: "/accueil", texte: "Accueil" },
+  // L'historique d'un compte fait partie de l'accueil
+  { href: "/accueil", texte: "Accueil", actif: ["/accueil", "/comptes/"] },
   { href: "/virements", texte: "Virements" },
   { href: "/cartes", texte: "Cartes" },
   { href: "/amis", texte: "Amis" },
-  { href: "/parametres/securite", texte: "Sécurité", actif: "/parametres" },
+  { href: "/parametres/securite", texte: "Sécurité", actif: ["/parametres"] },
   { href: "/est-ce-vraiment-nous", texte: "Un appel ?" },
 ];
 
@@ -39,7 +40,11 @@ export function BanqueHeader() {
             className={styles.link}
             // la page courante et ses sous-pages, par exemple /amis/check
             aria-current={
-              chemin.startsWith(lien.actif ?? lien.href) ? "page" : undefined
+              (lien.actif ?? [lien.href]).some((debut) =>
+                chemin.startsWith(debut),
+              )
+                ? "page"
+                : undefined
             }
           >
             {lien.texte}

@@ -6,24 +6,31 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  formaterJour,
+  formaterMontant,
+  LigneOperation,
+  ListeOperations,
+} from "@/components/banque/Operations";
 import { creerClient } from "@/lib/supabase/client";
+import styles from "./page.module.css";
 
 type Compte = { id: string; nom: string; soldeCents: number };
+type Operation = {
+  id: number;
+  compteId: string;
+  libelle: string;
+  montantCents: number;
+  date: string;
+};
 type Donnees = {
   prenom: string;
   comptes: Compte[];
+  dernieres: Operation[];
   envoisEnAttente: number;
   aRecevoir: number;
   aApprouver: number;
 };
-
-// Montant en dollars canadiens, par exemple 25,00 $.
-function formaterMontant(cents: number): string {
-  return (cents / 100).toLocaleString("fr-CA", {
-    style: "currency",
-    currency: "CAD",
-  });
-}
 
 // Le layout (banque) garantit déjà une session ouverte.
 async function lireDonnees(): Promise<Donnees> {
@@ -51,7 +58,9 @@ async function lireDonnees(): Promise<Donnees> {
         .throwOnError(),
       supabase
         .from("operations")
-        .select("compte_id, montant_cents")
+        .select("id, compte_id, libelle, montant_cents, date_operation")
+        .order("date_operation", { ascending: false })
+        .order("id", { ascending: false })
         .throwOnError(),
       supabase
         .from("virements")
@@ -70,6 +79,14 @@ async function lireDonnees(): Promise<Donnees> {
       soldeCents: operations.data
         .filter((o) => o.compte_id === c.id)
         .reduce((total, o) => total + o.montant_cents, 0),
+    })),
+    // Les 5 opérations les plus récentes, tous comptes confondus
+    dernieres: operations.data.slice(0, 5).map((o) => ({
+      id: o.id,
+      compteId: o.compte_id,
+      libelle: o.libelle,
+      montantCents: o.montant_cents,
+      date: o.date_operation,
     })),
     envoisEnAttente: virements.data.length,
     aRecevoir: (entrants.data as unknown[]).length,
@@ -109,14 +126,45 @@ export default function PageAccueil() {
 
       <section>
         <h2>Mes comptes</h2>
-        <ul>
+        <ul className={styles.comptes}>
           {donnees?.comptes.map((c) => (
             <li key={c.id}>
-              {c.nom} : <strong>{formaterMontant(c.soldeCents)}</strong>
+              {/* Tout le bloc du compte mène à son historique */}
+              <Link href={`/comptes/${c.id}`} className={styles.compte}>
+                <span>{c.nom}</span>
+                <strong className={styles.solde}>
+                  {formaterMontant(c.soldeCents)}
+                </strong>
+              </Link>
             </li>
           ))}
         </ul>
       </section>
+
+      {donnees && donnees.dernieres.length > 0 && (
+        <section aria-labelledby="dernieres">
+          <h2 id="dernieres">Dernières opérations</h2>
+          <ListeOperations>
+            {donnees.dernieres.map((o) => (
+              <LigneOperation
+                key={o.id}
+                libelle={o.libelle}
+                detail={`${donnees.comptes.find((c) => c.id === o.compteId)?.nom ?? ""}, ${formaterJour(o.date)}`}
+                montantCents={o.montantCents}
+              />
+            ))}
+          </ListeOperations>
+          <ul className={styles.historiques}>
+            {donnees.comptes.map((c) => (
+              <li key={c.id}>
+                <Link href={`/comptes/${c.id}`}>
+                  Voir l&apos;historique du {c.nom.toLowerCase()}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {donnees && donnees.envoisEnAttente + donnees.aRecevoir > 0 && (
         <section>
