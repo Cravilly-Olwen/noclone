@@ -24,10 +24,10 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 8. Code de récupération, pour remplacer des passkeys perdues.
 9. [Démonstrateur de billet quantique](https://noclone-fawn.vercel.app/billet-quantique) : détection d'une contrefaçon.
 10. Historique de chaque compte, ouvert depuis l'accueil : les opérations regroupées par jour, avec le solde après chacune, des filtres par période, par sens et par libellé, et les virements à venir. L'accueil montre aussi les cinq dernières opérations.
+11. Coffres à retardement pour l'épargne : l'argent rangé dans un coffre n'en sort que par un retrait confirmé par passkey, qui s'ouvre après 3 jours. Le client est prévenu sur l'accueil dès la demande et peut l'annuler pendant tout ce délai.
 
 **Prévu, pas encore en place**
 
-- Coffre à retardement pour l'épargne.
 - Code de détresse permettant d'ouvrir un compte factice.
 - **Quittes** : les dépenses entre amis vérifiées se règlent d'elles-mêmes, sans virement ni relance.
   - Les deux amis décident ensemble de la fréquence du Check : chaque semaine (par défaut), chaque jour, ou dès que le solde atteint le montant convenu.
@@ -75,6 +75,7 @@ npm run test:e2e
 
 - `tests/rls.spec.ts` ouvre des comptes de test et vérifie qu'aucun client ne lit les données d'un autre, même entre amis checkés.
 - `tests/pages.spec.ts` charge les pages principales à 1 440 et à 390 pixels de large, puis les pages publiques dans WebKit avec l'émulation d'un iPhone.
+- `tests/coffre.spec.ts` range de l'argent dans un coffre, demande un retrait avec la passkey, l'annule puis attend qu'un autre s'ouvre. Il vérifie aussi que l'argent d'un coffre ne sort jamais autrement, qu'un retrait demande la passkey et que ces retraits restent privés, et affiche la page Coffres dans WebKit avec l'émulation d'un iPhone.
 - `tests/historique.spec.ts` ouvre l'historique du compte chèques depuis l'accueil, vérifie le solde, les filtres et la recherche, puis vérifie qu'un autre client trouve ce compte introuvable, sur ordinateur et dans WebKit avec l'émulation d'un iPhone.
 - `tests/passkeys.spec.ts` vérifie la connexion par passkey après une déconnexion, et le refus d'un appareil sans passkey. Il vérifie aussi qu'une confirmation ne sert que pour son opération, que le Check refuse un code sans confirmation, le sien ou un code déjà utilisé, et qu'un client récupère son compte sur un appareil neuf avec son code de récupération, qui ne sert qu'une fois.
 - `tests/virements.spec.ts` suit deux amis checkés. Il envoie un virement avec la passkey puis l'annule, attend qu'un autre parte, paie une demande et en refuse une autre. Il vérifie aussi qu'on ne peut pas envoyer d'argent sans passkey ni changer le montant signé, et affiche la page Virements dans WebKit avec l'émulation d'un iPhone.

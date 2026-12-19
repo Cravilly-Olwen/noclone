@@ -28,6 +28,24 @@ export function formaterJour(date: string): string {
   });
 }
 
+// Jour et heure, par exemple 19 décembre 2026 à 15 h 12
+export function formaterMoment(date: string): string {
+  return new Date(date).toLocaleString("fr-CA", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+// Nom d'un compte dans une phrase, par exemple « du compte chèques » ou « du coffre Impôts »
+export function nomDansPhrase(compte: { nom: string; type: string }): string {
+  return compte.type === "coffre"
+    ? `coffre ${compte.nom}`
+    : compte.nom.toLowerCase();
+}
+
 export function ListeOperations({ children }: { children: ReactNode }) {
   return (
     <div className={styles.cadre}>

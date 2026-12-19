@@ -1,0 +1,36 @@
+/* Chaque coffre est une tuile de Contenu, avec son nom, son badge et son solde */
+ul.coffres li {
+  display: grid;
+  gap: 12px;
+}
+
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Le solde prend le style des montants de la charte */
+.montant {
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Une demande de retrait se détache du reste du coffre par un filet */
+.retrait {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}

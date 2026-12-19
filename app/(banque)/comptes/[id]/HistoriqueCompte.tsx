@@ -41,6 +41,7 @@ type Virement = {
 };
 type Donnees = {
   nom: string;
+  type: string;
   soldeCents: number;
   // Les opérations de la plus récente à la plus ancienne
   operations: Operation[];
@@ -74,7 +75,7 @@ async function lireDonnees(id: string): Promise<Donnees | null> {
   const [compte, operations, virements] = await Promise.all([
     supabase
       .from("comptes")
-      .select("id, nom")
+      .select("id, nom, type")
       .eq("id", id)
       .maybeSingle()
       .throwOnError(),
@@ -127,6 +128,7 @@ async function lireDonnees(id: string): Promise<Donnees | null> {
 
   return {
     nom: compte.data.nom,
+    type: compte.data.type,
     soldeCents: solde,
     operations: lignes.reverse(),
     aVenir: virements.data.map((v) => ({
@@ -258,6 +260,9 @@ export function HistoriqueCompte({
           </span>
         </p>
         <Link href="/accueil">Retour à l&apos;accueil</Link>
+        {donnees.type === "coffre" && (
+          <Link href="/coffres">Gérer ce coffre</Link>
+        )}
       </div>
 
       {donnees.aVenir.length > 0 && (
