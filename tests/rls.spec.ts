@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { faireCheck, ouvrirSession, type Session } from "./outils";
+import {
+  faireCheck,
+  ouvrirSession,
+  virerAvecPasskey,
+  type Session,
+} from "./outils";
 
 // Les règles RLS doivent empêcher un client de voir les données d'un autre.
 // On ouvre trois comptes A, B et C. Seuls B et C font le Check.
@@ -35,12 +40,12 @@ test.beforeAll(async ({ browser }) => {
   const comptes = await b.client.from("comptes").select("id, type");
   comptesB = (comptes.data ?? []).map((compte) => compte.id);
   const cheque = comptes.data?.find((compte) => compte.type === "cheque");
-  const virement = await b.client.rpc("creer_virement", {
-    compte: cheque?.id,
-    beneficiaire_virement: c.id,
+  const virement = await virerAvecPasskey(b, {
+    compte: cheque?.id ?? "",
+    beneficiaire: c.id,
     montant: 100,
-    motif_virement: "Test T20",
-    delai_jours: 30,
+    motif: "Test T20",
+    delai: 30,
   });
   expect(virement.error).toBeNull();
 

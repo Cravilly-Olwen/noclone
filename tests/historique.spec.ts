@@ -4,6 +4,7 @@ import {
   courrielTest,
   faireCheck,
   ouvrirCompte,
+  virerAvecPasskey,
   type Session,
 } from "./outils";
 
@@ -59,12 +60,12 @@ test.beforeAll(async () => {
   );
 
   // A vire 12,34 $ à C depuis son compte chèques, avec un délai de 3 jours
-  const virement = await client.rpc("creer_virement", {
+  const virement = await virerAvecPasskey(a, {
     compte: chequeA,
-    beneficiaire_virement: c.id,
+    beneficiaire: c.id,
     montant: 1234,
-    motif_virement: "Test T13",
-    delai_jours: 3,
+    motif: "Test T13",
+    delai: 3,
   });
   expect(virement.error).toBeNull();
   const fiche = await client
