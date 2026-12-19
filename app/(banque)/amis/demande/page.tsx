@@ -105,6 +105,8 @@ export default function PageDemande() {
     creerClient()
       .from("comptes")
       .select("id, nom")
+      // L'argent d'un coffre sort seulement par une demande de retrait
+      .neq("type", "coffre")
       .order("date_creation")
       .then(({ data }) => setComptes(data ?? []));
   }, []);
