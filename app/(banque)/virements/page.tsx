@@ -6,7 +6,9 @@
 // " use client ", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useCallback, useEffect, useState, type SubmitEvent } from "react";
+import { formaterJour } from "@/components/banque/Operations";
+import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -18,6 +20,7 @@ type Compte = { id: string; nom: string; disponibleCents: number };
 type Ami = { id: string; nom: string };
 type Virement = {
   id: string;
+  compteId: string;
   beneficiaireId: string;
   montantCents: number;
   motif: string;
@@ -27,6 +30,7 @@ type Virement = {
 };
 type Transfert = {
   id: number;
+  compteId: string;
   libelle: string;
   montantCents: number;
   date: string;
@@ -119,18 +123,20 @@ async function lireDonnees(): Promise<Donnees | null> {
       disponibleCents: disponible(c.id),
     })),
     amis: fiches.map((f) => ({ id: f.id, nom: `${f.prenom} ${f.nom}` })),
-    // Seulement la sortie de chaque transfert : l'entrée sur l'autre compte ferait doublon.
+    // Seulement la sortie de chaque transfert, car l'entrée sur l'autre compte ferait doublon.
     entrants: entrants.data as Entrant[],
     transferts: operations.data
       .filter((o) => o.categorie === "Transfert" && o.montant_cents < 0)
       .map((o) => ({
         id: o.id,
+        compteId: o.compte_id,
         libelle: o.libelle,
         montantCents: -o.montant_cents,
         date: o.date_operation,
       })),
     virements: virements.data.map((v) => ({
       id: v.id,
+      compteId: v.compte_id,
       beneficiaireId: v.beneficiaire_id,
       montantCents: v.montant_cents,
       motif: v.motif,
@@ -170,13 +176,26 @@ export default function PageVirements() {
   const [destination, setDestination] = useState("");
   const [montantTransfert, setMontantTransfert] = useState("");
 
-  function recharger() {
+  const recharger = useCallback(() => {
     lireDonnees()
       .then(setDonnees)
       .catch((e: Error) => setErreur(e.message));
-  }
+  }, []);
 
-  useEffect(recharger, []);
+  useEffect(recharger, [recharger]);
+
+  // Si l'horloge de l'appareil avance, un virement échu peut ne pas être encore parti
+  // On recharge alors toutes les cinq secondes jusqu'à son passage dans l'historique
+  useEffect(() => {
+    const echu = (date: string) => new Date(date).getTime() <= Date.now();
+    const enRetard =
+      donnees?.virements.some(
+        (v) => v.statut === "en_attente" && echu(v.dateExecution),
+      ) || donnees?.entrants.some((v) => echu(v.date_execution));
+    if (!enRetard) return;
+    const minuterie = setTimeout(recharger, 5000);
+    return () => clearTimeout(minuterie);
+  }, [donnees, recharger]);
 
   // Montant saisi en dollars, converti en cents. 0 si la saisie est invalide.
   const enCents = (saisie: string) =>
@@ -191,16 +210,25 @@ export default function PageVirements() {
     source !== destination &&
     transfertCents >= 1;
 
-  async function creerVirement(e: SubmitEvent) {
-    e.preventDefault();
+  // La passkey signe exactement ces détails, et la fonction SQL vérifie les mêmes
+  const detailsVirement = {
+    compte,
+    beneficiaire,
+    montant_cents: montantCents,
+    motif: motif.trim(),
+    delai_jours: delai,
+  };
+
+  async function creerVirement(confirmationId: string) {
     setEnvoi(true);
     setErreur("");
     const { error } = await creerClient().rpc("creer_virement", {
-      compte,
-      beneficiaire_virement: beneficiaire,
-      montant: montantCents,
-      motif_virement: motif.trim(),
-      delai_jours: delai,
+      id_confirmation: confirmationId,
+      compte: detailsVirement.compte,
+      beneficiaire_virement: detailsVirement.beneficiaire,
+      montant: detailsVirement.montant_cents,
+      motif_virement: detailsVirement.motif,
+      delai_jours: detailsVirement.delai_jours,
     });
     setEnvoi(false);
     if (error) return setErreur(error.message);
@@ -260,6 +288,7 @@ export default function PageVirements() {
       .filter((v) => v.statut !== "en_attente")
       .map((v) => ({
         cle: v.id,
+        compteId: v.compteId,
         texte: `Virement à ${nomAmi(v.beneficiaireId)}`,
         montantCents: v.montantCents,
         date: v.dateExecution,
@@ -270,6 +299,7 @@ export default function PageVirements() {
       })),
     ...(donnees?.transferts ?? []).map((t) => ({
       cle: `transfert-${t.id}`,
+      compteId: t.compteId,
       texte: t.libelle,
       montantCents: t.montantCents,
       date: t.date,
@@ -348,7 +378,7 @@ export default function PageVirements() {
 
       <section>
         <h2>Nouveau virement</h2>
-        <form onSubmit={creerVirement}>
+        <form onSubmit={(e) => e.preventDefault()}>
           <label htmlFor="compte">Depuis le compte</label>
           <select
             id="compte"
@@ -413,9 +443,14 @@ export default function PageVirements() {
             ))}
           </select>
 
-          <Button type="submit" disabled={!formulaireValide || envoi}>
+          <ConfirmationPasskey
+            operation="envoyer-virement"
+            details={detailsVirement}
+            disabled={!formulaireValide || envoi}
+            onConfirmation={creerVirement}
+          >
             Envoyer dans {delai} {delai === 1 ? "jour" : "jours"}
-          </Button>
+          </ConfirmationPasskey>
         </form>
       </section>
 
@@ -484,9 +519,20 @@ export default function PageVirements() {
               <li key={ligne.cle}>
                 {ligne.texte}, {formaterMontant(ligne.montantCents)}{" "}
                 {libelleStatut[ligne.statut]}
+                <p>
+                  {formaterJour(ligne.date)},{" "}
+                  {comptes.find((c) => c.id === ligne.compteId)?.nom}
+                </p>
               </li>
             ))}
           </ul>
+          {comptes.map((c) => (
+            <p key={c.id}>
+              <Link href={`/comptes/${c.id}`}>
+                Voir l&apos;historique du {c.nom.toLowerCase()}
+              </Link>
+            </p>
+          ))}
         </section>
       )}
     </main>

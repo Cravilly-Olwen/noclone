@@ -13,13 +13,15 @@
 //   2. Elle lit la demande, puis le nom de l'auteur et du destinataire, et la date du Check.
 //      Le RLS ne montre une demande qu'à son auteur et à son destinataire.
 //   3. Le composant DemandeSignee affiche la demande vérifiée, ou l'avertissement.
-//   4. Le destinataire peut payer la demande (virement avec un délai court) ou la refuser.
+//   4. Le destinataire peut payer la demande avec sa passkey (virement avec un délai court) ou la refuser.
+//      Refuser reste sans passkey, pour qu'on puisse toujours se protéger vite.
 //
 // "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useState } from "react";
 import { DemandeSignee, type Demande } from "@/components/amis/DemandeSignee";
+import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
 import { Button } from "@/components/ui/Button";
 import champ from "@/components/ui/Field.module.css";
 import { creerClient } from "@/lib/supabase/client";
@@ -108,24 +110,23 @@ export default function PageDemande() {
   }, []);
 
   // Payer ou refuser, puis relire la demande pour afficher son nouveau statut.
-  async function repondre(fonction: "payer_demande" | "refuser_demande") {
+  // Payer demande la confirmation signée par la passkey, refuser non.
+  async function repondre(
+    fonction: "payer_demande" | "refuser_demande",
+    confirmationId?: string,
+  ) {
     if (!demande || demande === "deconnecte") return;
     setEnvoi(true);
     setErreur("");
     const { error } = await creerClient().rpc(
       fonction,
       fonction === "payer_demande"
-        ? { id_demande: demande.id, compte }
+        ? { id_confirmation: confirmationId, id_demande: demande.id, compte }
         : { id_demande: demande.id },
     );
     setEnvoi(false);
     if (error) return setErreur(error.message);
     setDemande(await lireDemande());
-  }
-
-  function payer(e: SubmitEvent) {
-    e.preventDefault();
-    repondre("payer_demande");
   }
 
   if (demande === undefined) return null;
@@ -162,7 +163,7 @@ export default function PageDemande() {
         demande !== "deconnecte" &&
         !demande.envoyeeParMoi &&
         demande.statut === "en_attente" && (
-          <form onSubmit={payer}>
+          <form onSubmit={(e) => e.preventDefault()}>
             <label htmlFor="compte">Payer depuis le compte</label>
             <select
               id="compte"
@@ -177,9 +178,17 @@ export default function PageDemande() {
                 </option>
               ))}
             </select>
-            <Button type="submit" disabled={compte === "" || envoi}>
+            {/* La passkey signe la demande et le compte, comme payer_demande les vérifie */}
+            <ConfirmationPasskey
+              operation="payer-demande"
+              details={{ demande: demande.id, compte }}
+              disabled={compte === "" || envoi}
+              onConfirmation={(confirmationId) =>
+                repondre("payer_demande", confirmationId)
+              }
+            >
               Payer dans 6 heures
-            </Button>
+            </ConfirmationPasskey>
             <Button
               variant="secondary"
               disabled={envoi}

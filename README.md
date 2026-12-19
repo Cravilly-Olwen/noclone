@@ -15,7 +15,7 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 **En place dans la bêta**
 
 1. Connexion par passkey, sans mot de passe.
-2. Virements à délai, annulables, uniquement vers un ami checké.
+2. Virements à délai, confirmés par passkey, annulables, uniquement vers un ami checké. Payer une demande d'argent se confirme aussi avec la passkey, alors qu'annuler un virement ou refuser une demande se fait en un clic.
 3. **Le Check** : deux amis se vérifient une fois en personne, en scannant mutuellement leur code Noclone. Ensuite, toute demande d'argent envoyée sur Instagram ou Snapchat sera signée par le téléphone de son auteur : un compte piraté ne pourra plus rien exiger.
 4. Demandes d'argent signées par la passkey de leur auteur.
 5. Cartes : blocage en un clic, déblocage avec la passkey.
@@ -76,6 +76,7 @@ npm run test:e2e
 - `tests/rls.spec.ts` ouvre des comptes de test et vérifie qu'aucun client ne lit les données d'un autre, même entre amis checkés.
 - `tests/pages.spec.ts` charge les pages principales à 1 440 et à 390 pixels de large, puis les pages publiques dans WebKit avec l'émulation d'un iPhone.
 - `tests/historique.spec.ts` ouvre l'historique du compte chèques depuis l'accueil, vérifie le solde, les filtres et la recherche, puis vérifie qu'un autre client trouve ce compte introuvable, sur ordinateur et dans WebKit avec l'émulation d'un iPhone.
+- `tests/virements.spec.ts` suit deux amis checkés. Il envoie un virement avec la passkey puis l'annule, attend qu'un autre parte, paie une demande et en refuse une autre. Il vérifie aussi qu'on ne peut pas envoyer d'argent sans passkey ni changer le montant signé, et affiche la page Virements dans WebKit avec l'émulation d'un iPhone.
 
 Chaque exécution crée quelques comptes fictifs en example.com, et c'est pourquoi la CI ne lance pas ces tests. Les tests lisent l'adresse du projet Supabase et la clé publishable dans `.env.local`, ou à défaut dans `.env`, jamais la clé secrète. Sous Linux, WebKit demande une seule fois `sudo npx playwright install-deps webkit`.
 

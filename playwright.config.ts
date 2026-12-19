@@ -22,10 +22,10 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
-      // Les pages publiques et l'historique tournent aussi dans WebKit, comme sur un iPhone
+      // Les pages publiques, l'historique et les virements tournent aussi dans WebKit, comme sur un iPhone
       name: "iphone",
       use: { ...devices["iPhone 13"] },
-      testMatch: ["pages.spec.ts", "historique.spec.ts"],
+      testMatch: ["pages.spec.ts", "historique.spec.ts", "virements.spec.ts"],
       grep: /@iphone/,
     },
   ],

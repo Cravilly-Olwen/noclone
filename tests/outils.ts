@@ -120,3 +120,118 @@ export async function faireCheck(premier: Session, second: Session) {
   await second.page.getByRole("button", { name: "Valider le Check" }).click();
   await expect(second.page.getByText("Check réussi")).toBeVisible();
 }
+
+// On obtient une vraie confirmation signée, comme le bouton ConfirmationPasskey
+// La fonction Edge crée le défi, puis l'authentificateur virtuel de la page le signe
+// La page doit être ouverte sur le site, car la passkey est liée à son domaine
+export async function confirmerOperation(
+  session: Session,
+  operation: string,
+  details: Record<string, unknown>,
+): Promise<string> {
+  const { url, cle } = lireEnvironnement();
+  const jeton = await jetonAcces(session.contexte);
+  if (!session.page.url().startsWith("http")) await session.page.goto("/");
+
+  return session.page.evaluate(
+    async ({ url, cle, jeton, operation, details }) => {
+      // On appelle la fonction Edge depuis la page, qui donne la bonne origine
+      const appeler = async (corps: object) => {
+        const reponse = await fetch(`${url}/functions/v1/passkeys`, {
+          method: "POST",
+          headers: {
+            apikey: cle,
+            Authorization: `Bearer ${jeton}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(corps),
+        });
+        const donnees = await reponse.json();
+        if (!reponse.ok) throw new Error(donnees.erreur ?? "Erreur Edge");
+        return donnees;
+      };
+      const versOctets = (texte: string) =>
+        Uint8Array.from(
+          atob(texte.replace(/-/g, "+").replace(/_/g, "/")),
+          (c) => c.charCodeAt(0),
+        );
+      const versTexte = (octets: ArrayBuffer) =>
+        btoa(String.fromCharCode(...new Uint8Array(octets)))
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/, "");
+
+      const { defiId, options } = await appeler({
+        action: "confirmation-options",
+        operation,
+        details,
+      });
+      const passkey = (await navigator.credentials.get({
+        publicKey: {
+          challenge: versOctets(options.challenge),
+          rpId: options.rpId,
+          timeout: options.timeout,
+          userVerification: options.userVerification,
+          allowCredentials: (options.allowCredentials ?? []).map(
+            (c: { id: string; transports?: AuthenticatorTransport[] }) => ({
+              type: "public-key" as const,
+              id: versOctets(c.id),
+              transports: c.transports,
+            }),
+          ),
+        },
+      })) as PublicKeyCredential;
+      const signature = passkey.response as AuthenticatorAssertionResponse;
+
+      const { confirmationId } = await appeler({
+        action: "confirmation-verifier",
+        defiId,
+        reponse: {
+          id: passkey.id,
+          rawId: versTexte(passkey.rawId),
+          type: passkey.type,
+          response: {
+            clientDataJSON: versTexte(signature.clientDataJSON),
+            authenticatorData: versTexte(signature.authenticatorData),
+            signature: versTexte(signature.signature),
+            userHandle: signature.userHandle
+              ? versTexte(signature.userHandle)
+              : undefined,
+          },
+          clientExtensionResults: {},
+          authenticatorAttachment: passkey.authenticatorAttachment,
+        },
+      });
+      return confirmationId as string;
+    },
+    { url, cle, jeton, operation, details },
+  );
+}
+
+// On envoie un virement confirmé par la passkey, avec les détails que la page signerait
+export async function virerAvecPasskey(
+  session: Session,
+  virement: {
+    compte: string;
+    beneficiaire: string;
+    montant: number;
+    motif: string;
+    delai: number;
+  },
+) {
+  const confirmationId = await confirmerOperation(session, "envoyer-virement", {
+    compte: virement.compte,
+    beneficiaire: virement.beneficiaire,
+    montant_cents: virement.montant,
+    motif: virement.motif,
+    delai_jours: virement.delai,
+  });
+  return session.client.rpc("creer_virement", {
+    id_confirmation: confirmationId,
+    compte: virement.compte,
+    beneficiaire_virement: virement.beneficiaire,
+    montant: virement.montant,
+    motif_virement: virement.motif,
+    delai_jours: virement.delai,
+  });
+}

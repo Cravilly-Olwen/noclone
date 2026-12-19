@@ -97,6 +97,8 @@ Les confirmations par passkey obtenues pour une opération sensible et pas encor
 | `date_expiration` | timestamptz | Au-delà, la confirmation est refusée                                   |
 | `details`         | jsonb       | Détails signés avec l'opération, comme le destinataire et le montant  |
 
+Envoyer de l'argent demande aussi une confirmation signée. Pour un virement, l'opération `envoyer-virement` signe le compte, le bénéficiaire, le montant, le motif et le délai. Pour le paiement d'une demande, l'opération `payer-demande` signe la demande et le compte qui paie. Une confirmation obtenue pour un montant ne sert donc pas pour un autre. Annuler un virement et refuser une demande restent sans passkey, pour qu'on puisse toujours se protéger vite.
+
 #### `codes_recuperation`
 
 Le code de récupération de chaque client, dont seule l'empreinte SHA-256 est gardée.
@@ -284,12 +286,12 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | `utiliser_code_recuperation(client, empreinte)`                  | Supprime le code une fois la nouvelle passkey vérifiée                                        | Réservée à la fonction Edge, usage unique                                                          | T15   |
 | `simuler_appel_banque()`                                         | Crée un appel de conseiller avec un prénom et un code au hasard                               | Propriétaire par `auth.uid()`, remplace l'appel précédent                                          | T34   |
 | `terminer_appel_banque()`                                        | Termine l'appel en cours du client                                                            | Propriétaire par `auth.uid()`                                                                      | T34   |
-| `creer_virement(compte, beneficiaire, montant, motif, delai_jours)` | Crée un virement qui part après son délai                                                  | Propriétaire par `auth.uid()`, ami checké, solde moins les virements en attente, délai de 1 à 30   | T14   |
+| `creer_virement(id_confirmation, compte, beneficiaire, montant, motif, delai_jours)` | Crée un virement qui part après son délai                                 | Propriétaire par `auth.uid()`, ami checké, solde moins les virements en attente, délai de 1 à 30, puis confirmation par passkey `envoyer-virement` sur ces détails | T14   |
 | `annuler_virement(id_virement)`                                  | Annule un virement et remet sa demande d'argent en attente                                    | Propriétaire par `auth.uid()`, délai pas écoulé ou accord de l'ange gardien attendu                | T14   |
 | `executer_virements_echus()`                                     | Exécute les virements échus de tous les clients et annule ceux restés sans accord             | Délai écoulé, accord de l'ange gardien donné s'il était demandé                                    | T14   |
 | `transferer_entre_comptes(source, destination, montant)`         | Transfère de l'argent entre deux comptes du client, sans délai                                | Propriétaire des deux comptes par `auth.uid()`, montant positif, solde                             | T14   |
 | `virements_entrants()`                                           | Liste les virements en attente vers le client                                                 | Bénéficiaire par `auth.uid()`                                                                      | T14   |
-| `payer_demande(id_demande, compte)`                              | Paie une demande d'argent par un virement à délai court                                       | Destinataire et propriétaire du compte par `auth.uid()`, demande en attente, solde                 | T14   |
+| `payer_demande(id_confirmation, id_demande, compte)`             | Paie une demande d'argent par un virement à délai court                                       | Destinataire et propriétaire du compte par `auth.uid()`, demande en attente, solde, puis confirmation par passkey `payer-demande` sur la demande et le compte | T14   |
 | `refuser_demande(id_demande)`                                    | Refuse une demande d'argent                                                                   | Destinataire par `auth.uid()`, demande en attente                                                  | T14   |
 | `creer_demande_argent_vers(id_confirmation, destinataire, montant, motif, compte)` | Crée une demande signée et range le compte qui recevra l'argent           | Propriétaire du compte par `auth.uid()`, puis les vérifications de `creer_demande_argent`          | T14   |
 | `creer_carte()`                                                  | Donne une carte à chaque nouveau compte chèques                                               | Appelée seulement par le déclencheur `carte_compte_cheque`                                         | T29   |
@@ -367,6 +369,7 @@ Sur un nouveau projet Supabase, on exécute les migrations de `supabase/migratio
 17. `20261210020000_supprimer_carte.sql`
 18. `20261210030000_cvv.sql`
 19. `20261211000000_ange_gardien.sql`
+20. `20261219000000_confirmation_virements.sql`
 
 On déploie ensuite la fonction Edge `supabase/functions/passkeys` avec le secret `SITES_AUTORISES`, qui liste les adresses du site.
 
@@ -379,3 +382,4 @@ Les tests de bout en bout tournent sur le site en ligne avec `npm run test:e2e`.
 
 - [`tests/rls.spec.ts`](../../tests/rls.spec.ts) vérifie qu'un client ne lit ni ne modifie les données d'un autre, table par table.
 - [`tests/regles.spec.ts`](../../tests/regles.spec.ts) vérifie les règles principales des fonctions SQL. Un virement vers un non-ami est refusé, comme un délai de 0 ou de 31 jours et un montant plus gros que le solde. Une demande de plus de 1 000 $ est refusée, et une confirmation par passkey ne sert qu'une fois.
+- [`tests/virements.spec.ts`](../../tests/virements.spec.ts) suit deux clients checkés. Un virement confirmé par passkey s'annule puis un autre part après son délai, une demande se paie avec la passkey et une autre se refuse. Un appel direct sans confirmation est refusé, une confirmation pour 12,34 $ ne permet pas d'envoyer 1 000 $, un client ne peut pas annuler le virement d'un autre et un virement parti ne s'annule plus.
