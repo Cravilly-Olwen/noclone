@@ -353,6 +353,20 @@ test.describe("code de détresse", () => {
     await a.page.getByRole("button", { name: "Ajouter une passkey" }).click();
     await expect(a.page.getByText(indisponible)).toBeVisible();
     await a.page.unroute("**/functions/v1/passkeys");
+
+    // On retire la passkey créée pendant l'essai, car l'appareil n'en garde qu'une par compte
+    const depart = credentials.map((c) => c.credentialId);
+    const apres = await cdp.send("WebAuthn.getCredentials", {
+      authenticatorId,
+    });
+    for (const c of apres.credentials) {
+      if (!depart.includes(c.credentialId)) {
+        await cdp.send("WebAuthn.removeCredential", {
+          authenticatorId,
+          credentialId: c.credentialId,
+        });
+      }
+    }
     for (const credential of credentials) {
       await cdp.send("WebAuthn.addCredential", { authenticatorId, credential });
     }
