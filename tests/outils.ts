@@ -4,6 +4,7 @@ import {
   expect,
   type Browser,
   type BrowserContext,
+  type CDPSession,
   type Page,
 } from "@playwright/test";
 
@@ -36,31 +37,41 @@ function lireEnvironnement() {
   };
 }
 
+// Un authentificateur virtuel et la session CDP qui le pilote
+export type Authentificateur = { cdp: CDPSession; authenticatorId: string };
+
 // On branche un authentificateur virtuel qui accepte tout de suite, comme un NIP déjà saisi
-export async function brancherAuthentificateur(page: Page) {
+export async function brancherAuthentificateur(
+  page: Page,
+): Promise<Authentificateur> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
+  const { authenticatorId } = await cdp.send(
+    "WebAuthn.addVirtualAuthenticator",
+    {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
     },
-  });
+  );
+  return { cdp, authenticatorId };
 }
 
 // On ouvre un compte par passkey et on attend l'arrivée sur l'accueil
 export async function ouvrirCompte(page: Page, courriel: string) {
-  await brancherAuthentificateur(page);
+  const authentificateur = await brancherAuthentificateur(page);
   await page.goto("/inscription");
   await page.getByLabel("Prénom").fill("Test");
   await page.getByLabel("Nom", { exact: true }).fill("T20");
   await page.getByLabel("Courriel").fill(courriel);
   await page.getByRole("button", { name: "Ouvrir mon compte" }).click();
   await page.waitForURL("**/accueil", { timeout: 30_000 });
+  return authentificateur;
 }
 
 // On relit le jeton d'accès dans le cookie de session de Supabase
@@ -97,6 +108,7 @@ export type Session = {
   id: string;
   page: Page;
   contexte: BrowserContext;
+  authentificateur?: Authentificateur;
 };
 
 // On ouvre un compte dans un nouveau contexte et on affiche son courriel
@@ -104,9 +116,14 @@ export async function ouvrirSession(browser: Browser): Promise<Session> {
   const contexte = await browser.newContext();
   const page = await contexte.newPage();
   const courriel = courrielTest();
-  await ouvrirCompte(page, courriel);
+  const authentificateur = await ouvrirCompte(page, courriel);
   console.log(`Compte de test ouvert ${courriel}`);
-  return { ...(await clientSupabase(contexte)), page, contexte };
+  return {
+    ...(await clientSupabase(contexte)),
+    page,
+    contexte,
+    authentificateur,
+  };
 }
 
 // Le premier affiche son code Check et le second le valide avec sa passkey

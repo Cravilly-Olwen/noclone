@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Noclone garde ses données dans Supabase, une base PostgreSQL avec Supabase Auth pour les courriels et les sessions. Les 16 tables du schéma `public` ajoutent la fiche du client, ses passkeys, ses comptes fictifs, ses amis checkés et les protections contre la fraude.
+Noclone garde ses données dans Supabase, une base PostgreSQL avec Supabase Auth pour les courriels et les sessions. Les 19 tables du schéma `public` ajoutent la fiche du client, ses passkeys, ses comptes fictifs, ses amis checkés et les protections contre la fraude.
 
 ```mermaid
 erDiagram
@@ -30,6 +30,9 @@ erDiagram
     demandes_argent |o--o{ virements : "payée par"
     clients ||--o{ appels_banque : "reçoit"
     clients ||--o| anges_gardiens : "client_id"
+    clients ||--o| codes_ouverture : "active"
+    clients ||--o{ sessions_code : "ouvre"
+    clients ||--o{ ouvertures_detresse : "historique"
     clients ||--o{ anges_gardiens : "ange_id"
     defis {
         uuid id PK
@@ -120,7 +123,7 @@ Les comptes bancaires fictifs d'un client.
 | --------------- | ----------- | ------------------------------------------- |
 | `id`            | uuid        | Clé primaire                                |
 | `client_id`     | uuid        | Client propriétaire, vers `clients.id`      |
-| `type`          | text        | `cheque`, `epargne` ou `coffre`             |
+| `type`          | text        | `cheque`, `epargne`, `coffre` ou `factice`  |
 | `nom`           | text        | Nom affiché, par exemple « Compte chèques » |
 | `date_creation` | timestamptz | Date d'ouverture                            |
 
@@ -257,9 +260,44 @@ L'ange gardien de chaque client, un ami checké qui doit approuver les gros vire
 | `seuil_cents`  | bigint      | Montant à partir duquel l'accord est demandé, plus que 0     |
 | `date_retrait` | timestamptz | Fin de la protection demandée par le client, vide si active |
 
+#### `codes_ouverture`
+
+Les deux codes d'ouverture d'un client qui a activé le code de détresse. La base ne garde que leur empreinte bcrypt.
+
+| Colonne              | Type        | Description                                              |
+| -------------------- | ----------- | -------------------------------------------------------- |
+| `client_id`          | uuid        | Clé primaire, vers `clients.id`                          |
+| `empreinte_habituel` | text        | Empreinte bcrypt du code habituel, jamais lisible        |
+| `empreinte_detresse` | text        | Empreinte bcrypt du code de détresse, jamais lisible     |
+| `date_activation`    | timestamptz | Date de la dernière activation                           |
+| `essais_rates`       | int         | Codes faux depuis le dernier bon code                    |
+| `date_blocage`       | timestamptz | Fin du blocage après 5 codes faux, vide sinon            |
+
+#### `sessions_code`
+
+Le mode de chaque session Supabase, donné par le dernier code tapé dans cette session.
+
+| Colonne      | Type        | Description                                                  |
+| ------------ | ----------- | ------------------------------------------------------------ |
+| `session_id` | uuid        | Clé primaire, identifiant de la session dans `auth.jwt()`    |
+| `client_id`  | uuid        | Client de la session, vers `clients.id`                      |
+| `mode`       | text        | `normal` ou `detresse`                                       |
+| `date_code`  | timestamptz | Date du dernier code tapé                                    |
+
+#### `ouvertures_detresse`
+
+Chaque ouverture avec le code de détresse. Elle reste après la désactivation des codes.
+
+| Colonne     | Type        | Description                                                      |
+| ----------- | ----------- | ---------------------------------------------------------------- |
+| `id`        | uuid        | Clé primaire                                                     |
+| `client_id` | uuid        | Client concerné, vers `clients.id`                               |
+| `date`      | timestamptz | Date de l'ouverture                                              |
+| `appareil`  | text        | En-tête user-agent de la requête, 300 caractères au plus         |
+
 ## Règles d'accès
 
-Le RLS est activé sur les 16 tables. Toutes les politiques visent le rôle `authenticated`, un visiteur sans session ne lit donc rien. Aucune table n'a de politique d'insertion, de mise à jour ou de suppression, et le navigateur ne peut rien y écrire directement.
+Le RLS est activé sur les 19 tables. Toutes les politiques visent le rôle `authenticated`, un visiteur sans session ne lit donc rien. Aucune table n'a de politique d'insertion, de mise à jour ou de suppression, et le navigateur ne peut rien y écrire directement.
 
 | Table                | Lecture depuis le navigateur                                       | Écriture depuis le navigateur |
 | -------------------- | ------------------------------------------------------------------ | ----------------------------- |
@@ -268,19 +306,24 @@ Le RLS est activé sur les 16 tables. Toutes les politiques visent le rôle `aut
 | `defis`              | Aucune                                                             | Aucune                        |
 | `confirmations`      | Aucune                                                             | Aucune                        |
 | `codes_recuperation` | Sa propre ligne, avec l'empreinte et la date, jamais le code        | Aucune                        |
-| `comptes`            | Ses propres comptes                                                | Aucune                        |
+| `comptes`            | Ses propres comptes, seulement les comptes factices en détresse    | Aucune                        |
 | `operations`         | Les opérations de ses comptes                                      | Aucune                        |
 | `virements`          | Les virements envoyés depuis ses comptes                           | Aucune                        |
 | `retraits_coffre`    | Les retraits de ses coffres                                        | Aucune                        |
 | `cartes`             | Les cartes de ses comptes                                          | Aucune                        |
 | `amis`               | Ses propres lignes, où il est `client_id`                          | Aucune                        |
 | `codes_check`        | Aucune                                                             | Aucune                        |
-| `demandes_argent`    | Les demandes dont il est l'auteur ou le destinataire               | Aucune                        |
+| `demandes_argent`    | Les demandes dont il est l'auteur ou le destinataire, rien en détresse | Aucune                    |
 | `comptes_demandes`   | Aucune                                                             | Aucune                        |
 | `appels_banque`      | Ses propres appels                                                 | Aucune                        |
-| `anges_gardiens`     | Sa protection, et celles des clients dont il est l'ange gardien    | Aucune                        |
+| `anges_gardiens`     | Sa protection, et celles des clients dont il est l'ange gardien, rien en détresse | Aucune         |
+| `codes_ouverture`    | Sa date d'activation, jamais les empreintes, rien en détresse      | Aucune                        |
+| `sessions_code`      | Ses propres sessions, rien en détresse                             | Aucune                        |
+| `ouvertures_detresse` | Ses propres ouvertures, rien en détresse                          | Aucune                        |
 
 Les écritures passent par la fonction Edge `passkeys`, qui utilise la clé secrète après avoir vérifié une passkey, ou par les fonctions SQL ci-dessous. Ces fonctions sont en `security definer` avec un `search_path` fixé, et le droit `execute` est retiré à `public` et à `anon`. Le bénéficiaire d'un virement et l'ange gardien ne lisent pas la table `virements`, ils passent par `virements_entrants()` et `virements_a_approuver()`, qui ne renvoient que ce qu'ils doivent voir.
+
+Une session est en détresse quand le dernier code tapé dans cette session est le code de détresse. `en_detresse()` le dit aux règles de lecture. Les opérations, les cartes, les virements et les retraits de coffre suivent les comptes, car leurs règles passent par `comptes`. Une session en détresse ne voit donc que le faux compte, et une autre session ne le voit jamais. Les amis, les passkeys et la fiche du client restent visibles, pour que le faux compte ressemble au vrai.
 
 ## Fonctions SQL
 
@@ -290,8 +333,8 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----- |
 | `creer_donnees_demo()`                                           | Ouvre deux comptes avec un mois d'opérations à la création d'une fiche client                | Appelée seulement par le déclencheur `donnees_demo`                                                | T03   |
 | `courriel_existe(courriel)`                                      | Dit si un courriel a déjà un compte                                                           | Réservée à la fonction Edge, avec la clé secrète                                                   | T06   |
-| `utiliser_confirmation(id, operation)`                           | Consomme une confirmation par passkey et renvoie vrai si elle était valide                    | Propriétaire par `auth.uid()`, même opération, pas expirée, supprimée dans la même requête         | T15   |
-| `utiliser_confirmation_signee(id, operation, details)`           | Comme la précédente, avec les détails signés                                                  | Propriétaire par `auth.uid()`, détails identiques à ceux signés, réservée aux autres fonctions SQL | T15   |
+| `utiliser_confirmation(id, operation)`                           | Consomme une confirmation par passkey et renvoie vrai si elle était valide                    | Propriétaire par `auth.uid()`, même opération, pas expirée, supprimée dans la même requête, refusée en détresse | T15   |
+| `utiliser_confirmation_signee(id, operation, details)`           | Comme la précédente, avec les détails signés                                                  | Propriétaire par `auth.uid()`, détails identiques à ceux signés, réservée aux autres fonctions SQL, refusée en détresse | T15   |
 | `creer_code_check(id_confirmation)`                              | Crée le code Check du client et remplace l'ancien                                             | Confirmation par passkey `check`                                                                   | T15   |
 | `valider_code_check(code, id_confirmation)`                      | Rend les deux clients amis checkés et renvoie le prénom de l'ami                              | Confirmation par passkey `check`, code non expiré et pas le sien, supprimé à l'usage               | T15   |
 | `creer_demande_argent(id_confirmation, destinataire, montant, motif)` | Crée une demande d'argent signée                                                         | Ami checké, confirmation par passkey `demande-argent` sur ce destinataire, ce montant et ce motif  | T15   |
@@ -305,8 +348,8 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | `creer_virement(id_confirmation, compte, beneficiaire, montant, motif, delai_jours)` | Crée un virement qui part après son délai                                 | Propriétaire par `auth.uid()`, ami checké, solde moins les virements en attente, délai de 1 à 30, puis confirmation par passkey `envoyer-virement` sur ces détails | T14   |
 | `annuler_virement(id_virement)`                                  | Annule un virement et remet sa demande d'argent en attente                                    | Propriétaire par `auth.uid()`, délai pas écoulé ou accord de l'ange gardien attendu                | T14   |
 | `executer_virements_echus()`                                     | Exécute les virements et les retraits de coffre échus de tous les clients, et annule les virements restés sans accord | Délai écoulé, accord de l'ange gardien donné s'il était demandé                    | T14   |
-| `transferer_entre_comptes(source, destination, montant)`         | Transfère de l'argent entre deux comptes du client, sans délai                                | Propriétaire des deux comptes par `auth.uid()`, montant positif, solde, jamais un coffre comme source | T14   |
-| `virements_entrants()`                                           | Liste les virements en attente vers le client                                                 | Bénéficiaire par `auth.uid()`                                                                      | T14   |
+| `transferer_entre_comptes(source, destination, montant)`         | Transfère de l'argent entre deux comptes du client, sans délai                                | Propriétaire des deux comptes par `auth.uid()`, montant positif, solde, jamais un coffre comme source, jamais entre un compte factice et un vrai | T14   |
+| `virements_entrants()`                                           | Liste les virements en attente vers le client, rien en détresse                               | Bénéficiaire par `auth.uid()`                                                                      | T14   |
 | `payer_demande(id_confirmation, id_demande, compte)`             | Paie une demande d'argent par un virement à délai court                                       | Destinataire et propriétaire du compte par `auth.uid()`, demande en attente, solde, puis confirmation par passkey `payer-demande` sur la demande et le compte | T14   |
 | `refuser_demande(id_demande)`                                    | Refuse une demande d'argent                                                                   | Destinataire par `auth.uid()`, demande en attente                                                  | T14   |
 | `creer_demande_argent_vers(id_confirmation, destinataire, montant, motif, compte)` | Crée une demande signée et range le compte qui recevra l'argent           | Propriétaire du compte par `auth.uid()`, puis les vérifications de `creer_demande_argent`          | T14   |
@@ -321,7 +364,7 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | `demander_accord_ange()`                                         | Met un nouveau virement en attente d'accord s'il atteint le seuil                             | Appelée seulement par le déclencheur `accord_ange`                                                 | T32   |
 | `choisir_ange_gardien(id_confirmation, ange, seuil)`             | Choisit l'ange gardien ou baisse le seuil                                                     | Confirmation par passkey `choisir-ange-gardien`, ami checké, seuil positif et seulement à la baisse | T32   |
 | `retirer_ange_gardien()`                                         | Programme la fin de la protection                                                             | Propriétaire par `auth.uid()`, protection active                                                   | T32   |
-| `virements_a_approuver()`                                        | Liste les virements qui attendent l'accord de l'ange gardien connecté                         | Ange gardien par `auth.uid()`                                                                      | T32   |
+| `virements_a_approuver()`                                        | Liste les virements qui attendent l'accord de l'ange gardien connecté, rien en détresse       | Ange gardien par `auth.uid()`                                                                      | T32   |
 | `approuver_virement(id_virement, id_confirmation)`               | Approuve un virement de la personne protégée                                                  | Confirmation par passkey `approuver-virement`, ange gardien par `auth.uid()`                       | T32   |
 | `refuser_virement(id_virement)`                                  | Refuse et annule le virement, et remet sa demande d'argent en attente                         | Ange gardien par `auth.uid()`, sans passkey                                                        | T32   |
 | `creer_coffre(nom)`                                              | Crée un coffre                                                                                | Nom de 1 à 30 caractères, 5 coffres au plus par client                                             | T16   |
@@ -329,6 +372,14 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | `refuser_carte_coffre()` | Refuse une carte dont le compte débité est un coffre | Appelée seulement par le déclencheur `carte_coffre`, à l'ajout et au changement de compte | T16 |
 | `demander_retrait_coffre(id_confirmation, coffre, montant)`      | Demande un retrait, qui s'ouvre après son délai                                               | Propriétaire par `auth.uid()`, au moins 0,01 $, solde moins les retraits en attente, puis confirmation par passkey `ouvrir-coffre` sur le coffre et le montant | T16   |
 | `annuler_retrait_coffre(id_retrait)`                             | Annule un retrait pendant son délai                                                           | Propriétaire par `auth.uid()`, retrait en attente et délai pas écoulé, sans passkey                | T16   |
+| `en_detresse()` | Dit si la session courante est en détresse | Session par `auth.jwt()`, appelée par les règles de lecture | T17 |
+| `activer_code_detresse(id_confirmation, code_habituel, code_detresse)` | Enregistre les empreintes des deux codes et crée le compte factice s'il n'existe pas | Confirmation par passkey `code-detresse` sans les codes, deux codes de 6 chiffres différents | T17 |
+| `desactiver_code_detresse(id_confirmation)` | Retire les codes, le compte factice et les sessions, garde l'historique | Confirmation par passkey `code-detresse` | T17 |
+| `code_demande()` | Dit si le site doit demander le code, quel que soit le mode | Propriétaire par `auth.uid()` | T17 |
+| `ouvrir_avec_code(code)` | Met la session en mode normal ou en détresse, avec la même réponse | Propriétaire par `auth.uid()`, 5 codes faux bloquent 15 minutes | T17 |
+| `refuser_creation_detresse()` | Refuse un compte ou une carte créé en détresse, et une carte qui y change de compte | Appelée seulement par les déclencheurs `compte_detresse` et `carte_detresse` | T17 |
+| `refuser_virement_factice()` | Refuse un virement depuis un compte factice | Appelée seulement par le déclencheur `virement_factice` | T17 |
+| `refuser_passkey_apres_detresse()` | Refuse une nouvelle passkey pendant 24 heures après une ouverture en détresse | Appelée seulement par le déclencheur `passkey_apres_detresse` | T17 |
 
 ## Délais et plafonds
 
@@ -354,6 +405,10 @@ La valeur prévue est celle d'une vraie banque, écrite dans les migrations, la 
 | Coffres par client                   | 5 au plus, nom de 1 à 30 caractères             | Même règle                                             | `creer_coffre()` et formulaire de la page Coffres                                      |
 | Expiration d'une carte               | 4 ans                                           | 4 ans                                                  | Valeur par défaut de `cartes.date_expiration`                                          |
 | Surnom d'une carte                   | De 1 à 30 caractères                            | De 1 à 30 caractères                                   | Contrainte de `cartes.surnom` et formulaire de la page Cartes                          |
+| Code habituel et code de détresse    | 6 chiffres, différents                          | Même règle                                             | `activer_code_detresse()` et formulaire de la page Sécurité                            |
+| Codes faux                           | 5, puis 15 minutes de blocage                   | Même règle                                             | `ouvrir_avec_code()`                                                                   |
+| Passkey après une ouverture en détresse | Aucune pendant 24 heures                     | Même règle                                             | Déclencheur `passkey_apres_detresse`                                                   |
+| Alerte d'ouverture en détresse       | 7 derniers jours                                | Même règle                                             | Accueil                                                                                |
 | Longueur du prénom et du nom         | De 1 à 50 caractères chacun                     | De 1 à 50 caractères chacun                            | Contraintes de `clients`, fonction Edge à l'inscription et formulaire d'inscription    |
 
 La bêta tourne toujours en temps de démonstration, une minute pour un jour, et les virements utilisent cette règle directement dans la base. `creer_virement()` calcule la date d'exécution avec `now() + delai_jours * interval '1 minute'`, et le bandeau de l'espace client le rappelle sur chaque page. Les délais de 6 heures, de 3 jours et de 7 jours, dont l'ouverture d'un coffre, suivent la même échelle. Le défi WebAuthn, la confirmation, le code Check, l'appel simulé et l'expiration des cartes gardent leur durée réelle.
@@ -395,6 +450,7 @@ Sur un nouveau projet Supabase, on exécute les migrations de `supabase/migratio
 19. `20261211000000_ange_gardien.sql`
 20. `20261219000000_confirmation_virements.sql`
 21. `20261219010000_coffre.sql`
+22. `20261219020000_code_detresse.sql`
 
 On déploie ensuite la fonction Edge `supabase/functions/passkeys` avec le secret `SITES_AUTORISES`, qui liste les adresses du site.
 
@@ -408,4 +464,5 @@ Les tests de bout en bout tournent sur le site en ligne avec `npm run test:e2e`.
 - [`tests/rls.spec.ts`](../../tests/rls.spec.ts) vérifie qu'un client ne lit ni ne modifie les données d'un autre, table par table.
 - [`tests/regles.spec.ts`](../../tests/regles.spec.ts) vérifie les règles principales des fonctions SQL. Un virement vers un non-ami est refusé, comme un délai de 0 ou de 31 jours et un montant plus gros que le solde. Une demande de plus de 1 000 $ est refusée, et une confirmation par passkey ne sert qu'une fois.
 - [`tests/coffre.spec.ts`](../../tests/coffre.spec.ts) range de l'argent dans un coffre, demande un retrait avec la passkey, l'annule, puis attend qu'un autre s'ouvre. Il vérifie que l'argent d'un coffre ne sort ni par un transfert, ni par un virement, ni par une demande payée, qu'un retrait demande la passkey et tient dans le solde, qu'un autre client ne lit ni n'annule ces retraits, et qu'un client ne crée un coffre que par la fonction, 5 au plus.
+- [`tests/detresse.spec.ts`](../../tests/detresse.spec.ts) active le code de détresse avec la passkey, puis vérifie que le code habituel ouvre le vrai compte et le code de détresse un faux compte à 37,12 $, sans aucune donnée réelle, même par une lecture directe. En détresse, un Check, un virement et la création d'un coffre échouent avec un message banal. De retour avec le code habituel, l'accueil signale l'ouverture en détresse. Il vérifie aussi qu'aucune passkey ne s'ajoute pendant 24 heures, que 5 codes faux bloquent l'ouverture et qu'un autre client ne lit ni les codes ni l'historique.
 - [`tests/virements.spec.ts`](../../tests/virements.spec.ts) suit deux clients checkés. Un virement confirmé par passkey s'annule puis un autre part après son délai, une demande se paie avec la passkey et une autre se refuse. Un appel direct sans confirmation est refusé, une confirmation pour 12,34 $ ne permet pas d'envoyer 1 000 $, un client ne peut pas annuler le virement d'un autre et un virement parti ne s'annule plus.
