@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { courrielTest, ouvrirCompte } from "./outils";
+import { clientSupabase, courrielTest, ouvrirCompte } from "./outils";
 
 // Chaque page principale doit se charger sans erreur ni défilement horizontal.
 
@@ -53,6 +53,7 @@ for (const { largeur, hauteur } of largeurs) {
 
 test.describe("espace client", () => {
   let session: Awaited<ReturnType<BrowserContext["storageState"]>>;
+  let cheque = "";
 
   // On ouvre un seul compte de test pour toutes les pages de l'espace client
   test.beforeAll(async ({ browser }) => {
@@ -63,18 +64,27 @@ test.describe("espace client", () => {
     await ouvrirCompte(page, courriel);
     console.log(`Compte de test ouvert ${courriel}`);
     session = await contexte.storageState();
+
+    // On ajoute l'historique du compte chèques, dont l'adresse dépend du compte
+    const { client } = await clientSupabase(contexte);
+    const compte = await client
+      .from("comptes")
+      .select("id")
+      .eq("type", "cheque")
+      .single();
+    cheque = compte.data?.id ?? "";
     await contexte.close();
   });
 
   for (const { largeur, hauteur } of largeurs) {
-    for (const chemin of pagesClient) {
+    for (const chemin of [...pagesClient, "/comptes/[id]"]) {
       test(`${largeur} px ${chemin}`, async ({ browser }) => {
         const contexte = await browser.newContext({
           storageState: session,
           viewport: { width: largeur, height: hauteur },
         });
         const page = await contexte.newPage();
-        await verifierPage(page, chemin);
+        await verifierPage(page, chemin.replace("[id]", cheque));
         await contexte.close();
       });
     }
