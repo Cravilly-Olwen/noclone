@@ -31,6 +31,8 @@ let chequeA = "";
 let epargneA = "";
 let coffreA = "";
 let soldeChequeA = 0;
+// On compte chaque fois que la série tape le code de détresse
+let ouverturesDetresse = 0;
 
 // On calcule le solde d'un compte à partir de ses opérations
 async function solde(session: Session, compte: string) {
@@ -174,6 +176,7 @@ test.describe("code de détresse", () => {
 
     await a.page.goto("/accueil");
     await taperCode(a.page, DETRESSE);
+    ouverturesDetresse++;
     await expect(
       a.page.getByRole("heading", { name: "Mes comptes" }),
     ).toBeVisible();
@@ -266,6 +269,7 @@ test.describe("code de détresse", () => {
     // Un Check confirmé par une vraie passkey
     await a.page.goto("/amis/check");
     await taperCode(a.page, DETRESSE);
+    ouverturesDetresse++;
     await a.page.getByRole("button", { name: "Afficher mon code" }).click();
     await expect(a.page.getByText(indisponible)).toBeVisible();
 
@@ -312,9 +316,10 @@ test.describe("code de détresse", () => {
         name: "Ouvertures avec le code de détresse",
       }),
     ).toBeVisible();
+    // On attend une ligne par ouverture en détresse de la série
     await expect(
       sectionCode(a.page).getByText(/^Le \d+ \S+ \d{4} à .+ depuis /),
-    ).toHaveCount(1);
+    ).toHaveCount(ouverturesDetresse);
 
     // Aucun argent réel n'a bougé
     expect(await solde(a, chequeA)).toBe(soldeChequeA);
