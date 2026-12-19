@@ -200,6 +200,23 @@ test.describe("coffre à retardement", () => {
     expect(await solde(a, coffre)).toBe(6000);
   });
 
+  test("un coffre ne porte pas de carte", async () => {
+    const carte = await a.client.rpc("ajouter_carte", {
+      id_confirmation: await confirmerOperation(a, "ajouter-carte", {}),
+      compte: coffre,
+      couleur_carte: "emerald",
+      surnom_carte: "Test T16",
+    });
+    console.log(`Carte sur un coffre ${carte.error?.message}`);
+    expect(carte.error?.message).toBe("Un coffre ne porte pas de carte.");
+
+    const { data } = await a.client
+      .from("cartes")
+      .select("id")
+      .eq("compte_id", coffre);
+    expect(data).toEqual([]);
+  });
+
   test("un retrait demande la passkey et tient dans le solde", async () => {
     // Sans confirmation
     const sansPasskey = await a.client.rpc("demander_retrait_coffre", {

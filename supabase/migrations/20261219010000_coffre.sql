@@ -11,6 +11,7 @@
 --   3. creer_coffre()                crée un coffre, 5 au plus par client
 --   4. transferer_entre_comptes()    un coffre reste une destination mais n'est jamais une source
 --   5. sortie_coffre                 déclencheur qui refuse un virement depuis un coffre
+--      carte_coffre                  déclencheur qui refuse une carte sur un coffre
 --   6. demander_retrait_coffre()     demande signée par passkey, opération "ouvrir-coffre"
 --   7. annuler_retrait_coffre()      annulation sans passkey pendant le délai
 --   8. executer_virements_echus()    exécute aussi les retraits échus
@@ -144,7 +145,7 @@ begin
 end;
 $$;
 
--- 5. Aucun virement ne part d'un coffre
+-- 5. Aucun virement ne part d'un coffre, et aucune carte ne le débite
 -- Le déclencheur couvre creer_virement() et payer_demande() sans les réécrire.
 create function public.refuser_sortie_coffre()
 returns trigger
@@ -165,6 +166,28 @@ revoke execute on function public.refuser_sortie_coffre() from public, anon, aut
 create trigger sortie_coffre
     before insert on public.virements
     for each row execute function public.refuser_sortie_coffre();
+
+-- Aucune carte ne débite un coffre
+-- Le déclencheur couvre ajouter_carte() et personnaliser_carte() sans les réécrire.
+create function public.refuser_carte_coffre()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    if exists (select 1 from public.comptes where id = new.compte_id and type = 'coffre') then
+        raise exception 'Un coffre ne porte pas de carte.';
+    end if;
+    return new;
+end;
+$$;
+
+revoke execute on function public.refuser_carte_coffre() from public, anon, authenticated;
+
+create trigger carte_coffre
+    before insert or update of compte_id on public.cartes
+    for each row execute function public.refuser_carte_coffre();
 
 -- 6. Demander un retrait, avec la passkey ("ouvrir-coffre")
 -- Le montant doit tenir dans le solde du coffre moins ses retraits déjà en attente.

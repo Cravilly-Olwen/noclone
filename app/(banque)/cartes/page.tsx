@@ -59,6 +59,8 @@ async function lireDonnees(): Promise<{ cartes: Carte[]; comptes: Compte[] }> {
     supabase
       .from("comptes")
       .select("id, nom")
+      // Un coffre ne porte pas de carte
+      .neq("type", "coffre")
       .order("date_creation")
       .throwOnError(),
   ]);
