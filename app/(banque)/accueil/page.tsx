@@ -3,6 +3,7 @@
 // Tableau de bord, la page d'arrivée après la connexion.
 // Les soldes des comptes et des coffres, les virements en cours et des raccourcis vers les autres pages.
 // Une demande de retrait d'un coffre s'affiche en alerte, pour que le client la voie tout de suite.
+// Une ouverture avec le code de détresse des 7 derniers jours aussi. Le serveur la cache en détresse.
 // "use client", car la page utilise le navigateur et des états React.
 
 import Link from "next/link";
@@ -28,6 +29,7 @@ type Retrait = {
   dateDemande: string;
   appareil: string;
 };
+type Ouverture = { id: string; date: string; appareil: string };
 type Operation = {
   id: number;
   compteId: string;
@@ -40,6 +42,7 @@ type Donnees = {
   comptes: Compte[];
   dernieres: Operation[];
   retraits: Retrait[];
+  ouvertures: Ouverture[];
   envoisEnAttente: number;
   aRecevoir: number;
   aApprouver: number;
@@ -63,6 +66,7 @@ async function lireDonnees(): Promise<Donnees> {
     entrants,
     aApprouver,
     retraits,
+    ouvertures,
   ] = await Promise.all([
     // Le RLS laisse aussi lire la fiche des amis : on filtre sur soi.
     supabase
@@ -95,6 +99,12 @@ async function lireDonnees(): Promise<Donnees> {
       .eq("statut", "en_attente")
       .order("date_demande")
       .throwOnError(),
+    supabase
+      .from("ouvertures_detresse")
+      .select("id, date, appareil")
+      .gte("date", new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString())
+      .order("date", { ascending: false })
+      .throwOnError(),
   ]);
 
   return {
@@ -122,6 +132,7 @@ async function lireDonnees(): Promise<Donnees> {
       dateDemande: r.date_demande,
       appareil: r.appareil,
     })),
+    ouvertures: ouvertures.data,
     envoisEnAttente: virements.data.length,
     aRecevoir: (entrants.data as unknown[]).length,
     aApprouver: (aApprouver.data as unknown[]).length,
@@ -146,6 +157,25 @@ export default function PageAccueil() {
       <p>Voici où en sont vos comptes.</p>
 
       {erreur && <p role="alert">{erreur}</p>}
+
+      {donnees && donnees.ouvertures.length > 0 && (
+        <section role="alert">
+          <h2>Ouverture avec le code de détresse</h2>
+          <ul>
+            {donnees.ouvertures.map((o) => (
+              <li key={o.id}>
+                Votre espace a été ouvert avec le code de détresse le{" "}
+                {formaterMoment(o.date)} depuis {decrireAppareil(o.appareil)}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            Si vous êtes en sécurité, vérifiez vos comptes et changez vos codes
+            si besoin.
+          </p>
+          <Link href="/parametres/securite">Voir la page Sécurité</Link>
+        </section>
+      )}
 
       {donnees && donnees.retraits.length > 0 && (
         <section role="alert">
