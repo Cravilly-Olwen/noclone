@@ -196,6 +196,22 @@ test("A ne peut pas écrire directement dans une table", async () => {
   expect(maj.data ?? []).toEqual([]);
 });
 
+test("A ne peut insérer aucun compte directement", async () => {
+  // Un compte ne se crée que par les fonctions du serveur, même pour soi
+  const avant = await a.client.from("comptes").select("id");
+  for (const type of ["cheque", "epargne", "coffre"]) {
+    const ajout = await a.client
+      .from("comptes")
+      .insert({ client_id: a.id, type, nom: "Test T16" });
+    console.log(
+      `Insertion d'un compte ${type} ${ajout.error?.message ?? "acceptée"}`,
+    );
+    expect(ajout.error).not.toBeNull();
+  }
+  const apres = await a.client.from("comptes").select("id");
+  expect(apres.data?.length).toBe(avant.data?.length);
+});
+
 test("A ne peut pas bloquer la carte de B", async () => {
   const blocage = await a.client.rpc("bloquer_carte", { id_carte: carteB });
   console.log(`bloquer_carte ${blocage.error?.message ?? "acceptée"}`);

@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type SubmitEvent } from "react";
-import { formaterJour } from "@/components/banque/Operations";
+import { formaterJour, nomDansPhrase } from "@/components/banque/Operations";
 import { ConfirmationPasskey } from "@/components/securite/ConfirmationPasskey";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -16,7 +16,12 @@ import { Timer } from "@/components/ui/Timer";
 import champ from "@/components/ui/Field.module.css";
 import { creerClient } from "@/lib/supabase/client";
 
-type Compte = { id: string; nom: string; disponibleCents: number };
+type Compte = {
+  id: string;
+  nom: string;
+  type: string;
+  disponibleCents: number;
+};
 type Ami = { id: string; nom: string };
 type Virement = {
   id: string;
@@ -76,7 +81,7 @@ async function lireDonnees(): Promise<Donnees | null> {
   const [comptes, operations, virements, amis, entrants] = await Promise.all([
     supabase
       .from("comptes")
-      .select("id, nom")
+      .select("id, nom, type")
       .order("date_creation")
       .throwOnError(),
     supabase
@@ -120,6 +125,7 @@ async function lireDonnees(): Promise<Donnees | null> {
     comptes: comptes.data.map((c) => ({
       id: c.id,
       nom: c.nom,
+      type: c.type,
       disponibleCents: disponible(c.id),
     })),
     amis: fiches.map((f) => ({ id: f.id, nom: `${f.prenom} ${f.nom}` })),
@@ -276,6 +282,8 @@ export default function PageVirements() {
   }
 
   const comptes = donnees?.comptes ?? [];
+  // L'argent d'un coffre sort seulement par une demande de retrait, il n'est donc jamais une source
+  const sources = comptes.filter((c) => c.type !== "coffre");
   const virements = donnees?.virements ?? [];
   const amis = donnees?.amis ?? [];
   // Un ami retiré depuis le virement n'a plus de fiche lisible.
@@ -387,7 +395,7 @@ export default function PageVirements() {
             onChange={(e) => setCompte(e.target.value)}
           >
             <option value="">Choisissez un compte</option>
-            {comptes.map((c) => (
+            {sources.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nom}, {formaterMontant(c.disponibleCents)} disponibles
               </option>
@@ -468,7 +476,7 @@ export default function PageVirements() {
             onChange={(e) => setSource(e.target.value)}
           >
             <option value="">Choisissez un compte</option>
-            {comptes.map((c) => (
+            {sources.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nom}, {formaterMontant(c.disponibleCents)} disponibles
               </option>
@@ -529,7 +537,7 @@ export default function PageVirements() {
           {comptes.map((c) => (
             <p key={c.id}>
               <Link href={`/comptes/${c.id}`}>
-                Voir l&apos;historique du {c.nom.toLowerCase()}
+                Voir l&apos;historique du {nomDansPhrase(c)}
               </Link>
             </p>
           ))}

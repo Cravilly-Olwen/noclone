@@ -37,3 +37,11 @@ ul.historiques li {
     transition: none;
   }
 }
+
+/* Le nom du compte et le badge d'un coffre restent ensemble */
+.nom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
