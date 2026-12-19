@@ -34,6 +34,7 @@ import { Field } from "@/components/ui/Field";
 import { decrireAppareil } from "@/lib/appareil";
 import { creerClient } from "@/lib/supabase/client";
 import { ajouterPasskey } from "@/lib/webauthn";
+import styles from "./page.module.css";
 
 type Passkey = {
   id: number;
@@ -357,7 +358,9 @@ export default function PageSecurite() {
 
         {ouvertures.length > 0 && (
           <>
-            <h3>Ouvertures avec le code de détresse</h3>
+            <h3 className={styles.historique}>
+              Ouvertures avec le code de détresse
+            </h3>
             <ul>
               {ouvertures.map((o) => (
                 <li key={o.id}>
