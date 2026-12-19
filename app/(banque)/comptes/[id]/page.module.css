@@ -1,0 +1,57 @@
+/* Le nom du compte, son solde et le lien de retour, serrés sous le titre */
+.tete {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+/* Le solde suit le titre, on le garde en encre crème plutôt qu'en gris d'introduction */
+.tete .solde {
+  display: grid;
+  color: var(--text);
+}
+
+.etiquette {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Le solde prend le style des montants de la charte */
+.montant {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Les trois filtres côte à côte, puis les uns sous les autres sur téléphone */
+.filtres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+@media (max-width: 40rem) {
+  .filtres {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.jour {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.jour h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}

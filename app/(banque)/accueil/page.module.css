@@ -1,0 +1,39 @@
+/* La carte du compte entière est un lien, sa tuile reste celle de Contenu */
+ul.comptes li {
+  padding: 0;
+}
+
+.compte {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 20px;
+  color: var(--text);
+  border-radius: 12px;
+  transition: background-color 300ms ease;
+}
+
+.compte:hover {
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Les chiffres gardent la même largeur pour que les soldes s'alignent */
+.solde {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Les liens vers chaque historique, en simple liste sous les opérations */
+ul.historiques li {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compte {
+    transition: none;
+  }
+}
