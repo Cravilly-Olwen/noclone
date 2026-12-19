@@ -1,0 +1,77 @@
+/* Une tuile par groupe d'opérations, avec un filet entre les lignes */
+.cadre {
+  width: 100%;
+}
+
+/* Le cadre double le sélecteur pour passer devant les listes de Contenu */
+.cadre .liste {
+  display: block;
+  padding: 4px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.cadre .ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.cadre .ligne:last-child {
+  border-bottom: 0;
+}
+
+.texte {
+  display: grid;
+  min-width: 0;
+}
+
+.libelle {
+  overflow-wrap: anywhere;
+}
+
+.detail,
+.solde {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.chiffres {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  text-align: right;
+}
+
+/* Les chiffres gardent la même largeur pour que les montants s'alignent */
+.montant,
+.solde {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.montant {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.entree {
+  color: var(--emerald);
+}
+
+/* On garde ce texte pour les lecteurs d'écran sans l'afficher */
+.horsEcran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
