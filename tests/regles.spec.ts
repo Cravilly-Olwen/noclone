@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { faireCheck, ouvrirSession, type Session } from "./outils";
+import {
+  faireCheck,
+  ouvrirSession,
+  virerAvecPasskey,
+  type Session,
+} from "./outils";
 
 // Les fonctions SQL doivent appliquer les règles même si on contourne les pages.
 // On ouvre trois comptes A, B et C. Seuls B et C font le Check.
@@ -29,14 +34,14 @@ test.afterAll(async () => {
   for (const session of [a, b, c]) await session?.contexte.close();
 });
 
-// On appelle creer_virement depuis le compte chèques de B
+// On appelle creer_virement depuis le compte chèques de B, avec sa passkey
 function virer(beneficiaire: string, montant: number, delai: number) {
-  return b.client.rpc("creer_virement", {
+  return virerAvecPasskey(b, {
     compte: chequeB,
-    beneficiaire_virement: beneficiaire,
+    beneficiaire,
     montant,
-    motif_virement: "Test T11",
-    delai_jours: delai,
+    motif: "Test T11",
+    delai,
   });
 }
 
