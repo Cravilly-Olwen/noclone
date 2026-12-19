@@ -8,7 +8,7 @@
 // Un identifiant qui n'est pas l'un de ses comptes affiche donc « Ce compte est introuvable ».
 
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import {
   formaterJour,
   formaterMontant,
@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { Timer } from "@/components/ui/Timer";
 import champ from "@/components/ui/Field.module.css";
 import { creerClient } from "@/lib/supabase/client";
 import styles from "./page.module.css";
@@ -35,6 +36,7 @@ type Virement = {
   beneficiaire: string;
   montantCents: number;
   motif: string;
+  approbation: "en_attente" | "approuve" | "refuse" | null;
   dateExecution: string;
 };
 type Donnees = {
@@ -85,7 +87,9 @@ async function lireDonnees(id: string): Promise<Donnees | null> {
       .throwOnError(),
     supabase
       .from("virements")
-      .select("id, beneficiaire_id, montant_cents, motif, date_execution")
+      .select(
+        "id, beneficiaire_id, montant_cents, motif, approbation, date_execution",
+      )
       .eq("compte_id", id)
       .eq("statut", "en_attente")
       .order("date_execution")
@@ -130,6 +134,7 @@ async function lireDonnees(id: string): Promise<Donnees | null> {
       beneficiaire: nomAmi(v.beneficiaire_id),
       montantCents: v.montant_cents,
       motif: v.motif,
+      approbation: v.approbation,
       dateExecution: v.date_execution,
     })),
     chargeA: Date.now(),
@@ -158,11 +163,24 @@ export function HistoriqueCompte({
   const [recherche, setRecherche] = useState("");
   const [limite, setLimite] = useState(parPage);
 
-  useEffect(() => {
+  const recharger = useCallback(() => {
     lireDonnees(id)
       .then(setDonnees)
       .catch((e: Error) => setErreur(e.message));
   }, [id]);
+
+  useEffect(recharger, [recharger]);
+
+  // Si l'horloge de l'appareil avance, un virement échu peut ne pas être encore parti
+  // On recharge alors toutes les cinq secondes jusqu'à son passage dans l'historique
+  useEffect(() => {
+    const enRetard = donnees?.aVenir.some(
+      (v) => new Date(v.dateExecution).getTime() <= Date.now(),
+    );
+    if (!enRetard) return;
+    const minuterie = setTimeout(recharger, 5000);
+    return () => clearTimeout(minuterie);
+  }, [donnees, recharger]);
 
   if (erreur) {
     return (
@@ -251,9 +269,23 @@ export function HistoriqueCompte({
                 <strong>{v.beneficiaire}</strong>,{" "}
                 {formaterMontant(v.montantCents)}
                 {v.motif && ` pour "${v.motif}"`}
-                <Badge tone="warning">En attente</Badge>
-                <p className={styles.note}>
-                  Part le {formaterJour(v.dateExecution)}
+                {v.approbation === "en_attente" ? (
+                  <Badge tone="warning">Attend votre ange gardien</Badge>
+                ) : (
+                  <Badge tone="warning">En attente</Badge>
+                )}
+                {v.approbation === "approuve" && (
+                  <Badge tone="success">Approuvé par votre ange gardien</Badge>
+                )}
+                <p>
+                  {v.approbation === "en_attente"
+                    ? "Partira après l'accord de votre ange gardien, au plus tôt dans "
+                    : "Part dans "}
+                  {/* À la fin du délai on recharge, et le virement passe dans l'historique */}
+                  <Timer
+                    end={new Date(v.dateExecution).getTime()}
+                    onEnd={recharger}
+                  />
                 </p>
               </li>
             ))}
