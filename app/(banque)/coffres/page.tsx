@@ -42,7 +42,7 @@ type Retrait = {
 type Compte = {
   id: string;
   nom: string;
-  type: "cheque" | "epargne" | "coffre";
+  type: "cheque" | "epargne" | "coffre" | "factice";
   soldeCents: number;
   // Solde moins ce qui est déjà réservé, virements en attente ou retraits demandés
   disponibleCents: number;

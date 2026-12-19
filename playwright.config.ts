@@ -22,7 +22,7 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
-      // Les pages publiques, l'historique, les virements et les coffres tournent aussi dans WebKit, comme sur un iPhone
+      // Les pages publiques, l'historique, les virements, les coffres et le code de détresse tournent aussi dans WebKit, comme sur un iPhone
       name: "iphone",
       use: { ...devices["iPhone 13"] },
       testMatch: [
@@ -30,6 +30,7 @@ export default defineConfig({
         "historique.spec.ts",
         "virements.spec.ts",
         "coffre.spec.ts",
+        "detresse.spec.ts",
       ],
       grep: /@iphone/,
     },
