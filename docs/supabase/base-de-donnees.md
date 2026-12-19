@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Noclone garde ses données dans Supabase, une base PostgreSQL avec Supabase Auth pour les courriels et les sessions. Les 15 tables du schéma `public` ajoutent la fiche du client, ses passkeys, ses comptes fictifs, ses amis checkés et les protections contre la fraude.
+Noclone garde ses données dans Supabase, une base PostgreSQL avec Supabase Auth pour les courriels et les sessions. Les 16 tables du schéma `public` ajoutent la fiche du client, ses passkeys, ses comptes fictifs, ses amis checkés et les protections contre la fraude.
 
 ```mermaid
 erDiagram
@@ -17,6 +17,7 @@ erDiagram
     clients ||--o{ comptes : "possède"
     comptes ||--o{ operations : "historique"
     comptes ||--o{ virements : "envoie"
+    comptes ||--o{ retraits_coffre : "coffre"
     clients ||--o{ virements : "reçoit"
     comptes ||--o{ cartes : "débitée par"
     clients ||--o{ codes_check : "affiche"
@@ -119,7 +120,7 @@ Les comptes bancaires fictifs d'un client.
 | --------------- | ----------- | ------------------------------------------- |
 | `id`            | uuid        | Clé primaire                                |
 | `client_id`     | uuid        | Client propriétaire, vers `clients.id`      |
-| `type`          | text        | `cheque` ou `epargne`                       |
+| `type`          | text        | `cheque`, `epargne` ou `coffre`             |
 | `nom`           | text        | Nom affiché, par exemple « Compte chèques » |
 | `date_creation` | timestamptz | Date d'ouverture                            |
 
@@ -153,6 +154,20 @@ Les virements vers un ami checké, qui attendent la fin de leur délai avant de 
 | `demande_id`       | uuid        | Demande d'argent payée par ce virement, vers `demandes_argent.id`, vide sinon  |
 | `approbation`      | text        | `en_attente`, `approuve` ou `refuse` si l'ange gardien doit répondre, vide sinon |
 | `date_approbation` | timestamptz | Date de la réponse de l'ange gardien                                           |
+
+#### `retraits_coffre`
+
+Les demandes de retrait d'un coffre, qui s'ouvrent après leur délai. Un coffre est un compte de type `coffre`, et son argent ne sort que par ces demandes.
+
+| Colonne          | Type        | Description                                                             |
+| ---------------- | ----------- | ----------------------------------------------------------------------- |
+| `id`             | uuid        | Clé primaire                                                            |
+| `coffre_id`      | uuid        | Coffre à ouvrir, vers `comptes.id`                                      |
+| `montant_cents`  | bigint      | Montant, toujours positif                                               |
+| `statut`         | text        | `en_attente`, `execute` ou `annule`                                     |
+| `date_demande`   | timestamptz | Date de la demande                                                      |
+| `date_ouverture` | timestamptz | Fin du délai, quand l'argent passe sur le compte chèques                |
+| `appareil`       | text        | En-tête user-agent de la demande, 300 caractères au plus, vide par défaut |
 
 #### `cartes`
 
@@ -244,7 +259,7 @@ L'ange gardien de chaque client, un ami checké qui doit approuver les gros vire
 
 ## Règles d'accès
 
-Le RLS est activé sur les 15 tables. Toutes les politiques visent le rôle `authenticated`, un visiteur sans session ne lit donc rien. Aucune table n'a de politique d'insertion, de mise à jour ou de suppression, et le navigateur ne peut rien y écrire directement.
+Le RLS est activé sur les 16 tables. Toutes les politiques visent le rôle `authenticated`, un visiteur sans session ne lit donc rien. Aucune table n'a de politique d'insertion, de mise à jour ou de suppression, et le navigateur ne peut rien y écrire directement.
 
 | Table                | Lecture depuis le navigateur                                       | Écriture depuis le navigateur |
 | -------------------- | ------------------------------------------------------------------ | ----------------------------- |
@@ -256,6 +271,7 @@ Le RLS est activé sur les 15 tables. Toutes les politiques visent le rôle `aut
 | `comptes`            | Ses propres comptes                                                | Aucune                        |
 | `operations`         | Les opérations de ses comptes                                      | Aucune                        |
 | `virements`          | Les virements envoyés depuis ses comptes                           | Aucune                        |
+| `retraits_coffre`    | Les retraits de ses coffres                                        | Aucune                        |
 | `cartes`             | Les cartes de ses comptes                                          | Aucune                        |
 | `amis`               | Ses propres lignes, où il est `client_id`                          | Aucune                        |
 | `codes_check`        | Aucune                                                             | Aucune                        |
@@ -288,8 +304,8 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | `terminer_appel_banque()`                                        | Termine l'appel en cours du client                                                            | Propriétaire par `auth.uid()`                                                                      | T34   |
 | `creer_virement(id_confirmation, compte, beneficiaire, montant, motif, delai_jours)` | Crée un virement qui part après son délai                                 | Propriétaire par `auth.uid()`, ami checké, solde moins les virements en attente, délai de 1 à 30, puis confirmation par passkey `envoyer-virement` sur ces détails | T14   |
 | `annuler_virement(id_virement)`                                  | Annule un virement et remet sa demande d'argent en attente                                    | Propriétaire par `auth.uid()`, délai pas écoulé ou accord de l'ange gardien attendu                | T14   |
-| `executer_virements_echus()`                                     | Exécute les virements échus de tous les clients et annule ceux restés sans accord             | Délai écoulé, accord de l'ange gardien donné s'il était demandé                                    | T14   |
-| `transferer_entre_comptes(source, destination, montant)`         | Transfère de l'argent entre deux comptes du client, sans délai                                | Propriétaire des deux comptes par `auth.uid()`, montant positif, solde                             | T14   |
+| `executer_virements_echus()`                                     | Exécute les virements et les retraits de coffre échus de tous les clients, et annule les virements restés sans accord | Délai écoulé, accord de l'ange gardien donné s'il était demandé                    | T14   |
+| `transferer_entre_comptes(source, destination, montant)`         | Transfère de l'argent entre deux comptes du client, sans délai                                | Propriétaire des deux comptes par `auth.uid()`, montant positif, solde, jamais un coffre comme source | T14   |
 | `virements_entrants()`                                           | Liste les virements en attente vers le client                                                 | Bénéficiaire par `auth.uid()`                                                                      | T14   |
 | `payer_demande(id_confirmation, id_demande, compte)`             | Paie une demande d'argent par un virement à délai court                                       | Destinataire et propriétaire du compte par `auth.uid()`, demande en attente, solde, puis confirmation par passkey `payer-demande` sur la demande et le compte | T14   |
 | `refuser_demande(id_demande)`                                    | Refuse une demande d'argent                                                                   | Destinataire par `auth.uid()`, demande en attente                                                  | T14   |
@@ -308,6 +324,10 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | `virements_a_approuver()`                                        | Liste les virements qui attendent l'accord de l'ange gardien connecté                         | Ange gardien par `auth.uid()`                                                                      | T32   |
 | `approuver_virement(id_virement, id_confirmation)`               | Approuve un virement de la personne protégée                                                  | Confirmation par passkey `approuver-virement`, ange gardien par `auth.uid()`                       | T32   |
 | `refuser_virement(id_virement)`                                  | Refuse et annule le virement, et remet sa demande d'argent en attente                         | Ange gardien par `auth.uid()`, sans passkey                                                        | T32   |
+| `creer_coffre(nom)`                                              | Crée un coffre                                                                                | Nom de 1 à 30 caractères, 5 coffres au plus par client                                             | T16   |
+| `refuser_sortie_coffre()`                                        | Refuse un virement dont le compte débité est un coffre                                        | Appelée seulement par le déclencheur `sortie_coffre`                                               | T16   |
+| `demander_retrait_coffre(id_confirmation, coffre, montant)`      | Demande un retrait, qui s'ouvre après son délai                                               | Propriétaire par `auth.uid()`, au moins 0,01 $, solde moins les retraits en attente, puis confirmation par passkey `ouvrir-coffre` sur le coffre et le montant | T16   |
+| `annuler_retrait_coffre(id_retrait)`                             | Annule un retrait pendant son délai                                                           | Propriétaire par `auth.uid()`, retrait en attente et délai pas écoulé, sans passkey                | T16   |
 
 ## Délais et plafonds
 
@@ -328,11 +348,14 @@ La valeur prévue est celle d'une vraie banque, écrite dans les migrations, la 
 | Seuil de l'ange gardien              | Plus que 0 $, seulement à la baisse tant que la protection est active | 500 $ proposé par défaut, même règle | `choisir_ange_gardien()`, puis `demander_accord_ange()` à partir du seuil              |
 | Retrait de l'ange gardien            | 3 jours                                         | 3 minutes                                              | `retirer_ange_gardien()`                                                               |
 | Annulation sans réponse de l'ange    | 7 jours                                         | 7 minutes                                              | `executer_virements_echus()`                                                           |
+| Retrait d'un coffre                  | 3 jours                                         | 3 minutes                                              | `demander_retrait_coffre()`, puis `executer_virements_echus()`                         |
+| Montant d'un retrait                 | De 0,01 $ au solde du coffre moins ses retraits en attente | Même règle                                  | `demander_retrait_coffre()`                                                            |
+| Coffres par client                   | 5 au plus, nom de 1 à 30 caractères             | Même règle                                             | `creer_coffre()` et formulaire de la page Coffres                                      |
 | Expiration d'une carte               | 4 ans                                           | 4 ans                                                  | Valeur par défaut de `cartes.date_expiration`                                          |
 | Surnom d'une carte                   | De 1 à 30 caractères                            | De 1 à 30 caractères                                   | Contrainte de `cartes.surnom` et formulaire de la page Cartes                          |
 | Longueur du prénom et du nom         | De 1 à 50 caractères chacun                     | De 1 à 50 caractères chacun                            | Contraintes de `clients`, fonction Edge à l'inscription et formulaire d'inscription    |
 
-La bêta tourne toujours en temps de démonstration, une minute pour un jour, et les virements utilisent cette règle directement dans la base. `creer_virement()` calcule la date d'exécution avec `now() + delai_jours * interval '1 minute'`, et le bandeau de l'espace client le rappelle sur chaque page. Les délais de 6 heures, de 3 jours et de 7 jours suivent la même échelle. Le défi WebAuthn, la confirmation, le code Check, l'appel simulé et l'expiration des cartes gardent leur durée réelle.
+La bêta tourne toujours en temps de démonstration, une minute pour un jour, et les virements utilisent cette règle directement dans la base. `creer_virement()` calcule la date d'exécution avec `now() + delai_jours * interval '1 minute'`, et le bandeau de l'espace client le rappelle sur chaque page. Les délais de 6 heures, de 3 jours et de 7 jours, dont l'ouverture d'un coffre, suivent la même échelle. Le défi WebAuthn, la confirmation, le code Check, l'appel simulé et l'expiration des cartes gardent leur durée réelle.
 
 ## Données de démonstration
 
@@ -370,6 +393,7 @@ Sur un nouveau projet Supabase, on exécute les migrations de `supabase/migratio
 18. `20261210030000_cvv.sql`
 19. `20261211000000_ange_gardien.sql`
 20. `20261219000000_confirmation_virements.sql`
+21. `20261219010000_coffre.sql`
 
 On déploie ensuite la fonction Edge `supabase/functions/passkeys` avec le secret `SITES_AUTORISES`, qui liste les adresses du site.
 
@@ -382,4 +406,5 @@ Les tests de bout en bout tournent sur le site en ligne avec `npm run test:e2e`.
 
 - [`tests/rls.spec.ts`](../../tests/rls.spec.ts) vérifie qu'un client ne lit ni ne modifie les données d'un autre, table par table.
 - [`tests/regles.spec.ts`](../../tests/regles.spec.ts) vérifie les règles principales des fonctions SQL. Un virement vers un non-ami est refusé, comme un délai de 0 ou de 31 jours et un montant plus gros que le solde. Une demande de plus de 1 000 $ est refusée, et une confirmation par passkey ne sert qu'une fois.
+- [`tests/coffre.spec.ts`](../../tests/coffre.spec.ts) range de l'argent dans un coffre, demande un retrait avec la passkey, l'annule, puis attend qu'un autre s'ouvre. Il vérifie que l'argent d'un coffre ne sort ni par un transfert, ni par un virement, ni par une demande payée, qu'un retrait demande la passkey et tient dans le solde, qu'un autre client ne lit ni n'annule ces retraits, et qu'un client ne crée un coffre que par la fonction, 5 au plus.
 - [`tests/virements.spec.ts`](../../tests/virements.spec.ts) suit deux clients checkés. Un virement confirmé par passkey s'annule puis un autre part après son délai, une demande se paie avec la passkey et une autre se refuse. Un appel direct sans confirmation est refusé, une confirmation pour 12,34 $ ne permet pas d'envoyer 1 000 $, un client ne peut pas annuler le virement d'un autre et un virement parti ne s'annule plus.
