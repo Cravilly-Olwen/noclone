@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { BandeauDemo } from "@/components/demo/BandeauDemo";
 import { BanqueHeader } from "@/components/layout/BanqueHeader";
 import { ConnexionRequise } from "@/components/layout/ConnexionRequise";
@@ -10,11 +11,15 @@ import contenu from "@/components/layout/Contenu.module.css";
 export default function BanqueLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <ConnexionRequise>
-        <BanqueHeader />
-        <BandeauDemo />
-        <div className={contenu.contenu}>{children}</div>
-      </ConnexionRequise>
+      {/* L'adresse d'un compte n'est connue qu'à la requête, on lit donc le chemin sous Suspense */}
+      {/* Le repli reste vide, car ConnexionRequise cache déjà la page avant la session */}
+      <Suspense fallback={null}>
+        <ConnexionRequise>
+          <BanqueHeader />
+          <BandeauDemo />
+          <div className={contenu.contenu}>{children}</div>
+        </ConnexionRequise>
+      </Suspense>
       <Footer />
     </>
   );
