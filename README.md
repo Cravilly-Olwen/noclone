@@ -106,6 +106,7 @@ On a aussi mené un test d'utilisabilité en classe, pendant la séance 14. La [
 - [Fiche d'analyse des besoins et persona (PDF)](docs/conception/8web101-fiche-analyse-persona-noclone.pdf) et sa [source HTML](docs/conception/fiche-analyse/index.html)
 - [Maquettes fil de fer (PDF)](docs/conception/8web101-maquettes-fil-de-fer-noclone.pdf) et la [source des annexes](docs/conception/maquettes-annexes/index.html)
 - [Charte graphique (PDF)](docs/conception/8web101-charte-graphique-noclone.pdf), version 2 sur le site livré, avec la [version 1](docs/conception/historique/8web101-charte-graphique-noclone-v1.pdf) et le [prototype interactif (PDF)](docs/conception/8web101-prototype-interactif-noclone.pdf)
+- [Affiche (PDF)](docs/8web101-affiche-noclone.pdf), au format Lettre, avec les codes QR du site, du code et de la vidéo
 - [Base de données, règles d'accès, délais et plafonds](docs/supabase/base-de-donnees.md)
 - [Wiki](https://github.com/Cravilly-Olwen/noclone/wiki) : journal d'apprentissage et décisions
 - [Tableau des tâches](https://github.com/users/Jerem-ctrl/projects/2) : une carte par tâche (T01 à T34), avec son responsable, son échéance et sa phase
