@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await p.clock.install();
+await p.goto("http://localhost:3300/billet-quantique", { waitUntil: "load" });
+await p.waitForTimeout(1500);
+await p.clock.runFor(1200);
+await p.evaluate(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = (a.currentTime ?? 0) + 1200; } });
+await p.screenshot({ path: new URL("./site/billet_hd.png", import.meta.url).pathname });
+await b.close();

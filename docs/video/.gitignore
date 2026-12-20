@@ -1,0 +1,14 @@
+# Fichiers lourds ou personnels, jamais dans le dépôt
+audios/
+captures/
+preuves/
+polices/
+site/
+scenes/
+*.mp4
+*.mp3
+*.m4a
+*.wav
+*.jpg
+*.png
+liste.txt
