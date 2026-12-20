@@ -290,6 +290,9 @@ export default function PageAccueil() {
             <Link href="/amis/check">Faire un Check avec un ami</Link>
           </li>
           <li>
+            <Link href="/quittes">Partager une dépense</Link>
+          </li>
+          <li>
             <Link href="/est-ce-vraiment-nous">
               Quelqu&apos;un dit vous appeler de la part de Noclone ?
             </Link>
