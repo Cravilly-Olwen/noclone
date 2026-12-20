@@ -309,7 +309,8 @@ export default function PageQuittes() {
               <li key={d.id}>
                 <p>
                   <strong>{prenom(d.creancier_id)}</strong> dit que vous lui
-                  devez {formaterMontant(d.montant_cents)} pour « {d.motif} »
+                  devez {formaterMontant(d.montant_cents)} pour «&nbsp;{d.motif}
+                  &nbsp;»
                 </p>
                 <div className={styles.boutons}>
                   <ConfirmationPasskey
