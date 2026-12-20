@@ -10,6 +10,18 @@ Projet libre du cours **8WEB101 Conception et programmation de sites Web**, Univ
 
 Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 
+## Présentation
+
+La vidéo de présentation dure 10 minutes. On peut la [télécharger depuis GitHub](https://github.com/Cravilly-Olwen/noclone/releases/download/v1.0.0/noclone-video-10min.mp4), sans compte.
+
+| Partie        | Début | Fin  |
+| ------------- | ----- | ---- |
+| Présentation  | 0:00  | 2:16 |
+| Justification | 2:16  | 7:12 |
+| Commits clés  | 7:12  | 9:54 |
+
+Le dossier [docs/video](docs/video) explique comment on l'a produite.
+
 ## Fonctionnalités
 
 **En place dans la bêta**

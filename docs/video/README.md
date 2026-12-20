@@ -2,7 +2,7 @@
 
 Ces scripts génèrent la vidéo de 10 minutes du projet libre (8WEB101, groupe 11), sans logiciel de montage. Chaque image est dessinée en Python puis encodée avec ffmpeg.
 
-La vidéo finale est sur le OneDrive de l'équipe (lien et code QR sur l'affiche).
+La vidéo finale est jointe à la [version 1.0.0 du dépôt](https://github.com/Cravilly-Olwen/noclone/releases/tag/v1.0.0), et on peut la [télécharger directement](https://github.com/Cravilly-Olwen/noclone/releases/download/v1.0.0/noclone-video-10min.mp4).
 
 ## Les scripts
 
