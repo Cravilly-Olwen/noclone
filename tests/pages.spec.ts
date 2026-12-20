@@ -10,6 +10,7 @@ const pagesClient = [
   "/amis",
   "/cartes",
   "/coffres",
+  "/quittes",
   "/parametres/securite",
 ];
 const largeurs = [

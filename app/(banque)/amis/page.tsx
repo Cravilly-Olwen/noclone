@@ -212,6 +212,10 @@ export default function PageAmis() {
         <Link href="/amis/check">Faire un Check</Link>
       </p>
 
+      <p>
+        <Link href="/quittes">Partager une dépense avec Quittes</Link>
+      </p>
+
       {amis.length > 0 && (
         <section>
           <h2>Demander de l&apos;argent</h2>

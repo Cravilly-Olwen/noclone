@@ -1,0 +1,36 @@
+/* Chaque ami et chaque dépense est une tuile de Contenu */
+ul.liste li {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  width: 100%;
+}
+
+/* Le solde avec un ami se lit en premier, en plus grand que le reste */
+.solde {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
