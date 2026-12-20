@@ -12,19 +12,19 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 
 ## Présentation
 
-La vidéo de présentation dure 10 minutes. On peut la [télécharger depuis GitHub](https://github.com/Cravilly-Olwen/noclone/releases/download/v1.0.0/noclone-video-10min.mp4), sans compte.
+La vidéo de présentation dure 10 minutes 39 secondes. On peut la [télécharger depuis GitHub](https://github.com/Cravilly-Olwen/noclone/releases/download/v1.0.0/noclone-video-10min.mp4), sans compte.
 
-| Partie        | Début | Fin  |
-| ------------- | ----- | ---- |
-| Présentation  | 0:00  | 2:16 |
-| Justification | 2:16  | 7:12 |
-| Commits clés  | 7:12  | 9:54 |
+| Partie        | Début | Fin   |
+| ------------- | ----- | ----- |
+| Présentation  | 0:00  | 2:16  |
+| Justification | 2:16  | 7:12  |
+| Commits clés  | 7:12  | 10:33 |
 
 Le dossier [docs/video](docs/video) explique comment on l'a produite.
 
 ## Fonctionnalités
 
-**En place dans la bêta**
+**En place dans la version 1.0.0**
 
 1. Connexion par passkey, sans mot de passe.
 2. Virements à délai, confirmés par passkey, annulables, uniquement vers un ami checké. Payer une demande d'argent se confirme aussi avec la passkey, alors qu'annuler un virement ou refuser une demande se fait en un clic.
@@ -113,7 +113,9 @@ On a aussi mené un test d'utilisabilité en classe, pendant la séance 14. La [
 
 ## État du projet
 
-Bêta en ligne depuis le 9 décembre 2026 sur [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app), en mode démonstration (une minute pour un jour). Démonstration le 10 décembre 2026 (séance 14).
+La [version 1.0.0](https://github.com/Cravilly-Olwen/noclone/releases/tag/v1.0.0) est publiée le 20 décembre 2026. Le site est en ligne sur [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app), toujours en mode démonstration, avec une minute pour un jour.
+
+Avant elle, la bêta v1.0.0-beta est sortie le 9 décembre 2026. On l'a présentée en démonstration le 10 décembre 2026 (séance 14).
 
 ## Crédits
 
