@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Noclone garde ses données dans Supabase, une base PostgreSQL avec Supabase Auth pour les courriels et les sessions. Les 19 tables du schéma `public` ajoutent la fiche du client, ses passkeys, ses comptes fictifs, ses amis checkés et les protections contre la fraude.
+Noclone garde ses données dans Supabase, une base PostgreSQL avec Supabase Auth pour les courriels et les sessions. Les 20 tables du schéma `public` ajoutent la fiche du client, ses passkeys, ses comptes fictifs, ses amis checkés et les protections contre la fraude.
 
 ```mermaid
 erDiagram
@@ -28,6 +28,9 @@ erDiagram
     demandes_argent ||--o| comptes_demandes : "compte visé"
     comptes ||--o{ comptes_demandes : "reçoit"
     demandes_argent |o--o{ virements : "payée par"
+    clients ||--o{ dettes : "creancier_id"
+    clients ||--o{ dettes : "debiteur_id"
+    virements |o--o{ dettes : "règle"
     clients ||--o{ appels_banque : "reçoit"
     clients ||--o| anges_gardiens : "client_id"
     clients ||--o| codes_ouverture : "active"
@@ -234,6 +237,24 @@ Le compte choisi par l'auteur pour recevoir le paiement d'une demande, rangé à
 | `demande_id` | uuid | Clé primaire, vers `demandes_argent.id`             |
 | `compte_id`  | uuid | Compte de l'auteur qui recevra l'argent, vers `comptes.id` |
 
+#### `dettes`
+
+Les dépenses de Quittes, notées entre deux amis checkés. Une dépense compte seulement une fois validée par la personne qui doit.
+
+| Colonne           | Type        | Description                                                              |
+| ----------------- | ----------- | ------------------------------------------------------------------------ |
+| `id`              | uuid        | Clé primaire                                                             |
+| `creancier_id`    | uuid        | Client qui a avancé l'argent, vers `clients.id`                          |
+| `debiteur_id`     | uuid        | Ami qui doit cet argent, vers `clients.id`, jamais soi-même              |
+| `montant_cents`   | bigint      | Montant, de 1 à 100 000 cents                                            |
+| `motif`           | text        | Motif, de 1 à 100 caractères                                             |
+| `statut`          | text        | `proposee`, `validee` ou `refusee`                                       |
+| `date_creation`   | timestamptz | Date d'inscription                                                       |
+| `date_validation` | timestamptz | Date de la validation par passkey, vide sinon                            |
+| `virement_id`     | uuid        | Dernier virement de règlement, vers `virements.id`, vide au départ       |
+
+Le statut ne dit pas si une dépense est réglée, car cela dépend de son virement. `mes_dettes()` calcule cet état à la lecture. Une dépense validée est en cours de règlement si son virement est en attente, et réglée s'il est exécuté. Elle redevient due s'il est annulé.
+
 ### Protections
 
 #### `appels_banque`
@@ -297,7 +318,7 @@ Chaque ouverture avec le code de détresse. Elle reste après la désactivation 
 
 ## Règles d'accès
 
-Le RLS est activé sur les 19 tables. Toutes les politiques visent le rôle `authenticated`, un visiteur sans session ne lit donc rien. Aucune table n'a de politique d'insertion, de mise à jour ou de suppression, et le navigateur ne peut rien y écrire directement.
+Le RLS est activé sur les 20 tables. Toutes les politiques visent le rôle `authenticated`, un visiteur sans session ne lit donc rien. Aucune table n'a de politique d'insertion, de mise à jour ou de suppression, et le navigateur ne peut rien y écrire directement.
 
 | Table                | Lecture depuis le navigateur                                       | Écriture depuis le navigateur |
 | -------------------- | ------------------------------------------------------------------ | ----------------------------- |
@@ -314,6 +335,7 @@ Le RLS est activé sur les 19 tables. Toutes les politiques visent le rôle `aut
 | `amis`               | Ses propres lignes, où il est `client_id`                          | Aucune                        |
 | `codes_check`        | Aucune                                                             | Aucune                        |
 | `demandes_argent`    | Les demandes dont il est l'auteur ou le destinataire, rien en détresse | Aucune                    |
+| `dettes`             | Les dépenses où il est créancier ou débiteur, rien en détresse     | Aucune                        |
 | `comptes_demandes`   | Aucune                                                             | Aucune                        |
 | `appels_banque`      | Ses propres appels                                                 | Aucune                        |
 | `anges_gardiens`     | Sa protection, et celles des clients dont il est l'ange gardien, rien en détresse | Aucune         |
@@ -380,6 +402,11 @@ La colonne de vérification dit qui peut appeler la fonction quand elle n'est pa
 | `refuser_creation_detresse()` | Refuse un compte ou une carte créé en détresse, et une carte qui y change de compte | Appelée seulement par les déclencheurs `compte_detresse` et `carte_detresse` | T17 |
 | `refuser_virement_factice()` | Refuse un virement depuis un compte factice | Appelée seulement par le déclencheur `virement_factice` | T17 |
 | `refuser_passkey_apres_detresse()` | Refuse une nouvelle passkey pendant 24 heures après une ouverture en détresse | Appelée seulement par le déclencheur `passkey_apres_detresse` | T17 |
+| `mes_dettes()` | Liste les dépenses du client avec leur état, calculé avec leur virement, rien en détresse | Créancier ou débiteur par `auth.uid()` | T21 |
+| `inscrire_dette(debiteur, montant, motif)` | Propose une dépense à un ami, qui doit encore la valider | Ami checké, jamais soi-même, de 0,01 $ à 1 000 $, motif de 1 à 100 caractères, refusée en détresse | T21 |
+| `valider_dette(id_confirmation, id_dette)` | Valide une dépense proposée | Débiteur par `auth.uid()`, dépense proposée, puis confirmation par passkey `valider-dette` sur la dépense et le montant, refusée en détresse | T21 |
+| `refuser_dette(id_dette)` | Refuse une dépense proposée | Débiteur par `auth.uid()`, dépense proposée, sans passkey, refusée en détresse | T21 |
+| `regler_quittes(id_confirmation, ami, compte)` | Règle par un virement la différence des dépenses validées avec un ami | Différence due par `auth.uid()`, puis toutes les vérifications de `creer_virement()` avec ce montant, le motif Quittes et un délai de 1 jour | T21 |
 
 ## Délais et plafonds
 
@@ -405,6 +432,8 @@ La valeur prévue est celle d'une vraie banque, écrite dans les migrations, la 
 | Coffres par client                   | 5 au plus, nom de 1 à 30 caractères             | Même règle                                             | `creer_coffre()` et formulaire de la page Coffres                                      |
 | Expiration d'une carte               | 4 ans                                           | 4 ans                                                  | Valeur par défaut de `cartes.date_expiration`                                          |
 | Surnom d'une carte                   | De 1 à 30 caractères                            | De 1 à 30 caractères                                   | Contrainte de `cartes.surnom` et formulaire de la page Cartes                          |
+| Montant et motif d'une dépense       | De 0,01 $ à 1 000 $, de 1 à 100 caractères      | Même règle                                             | Contraintes de `dettes`, `inscrire_dette()` et formulaire de la page Quittes           |
+| Règlement de Quittes                 | 1 jour                                          | 1 minute                                               | `regler_quittes()`, qui appelle `creer_virement()`                                     |
 | Code habituel et code de détresse    | 6 chiffres, différents                          | Même règle                                             | `activer_code_detresse()` et formulaire de la page Sécurité                            |
 | Codes faux                           | 5, puis 15 minutes de blocage                   | Même règle                                             | `ouvrir_avec_code()`                                                                   |
 | Passkey après une ouverture en détresse | Aucune pendant 24 heures                     | Même règle                                             | Déclencheur `passkey_apres_detresse`                                                   |
@@ -451,6 +480,7 @@ Sur un nouveau projet Supabase, on exécute les migrations de `supabase/migratio
 20. `20261219000000_confirmation_virements.sql`
 21. `20261219010000_coffre.sql`
 22. `20261219020000_code_detresse.sql`
+23. `20261220000000_quittes.sql`
 
 On déploie ensuite la fonction Edge `supabase/functions/passkeys` avec le secret `SITES_AUTORISES`, qui liste les adresses du site.
 
@@ -465,4 +495,5 @@ Les tests de bout en bout tournent sur le site en ligne avec `npm run test:e2e`.
 - [`tests/regles.spec.ts`](../../tests/regles.spec.ts) vérifie les règles principales des fonctions SQL. Un virement vers un non-ami est refusé, comme un délai de 0 ou de 31 jours et un montant plus gros que le solde. Une demande de plus de 1 000 $ est refusée, et une confirmation par passkey ne sert qu'une fois.
 - [`tests/coffre.spec.ts`](../../tests/coffre.spec.ts) range de l'argent dans un coffre, demande un retrait avec la passkey, l'annule, puis attend qu'un autre s'ouvre. Il vérifie que l'argent d'un coffre ne sort ni par un transfert, ni par un virement, ni par une demande payée, qu'un retrait demande la passkey et tient dans le solde, qu'un autre client ne lit ni n'annule ces retraits, et qu'un client ne crée un coffre que par la fonction, 5 au plus.
 - [`tests/detresse.spec.ts`](../../tests/detresse.spec.ts) active le code de détresse avec la passkey, puis vérifie que le code habituel ouvre le vrai compte et le code de détresse un faux compte à 37,12 $, sans aucune donnée réelle, même par une lecture directe. En détresse, un Check, un virement et la création d'un coffre échouent avec un message banal. De retour avec le code habituel, l'accueil signale l'ouverture en détresse. Il vérifie aussi qu'aucune passkey ne s'ajoute pendant 24 heures, que 5 codes faux bloquent l'ouverture et qu'un autre client ne lit ni les codes ni l'historique.
+- [`tests/quittes.spec.ts`](../../tests/quittes.spec.ts) suit deux amis checkés qui notent leurs dépenses. Chacun valide ce qu'il doit avec sa passkey, la différence se règle par un virement, et les dépenses redeviennent dues si ce virement est annulé. Il vérifie qu'une validation demande la passkey du débiteur, qu'un règlement ne vaut que pour le montant dû, qu'une dépense ne s'inscrit ni envers un non-ami, ni envers soi-même, ni au-dessus de 1 000 $, qu'un autre client ne lit rien et que rien n'est visible ni possible en détresse.
 - [`tests/virements.spec.ts`](../../tests/virements.spec.ts) suit deux clients checkés. Un virement confirmé par passkey s'annule puis un autre part après son délai, une demande se paie avec la passkey et une autre se refuse. Un appel direct sans confirmation est refusé, une confirmation pour 12,34 $ ne permet pas d'envoyer 1 000 $, un client ne peut pas annuler le virement d'un autre et un virement parti ne s'annule plus.
