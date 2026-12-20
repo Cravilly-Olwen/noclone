@@ -26,14 +26,14 @@ Site : [noclone-fawn.vercel.app](https://noclone-fawn.vercel.app)
 10. Historique de chaque compte, ouvert depuis l'accueil : les opérations regroupées par jour, avec le solde après chacune, des filtres par période, par sens et par libellé, et les virements à venir. L'accueil montre aussi les cinq dernières opérations.
 11. Coffres à retardement pour l'épargne : l'argent rangé dans un coffre n'en sort que par un retrait confirmé par passkey, qui s'ouvre après 3 jours. Le client est prévenu sur l'accueil dès la demande et peut l'annuler pendant tout ce délai.
 12. Code de détresse. Sous la menace, le client tape un second code à la place de son code habituel. Un faux compte presque vide s'ouvre, ses opérations sensibles échouent avec un message banal, et l'accueil signale ensuite l'ouverture au vrai client.
+13. Quittes, en version minimale. Deux amis checkés notent leurs dépenses, et chacune est validée par la passkey de la personne qui doit. On additionne les dettes dans les deux sens, et "Payer maintenant" ne règle que la différence, par un virement confirmé par passkey et encore annulable.
 
 **Prévu, pas encore en place**
 
-- **Quittes** : les dépenses entre amis vérifiées se règlent d'elles-mêmes, sans virement ni relance.
+- **Quittes**, la suite : les dépenses validées se règlent d'elles-mêmes, sans virement à faire ni relance.
   - Les deux amis décident ensemble de la fréquence du Check : chaque semaine (par défaut), chaque jour, ou dès que le solde atteint le montant convenu.
-  - À chaque date d'échéance, Noclone additionne les dettes dans les deux sens et ne transfère que la différence.
-  - "Payer maintenant" reste disponible à tout instant.
-  - Chaque dette est validée par le téléphone de la personne qui doit, dans la limite fixée lors du Check.
+  - À chaque date d'échéance, Noclone transfère la différence sans action des deux amis.
+  - Les dettes restent dans une limite fixée lors du Check.
   - Seules les dettes de plus de 24 heures sont réglées, chacune pouvant être contestée dans ce délai.
   - Les amis situés à proximité sont détectés par Bluetooth (simulation lors de la démonstration).
 - Journal d'accès : qui a vu votre dossier.
@@ -79,6 +79,8 @@ npm run test:e2e
 - `tests/detresse.spec.ts` active le code de détresse avec la passkey, puis vérifie que le code habituel ouvre le vrai compte et le code de détresse un faux compte presque vide, sans aucune donnée réelle. Il vérifie aussi que les opérations sensibles échouent en détresse, que l'accueil signale ensuite l'ouverture, que 5 codes faux bloquent l'ouverture, et affiche l'écran du code dans WebKit avec l'émulation d'un iPhone.
 - `tests/billet.spec.ts` joue une partie complète du billet quantique, de l'émission au verdict, puis rejoue, sans erreur dans la console, sur ordinateur et dans WebKit avec l'émulation d'un iPhone. Il vérifie aussi que l'API du hasard renvoie 16 octets et leur source sans jamais montrer la clé, et refuse un nombre d'octets invalide.
 - `tests/historique.spec.ts` ouvre l'historique du compte chèques depuis l'accueil, vérifie le solde, les filtres et la recherche, puis vérifie qu'un autre client trouve ce compte introuvable, sur ordinateur et dans WebKit avec l'émulation d'un iPhone.
+- `tests/quittes.spec.ts` suit deux amis checkés qui notent leurs dépenses, les valident avec la passkey et ne règlent que la différence, puis annulent un règlement. Il vérifie aussi qu'on ne peut pas valider sans passkey ni à la place de l'autre, qu'un règlement ne vaut que pour le montant dû, que ces dépenses restent privées et invisibles en détresse, et affiche la page Quittes dans WebKit avec l'émulation d'un iPhone.
+- `tests/regles.spec.ts` appelle directement les fonctions du serveur et vérifie qu'elles refusent un virement vers un non-ami, un délai de 0 ou de 31 jours, un montant plus gros que le solde, une demande de plus de 1 000 $ et une confirmation déjà utilisée.
 - `tests/passkeys.spec.ts` vérifie la connexion par passkey après une déconnexion, et le refus d'un appareil sans passkey. Il vérifie aussi qu'une confirmation ne sert que pour son opération, que le Check refuse un code sans confirmation, le sien ou un code déjà utilisé, et qu'un client récupère son compte sur un appareil neuf avec son code de récupération, qui ne sert qu'une fois.
 - `tests/virements.spec.ts` suit deux amis checkés. Il envoie un virement avec la passkey puis l'annule, attend qu'un autre parte, paie une demande et en refuse une autre. Il vérifie aussi qu'on ne peut pas envoyer d'argent sans passkey ni changer le montant signé, et affiche la page Virements dans WebKit avec l'émulation d'un iPhone.
 
