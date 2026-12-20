@@ -84,6 +84,8 @@ npm run test:e2e
 
 Chaque exécution crée quelques comptes fictifs en example.com, et c'est pourquoi la CI ne lance pas ces tests. Les tests lisent l'adresse du projet Supabase et la clé publishable dans `.env.local`, ou à défaut dans `.env`, jamais la clé secrète. Sous Linux, WebKit demande une seule fois `sudo npx playwright install-deps webkit`.
 
+On a aussi mené un test d'utilisabilité en classe, pendant la séance 14. La [feuille des tests d'utilisabilité](docs/tests/noclone-tests-utilisabilite.ods) rassemble les observations, le questionnaire SUS et les constats classés par sévérité.
+
 ## Documents
 
 - [Proposition de projet et plan de travail (PDF)](docs/8web101-projet-libre-proposition-noclone.pdf) et sa [source HTML](docs/proposition.html)
